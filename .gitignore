@@ -22,3 +22,5 @@ android/
 ios/
 # Folder keeps creating by itself
 %ProgramData%
+# Private planning notes
+.plans/

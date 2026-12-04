@@ -1,6 +1,70 @@
-# SpendyFly
+<p align="center">
+  <img src="app/assets/icon.png" width="96" alt="SpendyFly icon" />
+</p>
 
-A React Native (Expo SDK 54) expense tracking app with local-first SQLite storage via Drizzle ORM. All data is stored on-device — nothing is sent to a server.
+<h1 align="center">SpendyFly</h1>
+
+<p align="center">
+  Local-first expense tracker for Android, built with React Native &amp; Expo.<br/>
+  All data stays on the device: no account, no server, works offline.
+</p>
+
+<p align="center">
+  <a href="https://play.google.com/store/apps/details?id=com.misurapps.spendyfly">
+    <img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" height="64" alt="Get it on Google Play" />
+  </a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/github/package-json/dependency-version/Sofronijev/spendyfly/expo?label=Expo&logo=expo" alt="Expo version" />
+  <img src="https://img.shields.io/github/package-json/dependency-version/Sofronijev/spendyfly/react-native?label=React%20Native&logo=react" alt="React Native version" />
+  <img src="https://img.shields.io/github/package-json/dependency-version/Sofronijev/spendyfly/dev/typescript?label=TypeScript&logo=typescript" alt="TypeScript version" />
+</p>
+
+## Screenshots
+
+<table>
+  <tr>
+    <td><img src="docs/screenshots/balance.png" width="220" alt="Balance" /></td>
+    <td><img src="docs/screenshots/transaction.png" width="220" alt="New transaction" /></td>
+    <td><img src="docs/screenshots/charts.png" width="220" alt="Balance trend and upcoming payments" /></td>
+  </tr>
+</table>
+
+## Features
+
+- Multiple wallets with transfers between them
+- Income and expense transactions with categories, types and search
+- Monthly overview and balance history charts
+- Upcoming and recurring payments (daily, weekly, monthly, yearly or custom interval)
+- PIN lock
+- Daily automatic backup on the device, plus manual export / import
+- Recovery screen if the database can't be read
+- Light, dark and auto theme, configurable number separators and dashboard options
+- Fully offline: no account, no backend, no tracking
+
+## Tech Stack
+
+| Area | Tools |
+|---|---|
+| Core | React Native, Expo, TypeScript (strict) |
+| Data | expo-sqlite, Drizzle ORM, migrations run automatically on app start |
+| State | TanStack Query v5 for data, React Context for UI state |
+| Forms | Formik + Yup |
+| Navigation | React Navigation v7 (stack + bottom tabs, modal screens) |
+| UI | Reanimated, Gesture Handler, Bottom Sheet, react-native-gifted-charts |
+| Delivery | EAS Build, EAS Update (OTA), app variants for side-by-side installs |
+
+## Architecture
+
+```
+UI → Formik → React Query hooks (app/queries) → services (app/services) → Drizzle ORM → SQLite
+```
+
+- **Local-first.** There is no backend. SQLite is the source of truth, and React Query handles caching and invalidation on top of the service layer.
+- **Feature-based structure.** Code lives in `app/features/<feature>/` with `modules/` for logic and `ui/` for screens. Shared components and helpers live in `app/components/` and `app/modules/`.
+- **Build variants.** `APP_VARIANT` gives the Preview build its own package name, so it installs next to the Play Store version with its own database.
+- **OTA updates.** JS-only fixes ship through EAS Update, pinned to the app's runtime version so a bundle never reaches incompatible native code. The release process is documented in [RELEASING.md](RELEASING.md).
 
 ## Getting Started
 
@@ -9,74 +73,8 @@ yarn install
 yarn start
 ```
 
-Then press `a` (Android) or `i` (iOS) in the Expo CLI, or run `yarn android` / `yarn ios` directly.
+Commands, build variants, OTA updates and installing on a device: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
-## Commands
+## Author
 
-| Command | What it does |
-|---|---|
-| `yarn start` | Start Expo dev server (Metro bundler + QR for Expo Go / dev client). |
-| `yarn android` | Build & install a **debug** APK on the connected Android device/emulator. Fast, dev-mode, requires Metro running. |
-| `yarn ios` | Build & install a **debug** build on the iOS simulator. |
-| `yarn apk` | Build a **release** APK locally and install it side-by-side as a separate app (see [Build Variants](#build-variants)). |
-| `yarn apk_eas` | Build a **preview** APK in the cloud via EAS (side-by-side variant, internal distribution). |
-| `yarn apk_prod` | Build the **production** Android App Bundle via EAS — this is what goes to the Play Store. |
-| `yarn ota_preview` | Publish a JS-only OTA update to the `preview` channel (see [OTA Updates](#ota-updates-eas-update)). |
-| `yarn ota_prod` | Publish a JS-only OTA update to the `production` channel (Play Store builds). |
-| `yarn ota_rollback` | Roll back the latest OTA update on a branch (interactive). |
-| `yarn prebuild` | Regenerate the native `android/` and `ios/` projects from `app.config.js` and Expo plugins. |
-| `yarn db:generate` | Generate a Drizzle migration after editing `db/schema.ts`. |
-| `yarn db:customMigrate` | Generate an empty custom migration file you can fill in manually. |
-
-No test runner is configured.
-
-## Build Variants
-
-The project uses Expo's [app variants](https://docs.expo.dev/build-reference/variants) pattern. The `APP_VARIANT` environment variable selects which variant `app.config.js` produces:
-
-| `APP_VARIANT` | App name | Android package | iOS bundle ID | Triggered by |
-|---|---|---|---|---|
-| `development` | SpendyFly (Dev) | `com.misurapps.spendyfly.dev` | `com.sofronijev.spendyFly.dev` | (reserved for future dev-client builds) |
-| `preview` | SpendyFly (Preview) | `com.misurapps.spendyfly.preview` | `com.sofronijev.spendyFly.preview` | `yarn apk`, `yarn apk_eas` |
-| *(unset)* | SpendyFly | `com.misurapps.spendyfly` | `com.sofronijev.spendyFly` | `yarn apk_prod` |
-
-Because each variant has a unique package name, Android treats them as **separate apps** — the Preview build installs alongside the Play Store version with its own icon and its own database.
-
-### Gotchas
-
-- `yarn apk` runs `expo prebuild --clean -p android` first, which **wipes and regenerates the `android/` folder**. Any manual edits inside `android/` not reflected in `app.config.js` or an Expo plugin will be lost. Run `git status` after prebuild to spot unintended changes.
-- The Preview build is signed with the **debug keystore**, not your Play Store upload key. Fine for personal testing, but you cannot ship it to the store.
-- `cross-env` is required because Windows shells don't honor `VAR=value cmd` inline. It's already in `devDependencies`.
-- Switching between variants (e.g. running `yarn apk` after `yarn android`) needs a fresh `prebuild --clean` because the package name is baked into native code at prebuild time. The `apk` script handles this automatically.
-
-## OTA Updates (EAS Update)
-
-Step-by-step release checklist (store + OTA, tagging): [RELEASING.md](./RELEASING.md).
-
-JS/asset-only changes can ship without a store release. An update reaches every installed build with the same **runtime version** (= app `version` in `app.config.js`) on the matching **channel** (set per profile in `eas.json`).
-
-Flow:
-
-1. Bump the code-push label in `package.json` `version` (`1.1.1-cp1` → `1.1.1-cp2` …) — it's shown in About. Leave `app.config.js` `version` as-is (that's the runtime version). When you bump the real version, set both to the plain version (e.g. `1.1.2`). Commit.
-2. `yarn ota_preview -m "message"` → test on a Preview APK built with `yarn apk_eas` (local `yarn apk` builds don't have a channel and won't receive updates).
-3. `yarn ota_prod -m "1.1.1-cp1: message"` → goes to Play Store builds. Put the label in the message so it's visible on expo.dev too.
-4. Open the app, close it, open again — updates download on one launch and apply on the next.
-
-If something breaks: `yarn ota_rollback` and pick the previous update or the embedded one (the JS shipped in the build). Rollback restores code only, not user data in SQLite.
-
-**Bump `version` and make a new store build instead of an OTA** when you add/upgrade a native dependency, upgrade the Expo SDK, or change `app.config.js` plugins/native config. Otherwise older builds with the same version can receive a JS bundle that doesn't match their native code and crash.
-
-Docs: [EAS Update](https://docs.expo.dev/eas-update/introduction/) · [Runtime versions](https://docs.expo.dev/eas-update/runtime-versions/) · [Rollbacks](https://docs.expo.dev/eas-update/rollbacks/)
-
-## Installing on Your Phone
-
-1. Plug the phone in via USB, enable USB debugging in Developer Options.
-2. Close any running Android emulator (otherwise the build may install there instead).
-3. Run `adb devices` to confirm the phone shows up.
-4. Run `yarn apk`.
-
-If you have multiple targets attached, add `--device` to the script to get an interactive picker, or pass `--device <serial>`.
-
-## Architecture
-
-See [CLAUDE.md](./CLAUDE.md) for details on data flow, state management, database schema, navigation, and conventions.
+Built by [@Sofronijev](https://github.com/Sofronijev) · [LinkedIn](https://www.linkedin.com/in/milos-sofronijevic/)

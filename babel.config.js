@@ -11,17 +11,13 @@ module.exports = function (api) {
           alias: {
             components: "./app/components",
             constants: "./app/constants",
-            feature: "./app/feature",
             modules: "./app/modules",
-            screens: "./app/screens",
-            api: "./app/api",
             navigation: "./app/navigation",
-            store: "./app/store",
           },
         },
       ],
-      "react-native-reanimated/plugin",
       ["inline-import", { extensions: [".sql"] }],
+      "react-native-reanimated/plugin",
     ],
   };
 };

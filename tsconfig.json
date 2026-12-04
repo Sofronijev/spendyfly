@@ -8,12 +8,8 @@
       "app/*": ["./app/*"],
       "components/*": ["./app/components/*"],
       "constants/*": ["./app/constants/*"],
-      "feature/*": ["./app/feature/*"],
       "modules/*": ["./app/modules/*"],
-      "screens/*": ["./app/screens/*"],
-      "api/*": ["./app/api/*"],
       "navigation/*": ["./app/navigation/*"],
-      "store/*": ["./app/store/*"],
       "db": ["./db"],
       "db/*": ["./db/*"],
       "drizzle/*": ["./drizzle/*"]

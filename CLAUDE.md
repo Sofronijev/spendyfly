@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-SpendyFly — a React Native (Expo SDK 54) expense tracking app with local-first SQLite storage via Drizzle ORM. All data stays on-device.
+SpendyFly — a React Native (Expo, version in package.json) expense tracking app with local-first SQLite storage via Drizzle ORM. All data stays on-device.
 
 ## Commands
 
@@ -44,31 +44,38 @@ UI Components → Formik Forms → TanStack React Query (mutations/queries in `a
 
 ### State Management
 
-- **Server/async state**: TanStack React Query v5 — query hooks live in `app/queries/` (transactions, wallets, categories, types, user, transfers)
+- **Server/async state**: TanStack React Query v5 — query hooks live in `app/queries/` (transactions, wallets, categories, types, user, transfers, upcomingPayments)
 - **Local UI state**: React Context providers, all composed in `App.tsx`:
   - `ThemeProvider` — light/dark/auto theme, persisted via expo-secure-store
   - `DashboardOptionsProvider` — dashboard display preferences
   - `PinCodeStatusProvider` — PIN lock authentication state
   - `AlertPromptProvider` — global alert dialogs
   - `ActionSheetProvider` — bottom sheet modals
+  - `MenuProvider` (react-native-popup-menu) — popup menus
 
 ### Database Schema
 
-Defined in `db/schema.ts` with Drizzle ORM. Six tables: Users, Wallet, Categories, Types, Transactions, Transfer. Migrations auto-run on app start via `useMigrations` in `App.tsx`. After changing `db/schema.ts`, run `yarn db:generate` to create a migration.
+Defined in `db/schema.ts` with Drizzle ORM. Nine tables: Users, Wallet, Categories, Types, Transactions, Transfer, UpcomingPayments, UpcomingPaymentInstances, UpcomingPaymentContributions. Default user, wallets, categories and types are seeded by custom SQL migrations in `drizzle/`. After changing `db/schema.ts`, run `yarn db:generate` to create a migration.
+
+### App Startup
+
+`App.tsx` runs migrations via `useMigrations`. If opening or migrating the database fails, it shows `InitializationRecoveryScreen` (`app/features/startup/`) instead of the app. Once ready, it catches up upcoming payment instances and runs the daily automatic backup (also on going to background).
 
 ### Navigation
 
 React Navigation v7 with nested navigators:
 - `RootNavigator` → switches between `AuthNavigator` (PIN screen) and `AppNavigator`
-- `AppNavigator` → stack containing `HomeNavigator` (bottom tabs: Balance + Settings) and modal screens (transaction forms, search, wallet/category/PIN settings, export/import)
+- `AppNavigator` → stack containing `HomeNavigator` (bottom tabs: Balance + Settings) and modal screens (transaction and transfer forms, search and filters, wallet/category/PIN/dashboard settings, export/import, upcoming payments, about)
 - Route types defined in `app/navigation/routes.ts`
 
 ### Feature Modules
 
-Code is organized by feature in `app/features/`:
-- `balance/` — transactions, wallet management, charts (has `modules/` for logic, `ui/` for screens)
+Code is organized by feature in `app/features/`, each with `modules/` for logic and `ui/` for screens:
+- `balance/` — transactions, transfers, wallet management, charts
+- `upcomingPayments/` — recurring/one-off payments, instances, paying and linking transactions
 - `pinCode/` — PIN authentication
-- `settings/` — app settings
+- `settings/` — app settings, backup/restore and automatic backup
+- `startup/` — database recovery screen
 
 Shared UI components in `app/components/`, shared utilities in `app/modules/`.
 
@@ -80,7 +87,6 @@ Configured in both `tsconfig.json` and `babel.config.js` (module-resolver):
 |-------|------|
 | `components/*` | `app/components/*` |
 | `constants/*` | `app/constants/*` |
-| `feature/*` | `app/feature/*` |
 | `modules/*` | `app/modules/*` |
 | `navigation/*` | `app/navigation/*` |
 
@@ -89,7 +95,7 @@ Also: `db` resolves to `./db/`, `app/` is used directly for deeper imports like 
 ## Key Conventions
 
 - Forms use Formik + Yup validation schemas
-- Theme-aware styles via `useThemedStyles` hook from `app/theme/ThemeContext`
+- Theme-aware styles via `useThemedStyles` hook from `app/theme/useThemedStyles`
 - `.sql` files are inlined at build time via `babel-plugin-inline-import`
 - `react-native-reanimated` plugin must remain **last** in babel plugins
 - Drizzle Studio is available in `__DEV__` mode only (`db/DrizzleStudio.ts`)
