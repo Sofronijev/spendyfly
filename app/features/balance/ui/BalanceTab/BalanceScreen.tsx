@@ -1,4 +1,4 @@
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, View, type ScrollViewInstance } from "react-native";
 import React, { useEffect, useRef } from "react";
 import AddButton from "components/AddButton";
 import WalletList from "app/features/balance/ui/BalanceTab/WalletList";
@@ -30,7 +30,7 @@ const BalanceScreen: React.FC = () => {
   const tStyles = useThemedStyles(styles);
   const hasStartingBalance = !!selectedWallet?.startingBalance;
   const { options: dashboardOptions } = useDashboardOptions();
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useRef<ScrollViewInstance>(null);
   const isFocused = useIsFocused();
   const prevOptionsRef = useRef<DashboardOptions | null>(null);
 

@@ -60,7 +60,7 @@ const MonthlyChart: FC<Props> = ({ date }) => {
   const hasData = !!formattedData.length;
   const { categoriesById } = useGetCategories();
   const styles = useThemedStyles(themedStyles);
-  const highestAmount = Math.max(...formattedData.map((item) => item.totalAmount));
+  const highestAmount = hasData ? Math.max(...formattedData.map((item) => item.totalAmount)) : 0;
   const colors = useColors();
 
   const highestRoundedAmount = Math.max(getRoundedUpperBound(highestAmount), 5);

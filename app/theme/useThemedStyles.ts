@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { StyleSheet } from "react-native";
+import { StyleSheet, type ImageStyle, type TextStyle, type ViewStyle } from "react-native";
 import { useTheme, Theme } from "@react-navigation/native";
 
 export type AppTheme = Theme & {
@@ -19,7 +19,7 @@ export type AppTheme = Theme & {
   };
 };
 
-export const useThemedStyles = <T extends StyleSheet.NamedStyles<T>>(
+export const useThemedStyles = <T extends Record<string, ViewStyle | TextStyle | ImageStyle>>(
   stylesFn: (theme: AppTheme) => T
 ) => {
   const theme = useTheme() as AppTheme;

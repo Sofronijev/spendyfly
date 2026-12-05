@@ -73,7 +73,6 @@ const UpcomingPaymentCard: React.FC<Props> = ({ row, onPress }) => {
       {onPress ? (
         <Pressable
           onPress={onPress}
-          android_ripple={null}
           style={pressableOpacityStyle(styles.pressable)}
         >
           {content}

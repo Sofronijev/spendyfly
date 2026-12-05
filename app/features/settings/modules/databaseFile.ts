@@ -92,7 +92,7 @@ export const isSqliteFile = (file: File) => {
   try {
     // Read-only: the default read-write fails on files we can't write to.
     handle = file.open(FileMode.ReadOnly);
-    const header = handle.readBytes(SQLITE_MAGIC.length + 1);
+    const header = handle.readBytesSync(SQLITE_MAGIC.length + 1);
 
     return (
       String.fromCharCode(...header.subarray(0, SQLITE_MAGIC.length)) === SQLITE_MAGIC &&

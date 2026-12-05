@@ -17,7 +17,11 @@ export const getMixedGridLines = (min: number, max: number, totalSections = 6) =
   const totalRange = absMin + max;
 
   // Proporcija sekcija ispod i iznad nule
-  const negativeSections = Math.max(1, Math.round((absMin / totalRange) * totalSections));
+  // Keep at least one section on each side, otherwise max / 0 makes the step Infinity.
+  const negativeSections = Math.min(
+    totalSections - 1,
+    Math.max(1, Math.round((absMin / totalRange) * totalSections)),
+  );
   const positiveSections = totalSections - negativeSections;
 
   // Uniforman step
@@ -73,6 +77,8 @@ export const getHistoryChartData = (data: HistoryChartData[], decimal: string) =
   } else {
     min = getRoundedLowerBound(rawMin);
     max = getRoundedUpperBound(Math.max(rawMax, 5));
+    // Flat line on a round value gives a zero range, which makes the SVG path Infinity.
+    if (min === max) min = 0;
     base = min;
     maxValue = max - base;
     step = maxValue / sections;

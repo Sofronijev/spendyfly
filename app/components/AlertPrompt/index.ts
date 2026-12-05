@@ -1,8 +1,4 @@
-import { KeyboardTypeOptions } from "react-native";
-import EventEmitter from "react-native/Libraries/vendor/emitter/EventEmitter"; // eslint-disable-line
-
-// @ts-ignore
-export const AlertEmitter = new EventEmitter();
+import { EventEmitter, type IEventEmitter, type KeyboardTypeOptions } from "react-native";
 
 export type PromptOptions = {
   defaultValue?: string;
@@ -28,6 +24,14 @@ export type Prompt = {
   validator: (text: string) => boolean;
 };
 
+type AlertEvents = {
+  prompt: [Prompt];
+  dismiss: [];
+};
+
+// Typed via the interface: the class signature requires the optional `context` arg.
+export const AlertEmitter: IEventEmitter<AlertEvents> = new EventEmitter<AlertEvents>();
+
 const prompt = (
   title: string,
   message?: string | null,
@@ -42,7 +46,7 @@ const prompt = (
   } = options || {};
   AlertEmitter.emit("prompt", {
     title,
-    message,
+    message: message ?? undefined,
     callbackOrButtons,
     defaultValue,
     keyboardType,

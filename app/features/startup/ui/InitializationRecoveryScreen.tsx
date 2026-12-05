@@ -1,5 +1,13 @@
 import React, { useRef, useState } from "react";
-import { Alert, Linking, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  Alert,
+  Linking,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  type ScrollViewInstance,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import Feather from "@react-native-vector-icons/feather/static";
@@ -37,7 +45,7 @@ const InitializationRecoveryScreen: React.FC<InitializationRecoveryScreenProps> 
   const [activeAction, setActiveAction] = useState<RecoveryAction | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [hasActionError, setHasActionError] = useState(false);
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const [{ latest: autoBackup }] = useState(getAutoBackups);
   const styles = createStyles(theme);
   const isMigrationError = errorCode === MIGRATION_ERROR_CODE;

@@ -35,7 +35,7 @@ export const PinCodeStatusProvider: FC<PropsWithChildren> = ({ children }) => {
     const subscription = AppState.addEventListener("change", (nextAppState) => {
       if (nextAppState === "background") {
         backgroundTimestampRef.current = Date.now();
-      } else if (appState.current.match(/inactive|background/) && nextAppState === "active") {
+      } else if (appState.current?.match(/inactive|background/) && nextAppState === "active") {
         getPinCode()
           .then((data) => {
             if (data) {
