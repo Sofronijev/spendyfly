@@ -10,7 +10,7 @@
     "eject": "expo eject",
     "apk_eas": "eas build -p android --profile preview",
     "apk_prod": "eas build --platform android --profile production",
-    "apk": "cross-env APP_VARIANT=preview npx expo prebuild --clean -p android && cross-env APP_VARIANT=preview npx expo run:android --variant release",
+    "apk": "cross-env APP_VARIANT=preview npx expo prebuild --clean -p android && cross-env APP_VARIANT=preview npx expo run:android --variant release && node scripts/copy-apk.mjs && npx expo prebuild --clean -p android",
     "ota_preview": "cross-env APP_VARIANT=preview eas update --channel preview --environment preview",
     "ota_prod": "eas update --channel production --environment production",
     "ota_rollback": "eas update:rollback",

@@ -32,7 +32,7 @@ Project uses Expo's [APP_VARIANT pattern](https://docs.expo.dev/build-reference/
 | `preview` | SpendyFly (Preview) | `com.misurapps.spendyfly.preview` | `com.sofronijev.spendyFly.preview` | `yarn apk`, `yarn apk_eas` |
 | *(unset)* | SpendyFly | `com.misurapps.spendyfly` | `com.sofronijev.spendyFly` | `yarn apk_prod` |
 
-Unique package names let Preview install alongside the Play Store version. `yarn apk` runs `prebuild --clean -p android` first because package name is baked into native code at prebuild time — this regenerates `android/` and wipes any manual edits there. EAS `preview` profile sets `APP_VARIANT=preview` via `eas.json` env.
+Unique package names let Preview install alongside the Play Store version. `yarn apk` runs `prebuild --clean -p android` first because package name is baked into native code at prebuild time — this regenerates `android/` and wipes any manual edits there. After a successful install it copies the APK to `dist/SpendyFly-preview.apk` (`scripts/copy-apk.mjs`), then runs `prebuild --clean -p android` again without `APP_VARIANT`, so `android/` is back on the default package for `yarn android`. EAS `preview` profile sets `APP_VARIANT=preview` via `eas.json` env.
 
 `cross-env` is required (in devDeps) so the env var works on Windows shells.
 
