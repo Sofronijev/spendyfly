@@ -26,6 +26,13 @@ const STUCK_AFTER_MS = 3 * BACKUP_INTERVAL_MS;
 const LATEST_NAME = "SpendyFly_autobackup.db";
 const PREVIOUS_NAME = "SpendyFly_autobackup_prev.db";
 const TEMP_NAME = "SpendyFly_autobackup.tmp.db";
+// Lives with the backups, so it goes away with them on uninstall or Delete All Data.
+const STATE_NAME = "state.json";
+
+type BackupState = {
+  // When a backup was first due, so "stuck" isn't reported before one could run.
+  firstAttemptAt?: number;
+};
 
 // Built on every call: iOS moves the app container on updates and restores.
 const backupDirectory = () => new Directory(Paths.document, "autobackup");
@@ -103,6 +110,37 @@ const writeBackup = async (source: SQLiteDatabase) => {
   }
 };
 
+const readState = (): BackupState => {
+  try {
+    const file = backupFile(STATE_NAME);
+    if (!file.exists) return {};
+
+    const state = JSON.parse(file.textSync());
+    return state && typeof state === "object" ? state : {};
+  } catch (error) {
+    console.warn("Could not read the automatic backup state", error);
+    return {};
+  }
+};
+
+const getFirstAttempt = () => {
+  const { firstAttemptAt } = readState();
+  return typeof firstAttemptAt === "number" ? firstAttemptAt : null;
+};
+
+// Must never stop the backup itself.
+const markFirstAttempt = () => {
+  try {
+    if (getFirstAttempt() != null) return;
+
+    const file = backupFile(STATE_NAME);
+    if (!file.exists) file.create();
+    file.writeSync(JSON.stringify({ ...readState(), firstAttemptAt: Date.now() }));
+  } catch (error) {
+    console.warn("Could not save the automatic backup state", error);
+  }
+};
+
 const backUpIfDue = async () => {
   try {
     if (!expoDb) return;
@@ -112,9 +150,11 @@ const backUpIfDue = async () => {
     deleteWithSidecars(TEMP_NAME);
 
     if (!isDue(backupFile(LATEST_NAME))) return;
-    if (isLowOnStorage()) return;
     // An empty database must never push good backups out.
     if (!(await hasTransactions(expoDb))) return;
+
+    markFirstAttempt();
+    if (isLowOnStorage()) return;
 
     await writeBackup(expoDb);
   } catch (error) {
@@ -140,14 +180,20 @@ export const getAutoBackups = () => ({
 });
 
 export const getAutoBackupStatus = async (): Promise<AutoBackupStatus> => {
+  // Reading mid-write would show the old backup, or none between the two moves.
+  await inFlight;
   const { latest, previous } = getAutoBackups();
   let isStuck = false;
+  let lowOnStorage = false;
 
   if (expoDb && (await hasTransactions(expoDb))) {
-    isStuck = latest?.savedAt == null || Date.now() - latest.savedAt > STUCK_AFTER_MS;
+    const since = latest?.savedAt ?? getFirstAttempt();
+    isStuck = since != null && Date.now() - since > STUCK_AFTER_MS;
+    // Reported right away: unlike other failures it won't fix itself.
+    lowOnStorage = isDue(backupFile(LATEST_NAME)) && isLowOnStorage();
   }
 
-  return { latest, previous, isStuck, isLowOnStorage: isStuck && isLowOnStorage() };
+  return { latest, previous, isStuck, isLowOnStorage: lowOnStorage };
 };
 
 export const deleteAutoBackups = () => {
