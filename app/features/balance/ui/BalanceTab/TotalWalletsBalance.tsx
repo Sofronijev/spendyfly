@@ -4,8 +4,8 @@ import ShadowBoxView from "components/ShadowBoxView";
 import { useGetWalletsWithBalance } from "app/queries/wallets";
 import { Wallet } from "db";
 import Label from "components/Label";
-import { AppTheme, useColors, useThemedStyles } from "app/theme/useThemedStyles";
-import { formatDecimalDigits } from "modules/numbers";
+import { AppTheme, useThemedStyles } from "app/theme/useThemedStyles";
+import { formatDecimalDigits, roundDecimals } from "modules/numbers";
 import { useGetNumberSeparatorQuery, useGetShowTotalAmount } from "app/queries/user";
 import TotalAmountToggle from "./TotalAmountToggle";
 import Animated, {
@@ -14,6 +14,11 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from "react-native-reanimated";
+
+const ANIMATION_CONFIG = {
+  duration: 500,
+  easing: Easing.bezier(0.25, 0.1, 0.25, 1),
+};
 
 export const formatAllWalletTotals = (wallets: Wallet[]) => {
   const grouped = new Map<
@@ -27,8 +32,6 @@ export const formatAllWalletTotals = (wallets: Wallet[]) => {
 
   wallets.forEach((wallet) => {
     const key = wallet.currencyCode || "NO_CURRENCY"; // za opciju ako nije izabrana valuta
-
-    if (!key) return;
 
     const prev = grouped.get(key);
 
@@ -46,73 +49,96 @@ export const formatAllWalletTotals = (wallets: Wallet[]) => {
   return Array.from(grouped.values());
 };
 
-const ANIMATION_CONFIG = {
-  duration: 500,
-  easing: Easing.bezier(0.25, 0.1, 0.25, 1),
-};
-
 const TotalWalletsBalance: FC = () => {
-  const { data } = useGetWalletsWithBalance();
+  const { data, isLoading } = useGetWalletsWithBalance();
   const { decimal, delimiter } = useGetNumberSeparatorQuery();
   const { showTotalAmount } = useGetShowTotalAmount();
-  const colors = useColors();
-
   const styles = useThemedStyles(themedStyles);
   const walletsTotal = formatAllWalletTotals(data);
 
-  const heightValue = useSharedValue(0);
-  const opacityValue = useSharedValue(0);
+  const visibility = useSharedValue(showTotalAmount ? 1 : 0);
+  const amountsHeight = useSharedValue(0);
 
   useEffect(() => {
-    if (showTotalAmount) {
-      heightValue.value = withTiming(1, ANIMATION_CONFIG);
-      opacityValue.value = withTiming(1, ANIMATION_CONFIG);
-    } else {
-      heightValue.value = withTiming(0, ANIMATION_CONFIG);
-      opacityValue.value = withTiming(0, ANIMATION_CONFIG);
-    }
+    visibility.value = withTiming(showTotalAmount ? 1 : 0, ANIMATION_CONFIG);
   }, [showTotalAmount]);
 
-  const animatedStyle = useAnimatedStyle(() => {
-    return {
-      maxHeight: heightValue.value * 100,
-      opacity: opacityValue.value,
-      overflow: "hidden",
-    };
-  });
+  const fadeStyle = useAnimatedStyle(() => ({ opacity: visibility.value }));
+  // Animate to the measured height so the collapse moves for the whole duration.
+  const collapseStyle = useAnimatedStyle(() =>
+    amountsHeight.value
+      ? { height: visibility.value * amountsHeight.value, opacity: visibility.value }
+      : { opacity: visibility.value },
+  );
 
-  if (!walletsTotal.length) return null;
+  const isSingleCurrency = walletsTotal.length === 1;
+  const walletCountLabel = `${data.length} ${data.length === 1 ? "wallet" : "wallets"}`;
+
+  const renderAmount = (amount: number, currencyCode: string, currencySymbol: string) => {
+    const currency = currencySymbol || currencyCode;
+    return (
+      <View
+        key={currencyCode || "NO_CURRENCY"}
+        style={[styles.amountRow, !isSingleCurrency && styles.currencyChip]}
+      >
+        <Label
+          style={[styles.amount, roundDecimals(amount) < 0 && styles.negative]}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.7}
+        >
+          {formatDecimalDigits(amount, delimiter, decimal)}
+        </Label>
+        {!!currency && <Label style={styles.currency}>{currency}</Label>}
+      </View>
+    );
+  };
+
+  const amounts = walletsTotal.map(({ amount, currencyCode, currencySymbol }) =>
+    renderAmount(amount, currencyCode, currencySymbol),
+  );
 
   return (
     <ShadowBoxView style={styles.container}>
       <View style={styles.header}>
-        <Label style={[styles.title, !showTotalAmount && styles.mutedTitle]}>Total Balance</Label>
-        <TotalAmountToggle />
+        <View style={styles.titleRow}>
+          <Label style={[styles.title, !showTotalAmount && styles.mutedTitle]}>Total</Label>
+          {!!data.length && <Label style={styles.subtitle}>{walletCountLabel}</Label>}
+        </View>
+        {isSingleCurrency && (
+          <Animated.View
+            style={[styles.singleAmount, fadeStyle]}
+            pointerEvents={showTotalAmount ? "auto" : "none"}
+          >
+            {amounts}
+          </Animated.View>
+        )}
+        <TotalAmountToggle size={20} />
       </View>
 
-      <Animated.View style={animatedStyle}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.scrollContent}
+      {!walletsTotal.length && !isLoading && <Label style={styles.emptyText}>No wallets yet</Label>}
+
+      {walletsTotal.length > 1 && (
+        <Animated.View
+          style={[styles.amountsCollapse, collapseStyle]}
+          pointerEvents={showTotalAmount ? "auto" : "none"}
         >
-          <View style={styles.balancesRow}>
-            {walletsTotal.map(({ amount, currencyCode, currencySymbol }, index) => (
-              <View key={currencyCode} style={styles.balanceCard}>
-                <View style={styles.cardContent}>
-                  <Label style={styles.currencyCode}>{currencyCode}</Label>
-                  <View style={styles.amountRow}>
-                    <Label style={styles.amount}>
-                      {formatDecimalDigits(amount, delimiter, decimal)}
-                    </Label>
-                    {!!currencySymbol && <Label style={styles.currency}>{currencySymbol}</Label>}
-                  </View>
-                </View>
-              </View>
-            ))}
+          {/* Plain View keeps its natural height while the parent shrinks, so the measurement stays correct */}
+          <View
+            onLayout={(e) => {
+              amountsHeight.value = e.nativeEvent.layout.height;
+            }}
+          >
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.amountsList}
+            >
+              {amounts}
+            </ScrollView>
           </View>
-        </ScrollView>
-      </Animated.View>
+        </Animated.View>
+      )}
     </ShadowBoxView>
   );
 };
@@ -123,65 +149,76 @@ const themedStyles = (theme: AppTheme) =>
   StyleSheet.create({
     container: {
       marginHorizontal: 16,
-      paddingVertical: 16,
+      paddingVertical: 12,
+      paddingHorizontal: 16,
       borderRadius: 16,
     },
     header: {
-      paddingHorizontal: 16,
       flexDirection: "row",
-      justifyContent: "space-between",
       alignItems: "center",
+      justifyContent: "space-between",
+      gap: 12,
     },
-
+    titleRow: {
+      flexDirection: "row",
+      alignItems: "baseline",
+      gap: 6,
+    },
     title: {
-      fontSize: 17,
+      fontSize: 15,
       fontWeight: "700",
       color: theme.colors.text,
+    },
+    subtitle: {
+      fontSize: 13,
+      color: theme.colors.muted,
+    },
+    emptyText: {
+      fontSize: 14,
+      color: theme.colors.muted,
+      marginTop: 6,
+    },
+    singleAmount: {
+      flex: 1,
+      alignItems: "flex-end",
     },
     mutedTitle: {
       color: theme.colors.muted,
     },
-    scrollContent: {
+    // Scroll edge to edge so a cut-off chip hints there is more to swipe.
+    amountsCollapse: {
+      marginHorizontal: -16,
+      overflow: "hidden",
+    },
+    amountsList: {
+      gap: 8,
       paddingHorizontal: 16,
-      gap: 12,
-      marginTop: 16,
+      paddingTop: 10,
     },
-    balancesRow: {
-      flexDirection: "row",
-      gap: 12,
-    },
-    balanceCard: {
+    currencyChip: {
       backgroundColor: theme.colors.cardInner,
-      borderRadius: 14,
-      paddingHorizontal: 16,
-      paddingVertical: 12,
-      minWidth: 140,
-      borderWidth: 1,
-      borderColor: theme.colors.border,
-    },
-    cardContent: {
-      gap: 6,
-    },
-    currencyCode: {
-      fontSize: 11,
-      fontWeight: "600",
-      color: theme.colors.muted,
-      textTransform: "uppercase",
-      letterSpacing: 0.5,
+      borderRadius: 10,
+      paddingHorizontal: 12,
+      paddingVertical: 6,
     },
     amountRow: {
       flexDirection: "row",
       alignItems: "baseline",
       gap: 4,
+      flexShrink: 1,
     },
     amount: {
-      fontSize: 22,
+      fontSize: 18,
       fontWeight: "700",
       color: theme.colors.text,
-      letterSpacing: -0.5,
+      letterSpacing: -0.3,
+      flexShrink: 1,
+    },
+    negative: {
+      color: theme.colors.redDark,
     },
     currency: {
-      fontSize: 15,
+      fontSize: 14,
       fontWeight: "500",
       color: theme.colors.muted,
     },

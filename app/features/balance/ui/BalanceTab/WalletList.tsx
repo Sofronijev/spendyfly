@@ -101,7 +101,12 @@ const WalletList: React.FC<WalletListProps> = ({ selectedWalletId }) => {
           </View>
           <Label style={styles.balanceLabel}>Current balance</Label>
           <View style={styles.balanceRow}>
-            <Label style={styles.walletValue}>
+            <Label
+              style={[
+                styles.walletValue,
+                showTotalAmount && roundDecimals(item.currentBalance) < 0 && tStyles.negative,
+              ]}
+            >
               {showTotalAmount
                 ? `${formatDecimalDigits(item.currentBalance, delimiter, decimal)}`
                 : "*******"}
@@ -183,6 +188,9 @@ const themedStyles = (theme: AppTheme) =>
     },
     currencySymbol: {
       color: theme.colors.placeholder,
+    },
+    negative: {
+      color: theme.colors.redDark,
     },
     button: {
       paddingVertical: 3,
