@@ -8,9 +8,10 @@ type Props = {
   icon: React.JSX.Element;
   onPress: () => void;
   rightIcon?: React.JSX.Element;
+  showSeparator?: boolean;
 };
 
-const SettingsListItem: React.FC<Props> = ({ title, icon, onPress, rightIcon }) => {
+const SettingsListItem: React.FC<Props> = ({ title, icon, onPress, rightIcon, showSeparator }) => {
   const styles = useThemedStyles(themeStyles);
   return (
     <TouchableOpacity onPress={onPress} style={styles.container}>
@@ -19,6 +20,7 @@ const SettingsListItem: React.FC<Props> = ({ title, icon, onPress, rightIcon }) 
         <Label style={styles.title}>{title}</Label>
       </View>
       {rightIcon && rightIcon}
+      {showSeparator && <View style={styles.separator} />}
     </TouchableOpacity>
   );
 };
@@ -31,11 +33,8 @@ const themeStyles = (theme: AppTheme) =>
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
-      backgroundColor: theme.colors.card,
-      borderRadius: 8,
-      marginBottom: 8,
-      paddingHorizontal: 8,
-      paddingVertical: 2,
+      minHeight: 50,
+      paddingHorizontal: 14,
     },
     row: {
       flexDirection: "row",
@@ -45,5 +44,14 @@ const themeStyles = (theme: AppTheme) =>
     title: {
       paddingLeft: 15,
       fontSize: 15,
+    },
+    // Inset to line up with the title, not the icon
+    separator: {
+      position: "absolute",
+      left: 53,
+      right: 0,
+      bottom: 0,
+      height: StyleSheet.hairlineWidth,
+      backgroundColor: theme.colors.border,
     },
   });
