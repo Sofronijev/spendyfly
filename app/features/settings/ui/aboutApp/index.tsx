@@ -35,8 +35,8 @@ const AboutScreen: FC = () => {
     <ScrollView contentContainerStyle={styles.container}>
       <View style={styles.header}>
         <Image source={require("../../../../assets/icon.png")} style={styles.logo} />
-        <Label style={styles.headerTitle}>About</Label>
-        <Label style={styles.headerSubtitle}>Information about this app</Label>
+        <Label style={styles.headerTitle}>SpendyFly</Label>
+        <Label style={styles.headerSubtitle}>Version {version}</Label>
       </View>
 
       <ShadowBoxView style={styles.card}>
@@ -98,11 +98,6 @@ const AboutScreen: FC = () => {
           <Label style={styles.reviewButtonText}>Leave a Review</Label>
         </TouchableOpacity>
       </ShadowBoxView>
-
-      <ShadowBoxView style={styles.footer}>
-        <Label style={styles.footerText}>Version {version}</Label>
-        <Label style={styles.footerText}>© 2025 SpendyFly</Label>
-      </ShadowBoxView>
     </ScrollView>
   );
 };
@@ -127,7 +122,8 @@ const themeStyles = (theme: AppTheme) =>
       marginBottom: 4,
     },
     headerSubtitle: {
-      fontSize: 15,
+      fontSize: 13,
+      color: theme.colors.placeholder,
     },
     card: {
       borderRadius: 12,
@@ -168,15 +164,5 @@ const themeStyles = (theme: AppTheme) =>
       color: colors.white,
       fontWeight: "600",
       textAlign: "center",
-    },
-    footer: {
-      alignItems: "center",
-      marginTop: 24,
-      paddingVertical: 4,
-    },
-    footerText: {
-      fontSize: 13,
-      color: theme.colors.placeholder,
-      marginBottom: 4,
     },
   });
