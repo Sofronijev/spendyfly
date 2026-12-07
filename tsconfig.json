@@ -13,7 +13,8 @@
       "db": ["./db"],
       "db/*": ["./db/*"],
       "drizzle/*": ["./drizzle/*"]
-    }
+    },
+    "types": ["jest"]
   },
   "exclude": ["node_modules"]
 }

@@ -16,7 +16,9 @@
     "ota_rollback": "eas update:rollback",
     "prebuild": "npx expo prebuild",
     "db:generate": "npx drizzle-kit generate",
-    "db:customMigrate": "npx drizzle-kit generate --custom"
+    "db:customMigrate": "npx drizzle-kit generate --custom",
+    "test": "jest",
+    "test:watch": "jest --watchAll"
   },
   "dependencies": {
     "@gorhom/bottom-sheet": "5.2.9",
@@ -69,7 +71,9 @@
   },
   "devDependencies": {
     "@babel/core": "^7.29.7",
+    "@react-native/jest-preset": "^0.88.1",
     "@tanstack/eslint-plugin-query": "^5.60.1",
+    "@types/jest": "30.0.0",
     "@types/react": "~19.3.0",
     "babel-plugin-import": "^1.13.8",
     "babel-plugin-inline-import": "^3.0.0",
@@ -77,7 +81,12 @@
     "baseline-browser-mapping": "^2.10.18",
     "cross-env": "^10.1.0",
     "drizzle-kit": "^0.31.6",
+    "jest": "~30.5.2",
+    "jest-expo": "~58.0.16",
     "typescript": "~6.0.3"
   },
-  "private": true
+  "private": true,
+  "jest": {
+    "preset": "jest-expo"
+  }
 }

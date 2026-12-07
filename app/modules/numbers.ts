@@ -62,8 +62,6 @@ export const getRoundedUpperBound = (number: number) => {
   const sign = number < 0 ? -1 : 1;
   const abs = Math.abs(number);
 
-  if (abs < 0) return 1 * sign;
-
   if (abs < 10) {
     return Math.ceil(abs) * sign;
   }
