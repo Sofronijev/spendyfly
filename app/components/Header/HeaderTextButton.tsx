@@ -21,8 +21,8 @@ export default HeaderTextButton;
 
 const styles = StyleSheet.create({
   label: {
-    fontSize: 18,
-    fontWeight: "bold",
+    fontSize: 16,
+    fontWeight: "600",
     color: colors.white,
   },
 });

@@ -1,22 +1,51 @@
 import React from "react";
-import { FlatList, StyleSheet, View } from "react-native";
+import { FlatList, ScrollView, StyleSheet, View } from "react-native";
 import NullScreen from "components/NullScreen";
+import Label from "components/Label";
 import { AppTheme, useThemedStyles } from "app/theme/useThemedStyles";
-import { useGetUpcomingInstancesForSection } from "app/queries/upcomingPayments";
+import { useAppNavigation } from "navigation/routes";
+import {
+  useGetNextUpcomingInstances,
+  useGetUpcomingInstancesForSection,
+} from "app/queries/upcomingPayments";
 import UpcomingPaymentRow from "./UpcomingPaymentRow";
 
 const UpcomingPaymentsMonth: React.FC = () => {
   const styles = useThemedStyles(themedStyles);
-  const { data: rows } = useGetUpcomingInstancesForSection();
+  const navigation = useAppNavigation();
+  const { data: rows, isLoading } = useGetUpcomingInstancesForSection();
+  const { data: nextRows } = useGetNextUpcomingInstances(!isLoading && rows.length === 0);
+
+  if (rows.length === 0 && nextRows.length === 0) {
+    return (
+      <View style={styles.container}>
+        <NullScreen
+          icon='calendar'
+          title='No upcoming payments'
+          subtitle='Add a recurring bill or subscription to keep track of it here.'
+          buttonText='Add upcoming payment'
+          onPress={() => navigation.navigate("UpcomingPayment")}
+        />
+      </View>
+    );
+  }
 
   if (rows.length === 0) {
     return (
       <View style={styles.container}>
-        <NullScreen
-          icon='celebrate'
-          title="You're all caught up!"
-          subtitle='No upcoming payments for this month.'
-        />
+        <View style={styles.half}>
+          <NullScreen
+            icon='celebrate'
+            title="You're all caught up!"
+            subtitle='No upcoming payments for this month.'
+          />
+        </View>
+        <ScrollView style={styles.half} contentContainerStyle={styles.content}>
+          <Label style={styles.sectionTitle}>Next up</Label>
+          {nextRows.map((row) => (
+            <UpcomingPaymentRow key={row.id} row={row} />
+          ))}
+        </ScrollView>
       </View>
     );
   }
@@ -44,5 +73,16 @@ const themedStyles = (theme: AppTheme) =>
       padding: 16,
       gap: 8,
       paddingBottom: 40,
+    },
+    half: {
+      flex: 1,
+    },
+    sectionTitle: {
+      fontSize: 12,
+      fontWeight: "600",
+      textTransform: "uppercase",
+      letterSpacing: 0.6,
+      color: theme.colors.muted,
+      paddingHorizontal: 4,
     },
   });

@@ -65,7 +65,7 @@ Defined in `db/schema.ts` with Drizzle ORM. Nine tables: Users, Wallet, Categori
 
 React Navigation v7 with nested navigators:
 - `RootNavigator` → switches between `AuthNavigator` (PIN screen) and `AppNavigator`
-- `AppNavigator` → stack containing `HomeNavigator` (bottom tabs: Balance + Settings) and modal screens (transaction and transfer forms, search and filters, wallet/category/PIN/dashboard settings, export/import, upcoming payments, about)
+- `AppNavigator` → stack containing `HomeNavigator` (bottom tabs: Balance, Upcoming, Settings) and modal screens (transaction and transfer forms, search and filters, wallet/category/PIN/dashboard settings, export/import, upcoming payment form/details/manage list, about)
 - Route types defined in `app/navigation/routes.ts`
 
 ### Feature Modules

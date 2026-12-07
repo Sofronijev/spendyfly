@@ -38,13 +38,6 @@ const SettingsScreen: React.FC<SettingsScreenProps> = () => {
           onPress: () => navigation.navigate("CategorySettings"),
           rightIcon: chevronIcon,
         },
-        {
-          id: "upcomingPayments",
-          title: "Upcoming payments",
-          icon: <MaterialCommunityIcons name='calendar-clock' size={ICON_SIZE} color={text} />,
-          onPress: () => navigation.navigate("UpcomingPaymentsSettings"),
-          rightIcon: chevronIcon,
-        },
       ],
     },
     {

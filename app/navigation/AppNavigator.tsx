@@ -21,7 +21,6 @@ import { DatabaseBackupScreen } from "app/features/settings/ui/importExport";
 import AboutScreen from "app/features/settings/ui/aboutApp";
 import UpcomingPaymentForm from "app/features/upcomingPayments/ui/UpcomingPaymentForm/UpcomingPaymentForm";
 import UpcomingPaymentDetails from "app/features/upcomingPayments/ui/UpcomingPaymentDetails";
-import UpcomingPaymentsMonth from "app/features/upcomingPayments/ui/UpcomingPaymentsMonth";
 import UpcomingPaymentsSettings from "app/features/upcomingPayments/ui/UpcomingPaymentsSettings";
 
 const Stack = createNativeStackNavigator<AppStackParamList>();
@@ -156,17 +155,10 @@ const AppNavigator: React.FC = () => {
           }}
         />
         <Stack.Screen
-          name='UpcomingPaymentsMonth'
-          component={UpcomingPaymentsMonth}
-          options={{
-            title: "Upcoming payments",
-          }}
-        />
-        <Stack.Screen
-          name='UpcomingPaymentsSettings'
+          name='ManageUpcomingPayments'
           component={UpcomingPaymentsSettings}
           options={{
-            title: "Upcoming payments",
+            title: "Manage payments",
           }}
         />
       </Stack.Navigator>

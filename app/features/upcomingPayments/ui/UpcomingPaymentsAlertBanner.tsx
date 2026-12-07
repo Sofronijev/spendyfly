@@ -1,16 +1,12 @@
-import React, { useMemo } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import React from "react";
+import { Pressable, StyleSheet } from "react-native";
 import MaterialCommunityIcons from "@react-native-vector-icons/material-design-icons/static";
 import Label from "components/Label";
 import ShadowBoxView from "components/ShadowBoxView";
 import { pressableOpacityStyle } from "modules/pressable";
-import { useGetUpcomingInstancesForSection } from "app/queries/upcomingPayments";
 import { useAppNavigation } from "navigation/routes";
 import { AppTheme, useColors, useThemedStyles } from "app/theme/useThemedStyles";
-import {
-  getTodayIsoThreshold,
-  isInstanceMissed,
-} from "../modules/upcomingPaymentStatus";
+import { useUpcomingAlertSummary } from "../modules/useUpcomingAlertSummary";
 
 const formatLine = (missed: number, dueToday: number, singleName: string | null): string => {
   if (missed > 0 && dueToday > 0) {
@@ -29,34 +25,12 @@ const UpcomingPaymentsAlertBanner: React.FC = () => {
   const styles = useThemedStyles(themedStyles);
   const { redDark, muted } = useColors();
   const navigation = useAppNavigation();
-  const { data: instances } = useGetUpcomingInstancesForSection();
-
-  const summary = useMemo(() => {
-    const todayIso = getTodayIsoThreshold();
-    let missed = 0;
-    let dueToday = 0;
-    let dueTodayName: string | null = null;
-    for (const row of instances) {
-      if (isInstanceMissed(row)) {
-        missed++;
-        continue;
-      }
-      if (row.dueDate === todayIso) {
-        dueToday++;
-        dueTodayName = row.name;
-      }
-    }
-    return {
-      missed,
-      dueToday,
-      singleName: dueToday === 1 ? dueTodayName : null,
-    };
-  }, [instances]);
+  const summary = useUpcomingAlertSummary();
 
   if (summary.missed === 0 && summary.dueToday === 0) return null;
 
   const onPress = () => {
-    navigation.navigate("UpcomingPaymentsMonth");
+    navigation.navigate("Home", { screen: "Upcoming" });
   };
 
   return (

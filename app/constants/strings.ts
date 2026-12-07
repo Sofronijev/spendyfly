@@ -81,3 +81,7 @@ export const dialogStrings = {
 export const categoryStrings = {
   categoryPlaceholder: "Category name",
 };
+
+export const upcomingPaymentStrings = {
+  manage: "Manage",
+};

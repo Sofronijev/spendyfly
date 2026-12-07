@@ -6,6 +6,7 @@ import {
   clearStaleFlag,
   getAllUpcomingPayments,
   getLinkablePendingInstances,
+  getNextUpcomingInstances,
   getUpcomingInstancesForSection,
   getUpcomingPaymentById,
   getUpcomingPaymentInstancesWithContributions,
@@ -64,6 +65,19 @@ export const useGetUpcomingInstancesForSection = () => {
 
   return { data: data ?? [], isLoading, isError };
 };
+const NEXT_UP_LIMIT = 3;
+
+// Key shares the section prefix, so existing section invalidations refresh it too
+export const useGetNextUpcomingInstances = (enabled: boolean) => {
+  const { data, isLoading, isError } = useQuery({
+    queryKey: [queryKeys.upcomingInstancesForSection, "next"],
+    queryFn: () => getNextUpcomingInstances(NEXT_UP_LIMIT),
+    enabled,
+  });
+
+  return { data: data ?? [], isLoading, isError };
+};
+
 export type UpcomingInstanceSectionRow = ReturnType<
   typeof useGetUpcomingInstancesForSection
 >["data"][number];

@@ -1,14 +1,14 @@
-import { useNavigation } from "@react-navigation/native";
-import { StackNavigationProp } from "@react-navigation/stack";
+import { NavigatorScreenParams, useNavigation } from "@react-navigation/native";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 
 export type HomeStackParamList = {
   Balance: undefined;
-  Monthly: undefined;
+  Upcoming: undefined;
   Settings: undefined;
 };
 
 export type AppStackParamList = {
-  Home: undefined;
+  Home: NavigatorScreenParams<HomeStackParamList> | undefined;
   Transaction: { id?: number; upcomingPaymentInstanceId?: number } | undefined;
   TransactionSearch: undefined;
   WalletSettings: undefined;
@@ -26,12 +26,11 @@ export type AppStackParamList = {
   AboutApp: undefined;
   UpcomingPayment: { id: number } | undefined;
   UpcomingPaymentDetails: { id: number };
-  UpcomingPaymentsMonth: undefined;
-  UpcomingPaymentsSettings: undefined;
+  ManageUpcomingPayments: undefined;
 };
 
 export type AuthStackParamList = {
   PinCode: undefined;
 };
 
-export const useAppNavigation = useNavigation<StackNavigationProp<AppStackParamList>>;
+export const useAppNavigation = useNavigation<NativeStackNavigationProp<AppStackParamList>>;

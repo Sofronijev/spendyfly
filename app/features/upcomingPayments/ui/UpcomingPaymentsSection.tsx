@@ -57,7 +57,7 @@ const UpcomingPaymentsSection: React.FC = () => {
   }, [instances, decimal, delimiter]);
 
   const onShowAll = () => {
-    navigation.navigate("UpcomingPaymentsMonth");
+    navigation.navigate("Home", { screen: "Upcoming" });
   };
 
   return (

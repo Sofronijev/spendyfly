@@ -18,6 +18,7 @@ import {
   isNull,
   lt,
   or,
+  SQL,
   sql,
 } from "drizzle-orm";
 import { addMonths, format, startOfMonth } from "date-fns";
@@ -531,9 +532,27 @@ export const getLinkablePendingInstances = async (
     .orderBy(asc(upcomingPaymentInstances.dueDate));
 };
 
-export const getUpcomingInstancesForSection = async () => {
-  const nextMonthIso = format(addMonths(startOfMonth(new Date()), 1), "yyyy-MM-dd");
+const getNextMonthIso = () => format(addMonths(startOfMonth(new Date()), 1), "yyyy-MM-dd");
 
+export const getUpcomingInstancesForSection = () =>
+  getPendingInstances(lt(upcomingPaymentInstances.dueDate, getNextMonthIso()));
+
+// Shown when this month is empty, so the tab doesn't look like nothing exists.
+// Only the earliest instance per payment, so a weekly/daily one doesn't fill the list.
+export const getNextUpcomingInstances = async (limit: number) => {
+  const rows = await getPendingInstances(
+    gte(upcomingPaymentInstances.dueDate, getNextMonthIso()),
+  );
+  const seen = new Set<number>();
+  const firstPerPayment = rows.filter((row) => {
+    if (seen.has(row.upcomingPaymentId)) return false;
+    seen.add(row.upcomingPaymentId);
+    return true;
+  });
+  return firstPerPayment.slice(0, limit);
+};
+
+const getPendingInstances = async (dueDateFilter: SQL) => {
   const rows = await db
     .select({
       id: upcomingPaymentInstances.id,
@@ -561,7 +580,7 @@ export const getUpcomingInstancesForSection = async () => {
       and(
         eq(upcomingPayments.isActive, true),
         eq(upcomingPaymentInstances.status, "pending"),
-        lt(upcomingPaymentInstances.dueDate, nextMonthIso),
+        dueDateFilter,
       ),
     )
     .orderBy(asc(upcomingPaymentInstances.dueDate));
