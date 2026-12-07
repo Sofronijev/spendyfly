@@ -17,8 +17,8 @@
     "prebuild": "npx expo prebuild",
     "db:generate": "npx drizzle-kit generate",
     "db:customMigrate": "npx drizzle-kit generate --custom",
-    "test": "jest",
-    "test:watch": "jest --watchAll"
+    "test": "cross-env TZ=Europe/Belgrade jest",
+    "test:watch": "cross-env TZ=Europe/Belgrade jest --watchAll"
   },
   "dependencies": {
     "@gorhom/bottom-sheet": "5.2.9",

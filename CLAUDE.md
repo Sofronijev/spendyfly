@@ -18,7 +18,7 @@ yarn apk_prod           # Build production app-bundle via EAS (Play Store)
 yarn prebuild           # Regenerate native android/ + ios/ projects
 yarn db:generate        # Generate Drizzle migrations from schema changes
 yarn db:customMigrate   # Generate custom migration file
-yarn test               # Run Jest tests once (jest-expo preset)
+yarn test               # Run Jest tests once (jest-expo preset, TZ=Europe/Belgrade)
 yarn test:watch         # Run Jest in watch mode
 ```
 
@@ -94,7 +94,7 @@ Also: `db` resolves to `./db/`, `app/` is used directly for deeper imports like 
 
 ## Key Conventions
 
-- Tests live in a `__tests__/` folder next to the code they test (`app/modules/__tests__/numbers.test.ts`), import via path aliases. Helpers shared between tests go in `tests/shared/` (import as `tests/shared/...`)
+- Tests live in a `__tests__/` folder next to the code they test (`app/modules/__tests__/numbers.test.ts`), import via path aliases. Helpers shared between tests go in `tests/shared/` (import as `tests/shared/...`). Always run tests via `yarn test` / `yarn test:watch` (never `jest` / `npx jest` directly): the scripts set `TZ=Europe/Belgrade`, and a test fails without it
 - Forms use Formik + Yup validation schemas
 - Theme-aware styles via `useThemedStyles` hook from `app/theme/useThemedStyles`
 - `.sql` files are inlined at build time via `babel-plugin-inline-import`

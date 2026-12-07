@@ -5,7 +5,8 @@ import { addTransaction } from "./transactionQueries";
 import { formatIsoDate } from "modules/timeAndDate";
 import { CategoryNumber, typeIds } from "modules/categories";
 import { getSelectedWalletInfo, setSelectedWallet } from "./userQueries";
-import { addDays, format, startOfDay, subDays } from "date-fns";
+import { addDays, format } from "date-fns";
+import { getBalanceHistoryRange } from "app/features/balance/modules/balanceHistory";
 
 export const getAllWalletsWithBalance = () =>
   db
@@ -81,9 +82,7 @@ export const deleteWallet = async (walletId: number) => {
 };
 
 export const getWalletBalanceHistory = async (walletId: number, days: number = 30) => {
-  const todayStart = startOfDay(new Date());
-  const tomorrowStart = addDays(todayStart, 1);
-  const startDate = startOfDay(subDays(todayStart, days - 1));
+  const { startDate, start, end } = getBalanceHistoryRange(days, new Date());
 
   const startingTx = await db
     .select({
@@ -91,7 +90,7 @@ export const getWalletBalanceHistory = async (walletId: number, days: number = 3
     })
     .from(transactions)
     .where(
-      and(eq(transactions.wallet_id, walletId), lt(transactions.date, startDate.toISOString()))
+      and(eq(transactions.wallet_id, walletId), lt(transactions.date, start))
     );
 
   const walletData = await db
@@ -114,8 +113,8 @@ export const getWalletBalanceHistory = async (walletId: number, days: number = 3
     .where(
       and(
         eq(transactions.wallet_id, walletId),
-        gte(transactions.date, startDate.toISOString()),
-        lt(transactions.date, tomorrowStart.toISOString())
+        gte(transactions.date, start),
+        lt(transactions.date, end)
       )
     )
     .orderBy(transactions.date);
