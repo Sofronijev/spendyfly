@@ -94,7 +94,7 @@ Also: `db` resolves to `./db/`, `app/` is used directly for deeper imports like 
 
 ## Key Conventions
 
-- Tests live in a `__tests__/` folder next to the code they test (`app/modules/__tests__/numbers.test.ts`), import via path aliases
+- Tests live in a `__tests__/` folder next to the code they test (`app/modules/__tests__/numbers.test.ts`), import via path aliases. Helpers shared between tests go in `tests/shared/` (import as `tests/shared/...`)
 - Forms use Formik + Yup validation schemas
 - Theme-aware styles via `useThemedStyles` hook from `app/theme/useThemedStyles`
 - `.sql` files are inlined at build time via `babel-plugin-inline-import`

@@ -12,7 +12,8 @@
       "navigation/*": ["./app/navigation/*"],
       "db": ["./db"],
       "db/*": ["./db/*"],
-      "drizzle/*": ["./drizzle/*"]
+      "drizzle/*": ["./drizzle/*"],
+      "tests/*": ["./tests/*"]
     },
     "types": ["jest"]
   },
