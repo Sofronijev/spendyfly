@@ -85,3 +85,9 @@ export const categoryStrings = {
 export const upcomingPaymentStrings = {
   manage: "Manage",
 };
+
+export const backupStrings = {
+  dataNotReplaced: "Your existing data was not replaced.",
+  newerVersion: "That backup was made with a newer version of SpendyFly. Please update the app, then try again.",
+  incompatibleVersion: "That backup does not work with this version of SpendyFly.",
+};

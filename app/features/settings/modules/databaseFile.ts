@@ -13,6 +13,12 @@ import {
 import { expoDb } from "db";
 import * as schema from "db/schema";
 import migrations from "drizzle/migrations";
+import {
+  DatabaseFileError,
+  createBackupFileName,
+  createTimestamp,
+  describeRestoreFailure,
+} from "./backupHelpers";
 
 export type DatabaseFileResult = {
   success: boolean;
@@ -34,38 +40,6 @@ const WORKING_FILE_MATCH = "spendyfly";
 // Present since the first migration. Checked before migrate(), which would
 // otherwise build an empty schema inside any SQLite file.
 const REQUIRED_TABLES = ["__drizzle_migrations", "Users", "Wallet", "Categories", "Transactions"];
-
-/** An error whose message is safe to show the user as-is. */
-export class DatabaseFileError extends Error {
-  /** False when the live database may have been changed. */
-  readonly dataIntact: boolean;
-
-  constructor(message: string, dataIntact = true) {
-    super(message);
-    this.dataIntact = dataIntact;
-  }
-}
-
-export const describeRestoreFailure = (error: unknown, fallback: string) => {
-  if (error instanceof DatabaseFileError) {
-    return error.dataIntact
-      ? `${error.message} Your existing data was not replaced.`
-      : error.message;
-  }
-
-  return `${fallback} Your existing data was not replaced.`;
-};
-
-export const createTimestamp = () => new Date().toISOString().replace(/[:.]/g, "-");
-
-// Minute resolution can repeat, so callers delete the target before writing to it.
-export const createBackupFileName = () => {
-  const now = new Date();
-  const pad = (value: number) => String(value).padStart(2, "0");
-  const date = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-
-  return `SpendyFly_backup_${date}_${pad(now.getHours())}${pad(now.getMinutes())}.db`;
-};
 
 // The latest commits can live only in the WAL, so it must travel with the file.
 const walFileFor = (file: File) => new File(`${file.uri}-wal`);

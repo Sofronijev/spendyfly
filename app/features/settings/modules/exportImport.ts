@@ -17,12 +17,9 @@ import {
   WalletType,
 } from "db";
 import {
-  DatabaseFileError,
   WORKING_FILE_PREFIX,
   closeQuietly,
-  createTimestamp,
   deleteQuietly,
-  describeRestoreFailure,
   installDatabase,
   isSqliteFile,
   openLiveDatabase,
@@ -34,12 +31,13 @@ import {
   type PickedBackup,
 } from "./databaseFile";
 import { deleteAutoBackups } from "./autoBackup";
-
-type Migration = {
-  id: number;
-  hash: string;
-  created_at: number;
-};
+import {
+  DatabaseFileError,
+  createTimestamp,
+  describeRestoreFailure,
+  validateImportedDatabase,
+  type Migration,
+} from "./backupHelpers";
 
 export type ExportData = {
   exportDate: string;
@@ -58,12 +56,6 @@ export type ExportData = {
   };
 };
 
-type ValidationResult = {
-  isValid: boolean;
-  error?: string;
-  missingMigrations?: number;
-};
-
 export async function getCurrentMigrations(db: any): Promise<Migration[]> {
   try {
     const result = await db.getAllAsync(
@@ -74,32 +66,6 @@ export async function getCurrentMigrations(db: any): Promise<Migration[]> {
     console.error("Error fetching migrations:", error);
     return [];
   }
-}
-
-export function validateImportedDatabase(
-  currentMigrations: Migration[],
-  importedMigrations: Migration[],
-): ValidationResult {
-  if (importedMigrations.length > currentMigrations.length) {
-    return {
-      isValid: false,
-      error: `That backup was made with a newer version of SpendyFly. Please update the app, then try again.`,
-    };
-  }
-
-  for (let i = 0; i < importedMigrations.length; i++) {
-    if (importedMigrations[i].hash !== currentMigrations[i].hash) {
-      return {
-        isValid: false,
-        error: `That backup does not work with this version of SpendyFly.`,
-      };
-    }
-  }
-
-  return {
-    isValid: true,
-    error: "",
-  };
 }
 
 /** Replaces all rows with a JSON backup's. The database must already be migrated. */
