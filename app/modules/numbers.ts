@@ -28,14 +28,15 @@ export const formatLabelNumber = (label: string, decimal = ",") => {
   const million = 1_000_000;
   const thousand = 1000;
 
-  const toDecimal = (num: number, letter: string) => (absNumber / num).toFixed(2) + letter;
+  // Decided on the rounded value: 999.999 rounds to "1000.00", which should read "1k".
+  const reachesThousand = (value: number) => Number(value.toFixed(2)) >= thousand;
 
   let formatted;
 
-  if (absNumber >= million) {
-    formatted = toDecimal(million, "m");
-  } else if (absNumber >= thousand) {
-    formatted = toDecimal(thousand, "k");
+  if (reachesThousand(absNumber / thousand)) {
+    formatted = (absNumber / million).toFixed(2) + "m";
+  } else if (reachesThousand(absNumber)) {
+    formatted = (absNumber / thousand).toFixed(2) + "k";
   } else if (yNumber === 0) {
     formatted = "0";
   } else {

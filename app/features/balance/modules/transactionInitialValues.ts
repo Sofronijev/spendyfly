@@ -47,9 +47,9 @@ export const formatPayInitialValues = (
   ctx: UpcomingPaymentInstanceContext,
   { wallets, categoriesById, selectedWalletId, today }: PayDeps,
 ): TransactionFromInputs => {
-  const matchingWallet = wallets.find((w) => sameCurrency(w.currencyCode, ctx.currencyCode));
-  const preferred = wallets.find((w) => w.walletId === selectedWalletId);
-  const chosenWallet = matchingWallet ?? preferred ?? wallets[0];
+  // Same wallet the user sees selected in the app; never swapped silently for another currency.
+  const chosenWallet =
+    wallets.find((w) => w.walletId === selectedWalletId) ?? wallets[0];
   const isSameCurrency = chosenWallet
     ? sameCurrency(chosenWallet.currencyCode, ctx.currencyCode)
     : true;

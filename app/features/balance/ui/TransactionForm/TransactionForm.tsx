@@ -177,17 +177,25 @@ const TransactionForm: React.FC<Props> = ({ navigation, route }) => {
   useEffect(() => {
     if (hasOpenedAmountSheet.current) return;
     if (editTransactionId) return;
-    if (upcomingPaymentInstanceId && !payContext) return;
-    // Pay flow with a fixed expected amount: prefilled already, don't prompt.
-    // Variable payments (expectedAmount == null) still need user input.
-    if (payContext && payContext.expectedAmount != null) {
+    // The prefilled amount depends on the wallet, so wait for wallets too.
+    if (upcomingPaymentInstanceId && (!payContext || !wallets.length)) return;
+    // Pay flow with a prefilled amount: don't prompt. Variable payments and a wallet
+    // in another currency get amount 0, so they still need user input.
+    if (payContext && initialValues.amount > 0) {
       hasOpenedAmountSheet.current = true;
       return;
     }
     hasOpenedAmountSheet.current = true;
     if (values.amount > 0) return;
     showAmountSheet();
-  }, [editTransactionId, upcomingPaymentInstanceId, payContext, values.amount]);
+  }, [
+    editTransactionId,
+    upcomingPaymentInstanceId,
+    payContext,
+    wallets.length,
+    initialValues.amount,
+    values.amount,
+  ]);
 
   const typeOptions = values.category?.id ? categoriesById[values.category.id]?.types ?? [] : [];
 

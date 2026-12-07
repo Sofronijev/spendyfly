@@ -32,6 +32,11 @@ const generateDueDates = (row: Input, until: Date) => {
 
 describe("computeTotalCount", () => {
   describe("regressions", () => {
+    it("counts the payment on the end date when the first date has a time of day", () => {
+      const row = input("monthly", "2026-01-15T14:30:00+01:00", "2026-03-15T00:00:00+01:00");
+      expect(computeTotalCount(row)).toBe(3);
+    });
+
     it("monthly does not count a month whose day has not been reached", () => {
       expect(computeTotalCount(input("monthly", "2026-01-15", "2026-03-10"))).toBe(2);
       expect(computeTotalCount(input("monthly", "2026-01-31", "2026-02-15"))).toBe(1);

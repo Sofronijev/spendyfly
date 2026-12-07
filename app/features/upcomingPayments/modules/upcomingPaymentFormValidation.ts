@@ -47,7 +47,9 @@ export const upcomingPaymentValidationSchema = Yup.object({
     .when("recurrence", {
       is: "custom",
       then: (schema) =>
-        schema.oneOf([...CUSTOM_INTERVAL_UNIT_VALUES]).required("Pick an interval unit"),
+        schema
+          .oneOf([...CUSTOM_INTERVAL_UNIT_VALUES], "Pick an interval unit")
+          .required("Pick an interval unit"),
       otherwise: (schema) => schema.notRequired(),
     }),
   endDate: Yup.string()

@@ -30,6 +30,14 @@ const schedule = (r: ReturnType<typeof rule>, count: number) => {
 
 describe("getNextDueDate", () => {
   describe("regressions", () => {
+    it("keeps the payment on the end date when the first date has a time of day", () => {
+      // New payments start at the current time, while the end date picker returns midnight.
+      const r = rule("monthly", "2026-01-15T14:30:00+01:00", {
+        endDate: "2026-03-15T00:00:00+01:00",
+      });
+      expect(schedule(r, 5)).toEqual(["2026-02-15", "2026-03-15"]);
+    });
+
     it("monthly on the 31st returns to the 31st after a short month", () => {
       expect(schedule(rule("monthly", "2026-01-31"), 4)).toEqual([
         "2026-02-28",

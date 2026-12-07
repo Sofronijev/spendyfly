@@ -22,7 +22,10 @@ import {
   sql,
 } from "drizzle-orm";
 import { addMonths, format, startOfMonth } from "date-fns";
-import { getTodayIsoThreshold } from "app/features/upcomingPayments/modules/upcomingPaymentStatus";
+import {
+  getTodayIsoThreshold,
+  isCompleted,
+} from "app/features/upcomingPayments/modules/upcomingPaymentStatus";
 import { computeVariableEstimates } from "app/features/upcomingPayments/modules/estimateVariableAmounts";
 import { getNextDueDate } from "app/modules/upcomingPayments/upcomingPaymentRecurrence";
 import { Recurrence } from "app/features/upcomingPayments/modules/types";
@@ -653,8 +656,3 @@ export const getAllUpcomingPayments = async () => {
     completed: isCompleted(row, todayIso),
   }));
 };
-
-const isCompleted = (
-  row: { endDate: string | null; pendingCount: number },
-  todayIso: string,
-): boolean => row.endDate != null && row.endDate <= todayIso && row.pendingCount === 0;

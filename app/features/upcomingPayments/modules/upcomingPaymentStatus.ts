@@ -10,3 +10,8 @@ type MissedInput = {
 
 export const isInstanceMissed = ({ status, dueDate }: MissedInput) =>
   status === "pending" && dueDate < getTodayIsoThreshold();
+
+export const isCompleted = (
+  row: { endDate: string | null; pendingCount: number },
+  todayIso: string,
+): boolean => row.endDate != null && row.endDate <= todayIso && row.pendingCount === 0;

@@ -3,6 +3,7 @@ import {
   addMonths,
   differenceInCalendarDays,
   differenceInCalendarMonths,
+  endOfDay,
   parseISO,
 } from "date-fns";
 import { formatIsoDate } from "modules/timeAndDate";
@@ -51,6 +52,9 @@ const indexOnOrBefore = (first: Date, step: Step, date: Date) => {
   return Math.max(0, Math.floor(diff / step.size));
 };
 
+// The end date is a whole day: the picker stores midnight, payments keep their time of day.
+export const parseEndDate = (endDate: string) => endOfDay(parseISO(endDate));
+
 export const getNextDueDate = (rule: RecurrenceRule, afterDate: string): string | null => {
   const step = getStep(rule);
   if (!step) return null;
@@ -68,7 +72,7 @@ export const getNextDueDate = (rule: RecurrenceRule, afterDate: string): string 
   if (current.getTime() - after.getTime() < after.getTime() - previous.getTime()) index++;
 
   const next = getOccurrence(first, step, index);
-  if (rule.endDate && next > parseISO(rule.endDate)) return null;
+  if (rule.endDate && next > parseEndDate(rule.endDate)) return null;
   return formatIsoDate(next);
 };
 
@@ -77,7 +81,7 @@ export const countOccurrences = (rule: RecurrenceRule, endDate: string): number 
   if (!step) return null;
 
   const first = parseISO(rule.firstDueDate);
-  const end = parseISO(endDate);
+  const end = parseEndDate(endDate);
   if (first > end) return 0;
 
   let lastIndex = indexOnOrBefore(first, step, end);
