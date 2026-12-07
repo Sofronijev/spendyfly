@@ -22,19 +22,17 @@ yarn test               # Run Jest tests once (jest-expo preset, TZ=Europe/Belgr
 yarn test:watch         # Run Jest in watch mode
 ```
 
-### Build Variants
+Always run tests via `yarn test` / `yarn test:watch`, never `jest` / `npx jest` directly: tests need the `TZ` the scripts set.
 
-Project uses Expo's [APP_VARIANT pattern](https://docs.expo.dev/build-reference/variants). Defined in `app.config.js`:
+## Rules by Area
 
-| `APP_VARIANT` | Name | Android package | iOS bundle ID | Used by |
-|---|---|---|---|---|
-| `development` | SpendyFly (Dev) | `com.misurapps.spendyfly.dev` | `com.sofronijev.spendyFly.dev` | reserved |
-| `preview` | SpendyFly (Preview) | `com.misurapps.spendyfly.preview` | `com.sofronijev.spendyFly.preview` | `yarn apk`, `yarn apk_eas` |
-| *(unset)* | SpendyFly | `com.misurapps.spendyfly` | `com.sofronijev.spendyFly` | `yarn apk_prod` |
+Detailed rules live in `.claude/rules/` and load automatically when a matching file is read or edited. Before starting work in an area (e.g. writing a new test file), read its rules file first:
 
-Unique package names let Preview install alongside the Play Store version. `yarn apk` runs `prebuild --clean -p android` first because package name is baked into native code at prebuild time — this regenerates `android/` and wipes any manual edits there. After a successful install it copies the APK to `dist/SpendyFly-preview.apk` (`scripts/copy-apk.mjs`), then runs `prebuild --clean -p android` again without `APP_VARIANT`, so `android/` is back on the default package for `yarn android`. EAS `preview` profile sets `APP_VARIANT=preview` via `eas.json` env.
-
-`cross-env` is required (in devDeps) so the env var works on Windows shells.
+| File | Area |
+|---|---|
+| `.claude/rules/testing.md` | Tests: location, fixtures, what to test |
+| `.claude/rules/database.md` | Schema, migrations, services, date storage |
+| `.claude/rules/build.md` | Build variants, EAS, babel/metro config, native folders |
 
 ## Architecture
 
@@ -52,10 +50,6 @@ UI Components → Formik Forms → TanStack React Query (mutations/queries in `a
   - `AlertPromptProvider` — global alert dialogs
   - `ActionSheetProvider` — bottom sheet modals
   - `MenuProvider` (react-native-popup-menu) — popup menus
-
-### Database Schema
-
-Defined in `db/schema.ts` with Drizzle ORM. Nine tables: Users, Wallet, Categories, Types, Transactions, Transfer, UpcomingPayments, UpcomingPaymentInstances, UpcomingPaymentContributions. Default user, wallets, categories and types are seeded by custom SQL migrations in `drizzle/`. After changing `db/schema.ts`, run `yarn db:generate` to create a migration.
 
 ### App Startup
 
@@ -94,10 +88,6 @@ Also: `db` resolves to `./db/`, `app/` is used directly for deeper imports like 
 
 ## Key Conventions
 
-- Tests live in a `__tests__/` folder next to the code they test (`app/modules/__tests__/numbers.test.ts`), import via path aliases. Helpers shared between tests go in `tests/shared/` (import as `tests/shared/...`). Always run tests via `yarn test` / `yarn test:watch` (never `jest` / `npx jest` directly): the scripts set `TZ=Europe/Belgrade`, and a test fails without it
 - Forms use Formik + Yup validation schemas
 - Theme-aware styles via `useThemedStyles` hook from `app/theme/useThemedStyles`
-- `.sql` files are inlined at build time via `babel-plugin-inline-import`
-- `react-native-reanimated` plugin must remain **last** in babel plugins
-- Drizzle Studio is available in `__DEV__` mode only (`db/DrizzleStudio.ts`)
-- EAS builds auto-increment version numbers (configured in `eas.json`)
+- Database: Drizzle ORM schema in `db/schema.ts`, migrations in `drizzle/` (details in `.claude/rules/database.md`)

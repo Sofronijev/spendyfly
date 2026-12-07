@@ -1,24 +1,30 @@
-import { CategoriesWithType, Wallet } from "db";
+import { Wallet } from "db";
 import { UpcomingPaymentInstanceContext } from "app/queries/upcomingPayments";
 import {
+  formatEditInitialValues,
   formatPayInitialValues,
   getDefaultInitialValues,
 } from "app/features/balance/modules/transactionInitialValues";
+import {
+  makeCategory,
+  makePayContext,
+  makeTransaction,
+  makeType,
+  makeWallet,
+} from "tests/shared/fixtures";
 
-const wallet = (walletId: number, currencyCode: string | null): Wallet =>
-  ({ walletId, currencyCode, currencySymbol: currencyCode }) as Wallet;
+const wallet = (walletId: number, currencyCode: string | null) =>
+  makeWallet({ walletId, currencyCode, currencySymbol: currencyCode });
 
-const category = {
+const water = makeType({ id: 51, name: "Water", categoryId: 5 });
+const category = makeCategory({
   id: 5,
   name: "Bills",
-  types: [
-    { id: 50, name: "Electricity", categoryId: 5 },
-    { id: 51, name: "Water", categoryId: 5 },
-  ],
-} as unknown as CategoriesWithType;
+  types: [makeType({ id: 50, name: "Electricity", categoryId: 5 }), water],
+});
 
 const context = (extra: Partial<UpcomingPaymentInstanceContext> = {}) =>
-  ({
+  makePayContext({
     instanceId: 77,
     expectedAmount: 120,
     paymentDescription: "Electricity bill",
@@ -27,7 +33,7 @@ const context = (extra: Partial<UpcomingPaymentInstanceContext> = {}) =>
     currencyCode: "EUR",
     currencySymbol: "€",
     ...extra,
-  }) as UpcomingPaymentInstanceContext;
+  });
 
 const today = new Date("2026-12-07T10:15:00");
 
@@ -78,7 +84,7 @@ describe("formatPayInitialValues", () => {
   it("fills category, type, description, date and the linked instance", () => {
     const values = pay(context(), [wallet(2, "EUR")]);
     expect(values.category).toBe(category);
-    expect(values.type).toEqual({ id: 51, name: "Water", categoryId: 5 });
+    expect(values.type).toBe(water);
     expect(values.description).toBe("Electricity bill");
     expect(values.date).toBe("2026-12-07T10:15:00+01:00");
     expect(values.linkedUpcomingInstanceId).toBe(77);
@@ -102,5 +108,30 @@ describe("getDefaultInitialValues", () => {
     expect(getDefaultInitialValues(wallets, 2, today).walletId).toBe("2");
     expect(getDefaultInitialValues(wallets, 99, today).walletId).toBe("1");
     expect(getDefaultInitialValues([], 1, today).walletId).toBe("");
+  });
+});
+
+describe("formatEditInitialValues", () => {
+  const transaction = (extra: Parameters<typeof makeTransaction>[0] = {}) =>
+    makeTransaction({
+      amount: -45.5,
+      date: "2026-12-06T21:30:00+01:00",
+      wallet_id: 3,
+      category,
+      ...extra,
+    });
+
+  it("shows the amount without its sign and keeps the wallet and date", () => {
+    const values = formatEditInitialValues(transaction());
+    expect(values.amount).toBe(45.5);
+    expect(values.walletId).toBe("3");
+    expect(values.date).toBe("2026-12-06T21:30:00+01:00");
+    expect(values.description).toBe("");
+  });
+
+  it("keeps the link to the paid installment", () => {
+    expect(formatEditInitialValues(transaction()).linkedUpcomingInstanceId).toBeNull();
+    const linked = transaction({ upcomingPayment: { instanceId: 77 } });
+    expect(formatEditInitialValues(linked).linkedUpcomingInstanceId).toBe(77);
   });
 });

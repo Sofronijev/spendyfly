@@ -1,4 +1,8 @@
-import { transactionValidationSchema as transferValidationSchema } from "app/features/balance/modules/transfer";
+import {
+  formatInitialTransferEditData,
+  transactionValidationSchema as transferValidationSchema,
+} from "app/features/balance/modules/transfer";
+import { makeTransaction, makeTransfer } from "tests/shared/fixtures";
 import { validationErrors } from "tests/shared/validationErrors";
 
 // The form keeps wallet ids as strings.
@@ -36,5 +40,31 @@ describe("transfer validation", () => {
       expect.objectContaining({ walletIdTo: expect.any(String) }),
     );
     expect(errors({ walletIdFrom: undefined })).toHaveProperty("walletIdFrom");
+  });
+});
+
+describe("formatInitialTransferEditData", () => {
+  const transfer = (extra: Parameters<typeof makeTransfer>[0] = {}) =>
+    makeTransfer({
+      date: "2026-12-06T21:30:00+01:00",
+      fromWalletId: 1,
+      toWalletId: 2,
+      fromTransaction: makeTransaction({ amount: -100 }),
+      toTransaction: makeTransaction({ amount: 0.85 }),
+      ...extra,
+    });
+
+  it("fills both sides with positive amounts and wallet ids as text", () => {
+    expect(formatInitialTransferEditData(transfer())).toEqual({
+      date: "2026-12-06T21:30:00+01:00",
+      walletIdFrom: "1",
+      amountFrom: 100,
+      walletIdTo: "2",
+      amountTo: 0.85,
+    });
+  });
+
+  it("uses amount 0 when one side's transaction is missing", () => {
+    expect(formatInitialTransferEditData(transfer({ toTransaction: null })).amountTo).toBe(0);
   });
 });
