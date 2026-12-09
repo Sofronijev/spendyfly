@@ -1,7 +1,8 @@
 // Generates a fake SpendyFly JSON backup for screenshots / demos.
-// Usage: node scripts/make-demo-backup.mjs [outFile]   (then Settings → Import)
+// Usage: node scripts/make-demo-backup.mjs [outFile]   (pushes it to the connected device's Downloads)
+import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -48,6 +49,12 @@ const PERSONAL = 1;
 const SAVINGS = 2;
 const now = new Date();
 const start = new Date(now.getFullYear(), now.getMonth() - 3, 1);
+// Unpaid electricity bill from 2 days ago, so the Upcoming tab shows an overdue payment.
+const overdue = at(now.getFullYear(), now.getMonth(), now.getDate() - 2, 0);
+const isOverdueMonth = (y, mo) => {
+  const d = new Date(y, mo, 1);
+  return d.getFullYear() === overdue.getFullYear() && d.getMonth() === overdue.getMonth();
+};
 
 const wallet = [
   { walletId: PERSONAL, userId: 1, startingBalance: 850, walletName: "Personal", currencyCode: "EUR", currencySymbol: "€", color: "#3EB489", createdAt: iso(start) },
@@ -70,7 +77,9 @@ for (let m = 0; m <= 3; m++) {
 
   add(at(y, mo, 1, 9), 2400, 1, 1, "Salary");
   add(at(y, mo, 3, 10), -750, 3, 10, "Rent");
-  add(at(y, mo, 8, 18), -between(45, 75), 4, 15, "Electricity bill");
+  if (!isOverdueMonth(y, mo)) {
+    add(at(y, mo, Math.min(overdue.getDate(), daysInMonth), 18), -between(45, 75), 4, 15, "Electricity bill");
+  }
   add(at(y, mo, 15, 9), -29.99, 4, 20, "Home internet");
   add(at(y, mo, 18, 9), -19.99, 4, 18, "Mobile plan");
   add(at(y, mo, 20, 8), -12.99, 11, 69, "Streaming");
@@ -86,7 +95,10 @@ for (let m = 0; m <= 3; m++) {
     add(at(y, mo, 6 + i * 12, 8, 15), -between(40, 65), 6, 30, "Fuel");
   }
   add(at(y, mo, 12, 13), -between(8, 25), 7, 39, "Pharmacy");
-  add(at(y, mo, 22, 16), -between(15, 80), pick([8, 11]), pick([43, 46, 65, 61, 70]), pick(["New shoes", "Haircut", "Book", "Cinema", "Concert tickets"]));
+  const [categoryId, typeId, description] = pick([
+    [8, 43, "New shoes"], [8, 46, "Haircut"], [11, 65, "Book"], [11, 61, "Cinema"], [11, 70, "Concert tickets"],
+  ]);
+  add(at(y, mo, 22, 16), -between(15, 80), categoryId, typeId, description);
   if (m === 1) add(at(y, mo, 14, 11), 85, 1, 4, "Online order refund");
   if (m === 2) add(at(y, mo, 26, 15), -320, 11, 60, "Weekend trip");
 
@@ -99,6 +111,13 @@ for (let m = 0; m <= 3; m++) {
   }
 }
 
+// Fixed activity in the last week, so the default 7-day balance chart isn't flat.
+const daysAgo = (n, h, min = 0) => at(now.getFullYear(), now.getMonth(), now.getDate() - n, h, min);
+add(daysAgo(5, 18), 450, 1, 1, "Freelance project");
+add(daysAgo(4, 20, 30), -38.5, 5, 25, "Dinner with friends");
+add(daysAgo(1, 13), -64.9, 5, 24, "Weekly groceries");
+add(daysAgo(0, 8, 30), -4.2, 5, 25, "Coffee");
+
 const nextDay = (day) => {
   const d = at(now.getFullYear(), now.getMonth(), day, 0);
   if (d < at(now.getFullYear(), now.getMonth(), now.getDate(), 0)) d.setMonth(d.getMonth() + 1);
@@ -109,6 +128,7 @@ const upcoming = [
   { name: "Internet", amount: 29.99, categoryId: 4, typeId: 20, recurrence: "monthly", due: nextDay(15) },
   { name: "Streaming", amount: 12.99, categoryId: 11, typeId: 69, recurrence: "monthly", due: nextDay(20) },
   { name: "Gym", amount: 35, categoryId: 11, typeId: 67, recurrence: "monthly", due: nextDay(2) },
+  { name: "Electricity", amount: 60, categoryId: 4, typeId: 15, recurrence: "monthly", due: overdue },
   { name: "Car insurance", amount: 420, categoryId: 6, typeId: 28, recurrence: "yearly", due: at(now.getFullYear(), now.getMonth() + 2, 10, 0) },
 ];
 
@@ -143,3 +163,13 @@ const backup = {
 mkdirSync(dirname(outFile), { recursive: true });
 writeFileSync(outFile, JSON.stringify(backup, null, 2));
 console.log(`${outFile}: ${categories.length} categories, ${types.length} types, ${transactions.length} transactions, ${transfer.length} transfers, ${upcomingPayments.length} upcoming`);
+
+// Copies the file to the device's Downloads, ready for Settings → Backup → Load Backup.
+const devicePath = `/sdcard/Download/${basename(outFile)}`;
+try {
+  execFileSync("adb", ["push", outFile, devicePath], { stdio: "pipe" });
+  console.log(`Pushed to ${devicePath}`);
+} catch (error) {
+  const reason = error.stderr?.toString().trim() || error.message;
+  console.log(`Not pushed to a device (${reason}). Run: adb -e push "${outFile}" ${devicePath}`);
+}

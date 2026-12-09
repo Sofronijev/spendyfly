@@ -25,9 +25,10 @@
 
 <table>
   <tr>
-    <td><img src="docs/screenshots/balance.png" width="220" alt="Balance" /></td>
-    <td><img src="docs/screenshots/transaction.png" width="220" alt="New transaction" /></td>
-    <td><img src="docs/screenshots/charts.png" width="220" alt="Balance trend and upcoming payments" /></td>
+    <td><img src="docs/screenshots/balance.jpg" width="200" alt="Balance" /></td>
+    <td><img src="docs/screenshots/transaction.jpg" width="200" alt="New transaction" /></td>
+    <td><img src="docs/screenshots/charts.jpg" width="200" alt="Balance trend chart (dark mode)" /></td>
+    <td><img src="docs/screenshots/backup.jpg" width="200" alt="Backup and restore" /></td>
   </tr>
 </table>
 
@@ -36,11 +37,14 @@
 - Multiple wallets with transfers between them
 - Income and expense transactions with categories, types and search
 - Monthly overview and balance history charts
-- Upcoming and recurring payments (daily, weekly, monthly, yearly or custom interval)
+- Upcoming and recurring payments (daily, weekly, monthly, yearly or custom interval) in their own tab, with a badge for missed or due-today payments
 - PIN lock
-- Daily automatic backup on the device, plus manual export / import
+- Daily automatic backup on the device: keeps the latest and previous copy, checks each copy's integrity before keeping it, and warns when backups stop or storage runs low
+- Manual export / import of the database file, restore from an automatic backup
 - Recovery screen if the database can't be read
-- Light, dark and auto theme, configurable number separators and dashboard options
+- Customizable dashboard: show or hide the total balance, monthly summary, balance trend chart, upcoming payments and recent transactions
+- Hide balances with one tap when someone is looking at the screen
+- Light, dark and auto theme, configurable number separators
 - Fully offline: no account, no backend, no tracking
 
 ## Tech Stack
@@ -53,6 +57,7 @@
 | Forms | Formik + Yup |
 | Navigation | React Navigation v7 (stack + bottom tabs, modal screens) |
 | UI | Reanimated, Gesture Handler, Bottom Sheet, react-native-gifted-charts |
+| Testing | Jest (jest-expo), typed test data factories |
 | Delivery | EAS Build, EAS Update (OTA), app variants for side-by-side installs |
 
 ## Architecture
@@ -63,8 +68,25 @@ UI → Formik → React Query hooks (app/queries) → services (app/services) �
 
 - **Local-first.** There is no backend. SQLite is the source of truth, and React Query handles caching and invalidation on top of the service layer.
 - **Feature-based structure.** Code lives in `app/features/<feature>/` with `modules/` for logic and `ui/` for screens. Shared components and helpers live in `app/components/` and `app/modules/`.
+- **Logic out of components.** Decisions like recurrence dates, balance history, form initial values and validation live in plain functions in `modules/`, so they can be unit tested without rendering anything.
 - **Build variants.** `APP_VARIANT` gives the Preview build its own package name, so it installs next to the Play Store version with its own database.
 - **OTA updates.** JS-only fixes ship through EAS Update, pinned to the app's runtime version so a bundle never reaches incompatible native code. The release process is documented in [RELEASING.md](RELEASING.md).
+
+## Testing
+
+```bash
+yarn test
+```
+
+140+ unit tests cover the logic that is easy to get wrong in a finance app:
+
+- Recurring payment dates: month-end anchoring (Jan 31 → Feb 28 → Mar 31), Feb 29 in leap years, daylight saving changes, end dates, payment counts
+- Balance history and chart data, including transactions late in the evening near day boundaries
+- Transaction, transfer and upcoming payment forms: initial values and validation
+- Number parsing and formatting, currency and date helpers
+- Backup import: rejecting backups from a newer app version or with a different migration history
+
+Bug fixes start with a failing test that reproduces the bug. The test script pins `TZ` so date tests give the same result on every machine.
 
 ## Getting Started
 

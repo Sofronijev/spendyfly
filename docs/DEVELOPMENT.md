@@ -38,6 +38,8 @@ Then open the installed **SpendyFly** debug build on the device. The first time,
 | `yarn prebuild` | Regenerate the native `android/` and `ios/` projects from `app.config.js` and Expo plugins. |
 | `yarn db:generate` | Generate a Drizzle migration after editing `db/schema.ts`. |
 | `yarn db:customMigrate` | Generate an empty custom migration file you can fill in manually. |
+| `yarn test` | Run the Jest unit tests once. Always use this (or `yarn test:watch`), not `jest` directly: the script sets `TZ=Europe/Belgrade`, which the date tests need. |
+| `yarn test:watch` | Run the Jest unit tests in watch mode. |
 
 ## Build Variants
 
