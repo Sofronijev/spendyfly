@@ -27,7 +27,7 @@ const AboutScreen: FC = () => {
     if (Platform.OS === "ios") {
       Linking.openURL(`https://apps.apple.com/app/id${appStoreId}?action=write-review`);
     } else {
-      Linking.openURL(`https://play.google.com/store/apps/details?id=${packageName}&reviewId=0`);
+      Linking.openURL(`https://play.google.com/store/apps/details?id=${packageName}`);
     }
   };
 
@@ -59,8 +59,8 @@ const AboutScreen: FC = () => {
           All data entered into the app is stored locally on your device. The app does not collect,
           share, or send any personal information to external servers.
           {"\n\n"}
-          Users are responsible for backing up their own data. You can export your data to save it
-          and import it later if needed.
+          SpendyFly saves a backup on this phone once a day. To keep your data safe if you lose or
+          change phones, use Save Backup in Settings and keep the file somewhere else.
           {"\n\n"}
           This app is for personal budgeting and informational purposes only and does not provide
           financial advice. Please consult a financial professional for investment decisions.
@@ -74,7 +74,7 @@ const AboutScreen: FC = () => {
           {"\n\n"}• React Native & Expo
           {"\n"}• SQLite & Drizzle ORM
           {"\n"}• React Navigation
-          {"\n"}• React Query
+          {"\n"}• TanStack Query
           {"\n"}• Formik & Yup
         </Label>
       </ShadowBoxView>
@@ -85,8 +85,8 @@ const AboutScreen: FC = () => {
           If you have suggestions, feedback, or notice an issue, feel free to reach out:
         </Label>
 
-        <TouchableOpacity onPress={openEmail} style={styles.emailButton}>
-          <Label style={styles.emailText}>{email}</Label>
+        <TouchableOpacity onPress={openEmail} style={styles.button}>
+          <Label style={styles.buttonText}>{email}</Label>
         </TouchableOpacity>
 
         <Label style={styles.text}>
@@ -94,8 +94,8 @@ const AboutScreen: FC = () => {
           appreciated!
         </Label>
 
-        <TouchableOpacity onPress={openStoreReview} style={styles.reviewButton}>
-          <Label style={styles.reviewButtonText}>Leave a Review</Label>
+        <TouchableOpacity onPress={openStoreReview} style={styles.button}>
+          <Label style={styles.buttonText}>Leave a Review</Label>
         </TouchableOpacity>
       </ShadowBoxView>
     </ScrollView>
@@ -139,27 +139,14 @@ const themeStyles = (theme: AppTheme) =>
       fontSize: 15,
       lineHeight: 22,
     },
-    emailButton: {
+    button: {
       backgroundColor: theme.colors.primary,
       paddingVertical: 12,
       paddingHorizontal: 16,
       borderRadius: 8,
       marginTop: 12,
     },
-    emailText: {
-      fontSize: 15,
-      color: colors.white,
-      fontWeight: "500",
-      textAlign: "center",
-    },
-    reviewButton: {
-      backgroundColor: theme.colors.primary,
-      paddingVertical: 12,
-      paddingHorizontal: 16,
-      borderRadius: 8,
-      marginTop: 12,
-    },
-    reviewButtonText: {
+    buttonText: {
       fontSize: 15,
       color: colors.white,
       fontWeight: "600",
