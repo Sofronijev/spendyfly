@@ -43,5 +43,7 @@ describe("transactionValidationSchema", () => {
 
   it("requires a wallet", () => {
     expect(errors({ walletId: undefined })).toHaveProperty("walletId");
+    expect(errors({ walletId: null })).toHaveProperty("walletId");
+    expect(errors({ walletId: "" })).toHaveProperty("walletId");
   });
 });

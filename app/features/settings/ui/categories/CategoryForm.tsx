@@ -8,7 +8,6 @@ import {
   View,
 } from "react-native";
 import React, { useEffect, useMemo, useState } from "react";
-import * as Yup from "yup";
 import Ionicons from "@react-native-vector-icons/ionicons/static";
 import MaterialIcons from "@react-native-vector-icons/material-icons/static";
 import { StackNavigationProp } from "@react-navigation/stack";
@@ -39,6 +38,7 @@ import HeaderIcon from "components/Header/HeaderIcon";
 import colors from "constants/colors";
 import AlertPrompt from "components/AlertPrompt";
 import { showDeleteCategoryAlert } from "../../modules";
+import { categorySchema, CategorySchema } from "../../modules/categoryFormValidation";
 import { addColorOpacity } from "modules/colorHelper";
 
 type Props = {
@@ -55,40 +55,6 @@ const transactionType: Record<Category["transactionType"], TransactionTypeOption
   expense: { label: "Expense", value: "expense" },
   custom: { label: "Expense", value: "custom" },
 };
-
-const categorySchema = Yup.object({
-  name: Yup.string()
-    .trim()
-    .min(1, "Name is required")
-    .max(255, "Name is too long")
-    .required("Name is required"),
-  transactionType: Yup.mixed<Category["transactionType"]>().required(),
-  iconFamily: Yup.mixed<"FontAwesome" | "FontAwesome5" | "MaterialCommunityIcons" | "Ionicons">()
-    .oneOf(
-      ["FontAwesome", "FontAwesome5", "MaterialCommunityIcons", "Ionicons"],
-      "Invalid icon family"
-    )
-    .required("Icon family is required"),
-  iconName: Yup.string()
-    .trim()
-    .min(1, "Icon name is required")
-    .max(255)
-    .required("Icon name is required"),
-  iconColor: Yup.string().trim().required("Icon color is required"),
-  types: Yup.array().of(
-    Yup.object({
-      name: Yup.string().trim(),
-      id: Yup.number().nullable(),
-      type: Yup.mixed<Category["type"]>().oneOf(["custom", "system"]),
-      categoryId: Yup.number().nullable(),
-      tempId: Yup.number().nullable(),
-    })
-      .default([])
-      .required()
-  ),
-});
-
-type CategorySchema = Yup.InferType<typeof categorySchema>;
 
 const CategoryForm: React.FC<Props> = ({ navigation, route }) => {
   const editCategoryId = route.params?.id;

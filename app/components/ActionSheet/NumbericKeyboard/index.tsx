@@ -1,6 +1,6 @@
 import React, { FC, PropsWithChildren, useEffect, useRef, useState } from "react";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
-import { evaluate } from "mathjs";
+import { evaluateAmountInput } from "modules/calculator";
 import SheetModal from "../components/SheetModal";
 import Label from "components/Label";
 import { useGetNumberSeparatorQuery } from "app/queries/user";
@@ -146,14 +146,7 @@ const NumericKeyboard: FC<Props> = ({
   };
 
   const onSave = () => {
-    let parseNumber = input.replaceAll(decimal, ".");
-
-    const lastChar = parseNumber.slice(-1);
-    if (operators.includes(lastChar)) {
-      parseNumber = parseNumber.slice(0, -1);
-    }
-
-    const result = Number(evaluate(parseNumber));
+    const result = evaluateAmountInput(input, decimal);
 
     sheetRef?.current?.close();
     onSetAmount(result);
