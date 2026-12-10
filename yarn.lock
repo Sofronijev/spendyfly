@@ -2473,77 +2473,77 @@
   dependencies:
     invariant "^2.2.4"
 
-"@react-native-vector-icons/ant-design@^13.1.2":
-  version "13.1.5"
-  resolved "https://registry.yarnpkg.com/@react-native-vector-icons/ant-design/-/ant-design-13.1.5.tgz#e8a1f0cf762f4bb3c134ef503b9daea472c2e983"
-  integrity sha512-/JXRbPtWcVkW25UjMMkmIc1j23Mgvj5hM6IN5v1feSg6zfUksKJronQqGoGOcOKNqS4Q6PnTyQYMGqtvdeBtkA==
+"@react-native-vector-icons/ant-design@^14":
+  version "14.0.0"
+  resolved "https://registry.yarnpkg.com/@react-native-vector-icons/ant-design/-/ant-design-14.0.0.tgz#3168a7b78d83d62a1986be5860b90ce581916dc0"
+  integrity sha512-wERjrdJ7LflOQ4bKnDFnHJLJ/mnT06GK52Mlqtv1fmLKPLQYaiQ5zAP6gmDxiDxgtPWDDUQsRivit3QQQStmBg==
   dependencies:
-    "@react-native-vector-icons/common" "^13.0.4"
+    "@react-native-vector-icons/common" "^14.0.0"
 
-"@react-native-vector-icons/common@^13.0.4":
-  version "13.0.4"
-  resolved "https://registry.yarnpkg.com/@react-native-vector-icons/common/-/common-13.0.4.tgz#88c439579a8264f16f34302a7ce072d5076e829c"
-  integrity sha512-1MvNyRf3KIW747rJsmka/+EdEwV92ccVHedEXFV2kQ0lo6D7uvrIBTtffeDidN4//l8+R4bN3IiQv0tXQzaRXQ==
+"@react-native-vector-icons/common@^14.0.0":
+  version "14.0.0"
+  resolved "https://registry.yarnpkg.com/@react-native-vector-icons/common/-/common-14.0.0.tgz#728d207dcbae05165a99d2cdc689bdecc3489ded"
+  integrity sha512-wlNieCygX7DWFjMDjYuFfk4mcQVLkF1XTm/spxKdlrQMSofzvLOHSd4vkeQwDsWz/D4wbZPdzU3++crmi/x8XA==
   dependencies:
     find-up "^8.0.0"
     picocolors "^1.1.1"
     plist "^3.1.0"
 
-"@react-native-vector-icons/entypo@^13.1.2":
-  version "13.1.5"
-  resolved "https://registry.yarnpkg.com/@react-native-vector-icons/entypo/-/entypo-13.1.5.tgz#5855ac99d4f7bfbe1d858329ee10a468674e0043"
-  integrity sha512-U5D6APnuCpOyC8rN+Op8/BJpjY0iS/fomHwggWez9vXhalpFVe3CAV5L/IJbj1pXy47Sv/Ht1SGBLebV6D8wPA==
+"@react-native-vector-icons/entypo@^14":
+  version "14.0.0"
+  resolved "https://registry.yarnpkg.com/@react-native-vector-icons/entypo/-/entypo-14.0.0.tgz#adb832601e693b5a97b3997acf398c9844ae6fdc"
+  integrity sha512-XxgQXisfN3nlGHJvkKq4YMZ8qabratS5vFyqt7rv5ydHFVe/cNV+N9zf8Q4CpNOQMCk4r7OgZX59+yPnlZXSiQ==
   dependencies:
-    "@react-native-vector-icons/common" "^13.0.4"
+    "@react-native-vector-icons/common" "^14.0.0"
 
-"@react-native-vector-icons/feather@^13.1.2":
-  version "13.1.5"
-  resolved "https://registry.yarnpkg.com/@react-native-vector-icons/feather/-/feather-13.1.5.tgz#c8864015611ecacb60bd1039e908f12fc3e6af1e"
-  integrity sha512-DyMKRFC6B0WnCMaWz13p/QJVTx5TecgkDBhLPxYbmQxIRxv1AmW2+2KyJE5P5z0G2uOCKmIUVPajCBr1TGzrcA==
+"@react-native-vector-icons/feather@^14":
+  version "14.0.0"
+  resolved "https://registry.yarnpkg.com/@react-native-vector-icons/feather/-/feather-14.0.0.tgz#1797332b9679d3efe507fc536ee7562ab17a5d8b"
+  integrity sha512-Du0m+U5oKye8MJylwZjc/3ojIGglE7E6QB6TAbxHNRoFQnEnscHISTan0cEUdUBJrWDmZu6yl0eEn0/wktN7dA==
   dependencies:
-    "@react-native-vector-icons/common" "^13.0.4"
+    "@react-native-vector-icons/common" "^14.0.0"
 
-"@react-native-vector-icons/fontawesome5@^13.1.2":
-  version "13.1.5"
-  resolved "https://registry.yarnpkg.com/@react-native-vector-icons/fontawesome5/-/fontawesome5-13.1.5.tgz#6a526adf4fac6a4d75d83a5d7c5e840d67bc3515"
-  integrity sha512-luWNX7OoChqixv+s40E5eKc5wfGEvc7wzFvD9TgWd4DbrJtnHPpoHh7jWHLFT+kFI1YGy395jZxSp2g55nufyQ==
+"@react-native-vector-icons/fontawesome5@^14":
+  version "14.0.0"
+  resolved "https://registry.yarnpkg.com/@react-native-vector-icons/fontawesome5/-/fontawesome5-14.0.0.tgz#944fa188ec0d44edcb4f57a0d2488a8f3dd187bb"
+  integrity sha512-POPvrn0MMU0KxW7cm6EirgaYfyf3/+24jJIosYNyzJVPsZqHipw7QGOWrPaCEg7Rs7b3BgZi08v4gD5vy2/ZGQ==
   dependencies:
-    "@react-native-vector-icons/common" "^13.0.4"
+    "@react-native-vector-icons/common" "^14.0.0"
 
-"@react-native-vector-icons/fontawesome@^13.1.2":
-  version "13.1.5"
-  resolved "https://registry.yarnpkg.com/@react-native-vector-icons/fontawesome/-/fontawesome-13.1.5.tgz#95fc4c34b7594d8b61b2785b04d6a29743331894"
-  integrity sha512-HpoGTGNFDfmhY/teeAu6WmtT/1FNme1jBtvL+0I0O7ufgMAnv0zbt4OSx15BP0srfiWRdm9QlM0LXFhwBLeN/Q==
+"@react-native-vector-icons/fontawesome@^14":
+  version "14.0.0"
+  resolved "https://registry.yarnpkg.com/@react-native-vector-icons/fontawesome/-/fontawesome-14.0.0.tgz#c3589cb8bfd23d573d6be72b49a8e0d44a3bbb63"
+  integrity sha512-kuDo1nq+j6Ye6Dt8rSk1DQ+w/nA9CTCijQeeuesY4Tc2W2wFy08hRtXgzsg43abmgC7Wm0JQa7kOeRr6pRn1Sw==
   dependencies:
-    "@react-native-vector-icons/common" "^13.0.4"
+    "@react-native-vector-icons/common" "^14.0.0"
 
-"@react-native-vector-icons/ionicons@^13.1.2":
-  version "13.1.5"
-  resolved "https://registry.yarnpkg.com/@react-native-vector-icons/ionicons/-/ionicons-13.1.5.tgz#948c19f54f570835767b1e29d44d2fc4ca1970f8"
-  integrity sha512-2g5KjOgx1607tmDNSXHkubR4jMD2bCjWA/xWzngGCYzEJnvRIpqcLW3Qxy5G18Dfqx/DQcrdmgwhDf1c4K4nIw==
+"@react-native-vector-icons/ionicons@^14":
+  version "14.0.0"
+  resolved "https://registry.yarnpkg.com/@react-native-vector-icons/ionicons/-/ionicons-14.0.0.tgz#169f7d137b4edabb43b1ce8edfaaec56b6da47bb"
+  integrity sha512-cSi8RZTaPGX6ZUoSCVPd2nseH09Zyh1v9P2tRpy0JHQacVQdYs/5YD9U2JQBvLrzK98QV6cJI/tZoIjBbtmTmw==
   dependencies:
-    "@react-native-vector-icons/common" "^13.0.4"
+    "@react-native-vector-icons/common" "^14.0.0"
 
-"@react-native-vector-icons/material-design-icons@^13.1.2":
-  version "13.1.5"
-  resolved "https://registry.yarnpkg.com/@react-native-vector-icons/material-design-icons/-/material-design-icons-13.1.5.tgz#f50821c8032c0698b1b8b546482165d9435a93e7"
-  integrity sha512-RuGQMy3/A+u+AOrP7uW/n1heGoOYdfreLJ9lKdxtbsyZHQ0QZBJVk9zqErCtQBglOjMPbnKZXjUdc0FI53lYgA==
+"@react-native-vector-icons/material-design-icons@^14":
+  version "14.0.0"
+  resolved "https://registry.yarnpkg.com/@react-native-vector-icons/material-design-icons/-/material-design-icons-14.0.0.tgz#a09d8d5ebb0db4e62abea54f6eb85a566d43727c"
+  integrity sha512-4bM2hqftim52qUkxA0OMI9+6FDGjTWvQVpQmJY75+UgTmWBWDEHnSBxhdqpXY0ncOC4ZTBPO34hV3oYHy0iewQ==
   dependencies:
-    "@react-native-vector-icons/common" "^13.0.4"
+    "@react-native-vector-icons/common" "^14.0.0"
 
-"@react-native-vector-icons/material-icons@^13.1.2":
-  version "13.1.5"
-  resolved "https://registry.yarnpkg.com/@react-native-vector-icons/material-icons/-/material-icons-13.1.5.tgz#d105aead74ba0a420596170c6e4ff2a6be909baf"
-  integrity sha512-9wQ5HTFZ6qe2vqzny6ehzg9duPfYI/iAoqUaQkWOhL0mNLkS7OOjy/4m6pv21UvUwKyk1Cix3bh0Wcyzg1gXKw==
+"@react-native-vector-icons/material-icons@^14":
+  version "14.0.0"
+  resolved "https://registry.yarnpkg.com/@react-native-vector-icons/material-icons/-/material-icons-14.0.0.tgz#69b1bd721c28f0ebe2a884a652b8e4fc2fa920ff"
+  integrity sha512-YYCZOIoD4w/2osk5Oucr2/Si47hqyu5z5uM1wtCKQ6UtqCyVqOSEnmtZ7O4mG5wI/425zpISz8dczLEnMtfzMQ==
   dependencies:
-    "@react-native-vector-icons/common" "^13.0.4"
+    "@react-native-vector-icons/common" "^14.0.0"
 
-"@react-native-vector-icons/octicons@^21.1.2":
-  version "21.1.5"
-  resolved "https://registry.yarnpkg.com/@react-native-vector-icons/octicons/-/octicons-21.1.5.tgz#77d52c3d95f2407bbe951846d2a4415b6dd35250"
-  integrity sha512-69/4S2SkEAQ5XgpD5vbJm5ZFR2AOYzcMR89PJiY7nic8y5tRJWo+Mn+dZkwNf8frcvOOOyyK+CGS6r+GijS2KA==
+"@react-native-vector-icons/octicons@^22":
+  version "22.0.0"
+  resolved "https://registry.yarnpkg.com/@react-native-vector-icons/octicons/-/octicons-22.0.0.tgz#345eb6d314b7e4fe083d2a4921ee7d320f69359d"
+  integrity sha512-bJRsWDkv+uJcPSdKuTykQA6t9PTA1rhKzbFpC7fLEC1rECx0go5otbq6mBlbltGUZoeZJvNWBjQm6UspCoATIg==
   dependencies:
-    "@react-native-vector-icons/common" "^13.0.4"
+    "@react-native-vector-icons/common" "^14.0.0"
 
 "@react-native/asset-utils@0.88.1":
   version "0.88.1"
@@ -3329,16 +3329,16 @@ babel-plugin-jest-hoist@^29.6.3:
     "@types/babel__core" "^7.1.14"
     "@types/babel__traverse" "^7.0.6"
 
-babel-plugin-module-resolver@^4.1.0:
-  version "4.1.0"
-  resolved "https://registry.yarnpkg.com/babel-plugin-module-resolver/-/babel-plugin-module-resolver-4.1.0.tgz#22a4f32f7441727ec1fbf4967b863e1e3e9f33e2"
-  integrity sha512-MlX10UDheRr3lb3P0WcaIdtCSRlxdQsB1sBqL7W0raF070bGl1HQQq5K3T2vf2XAYie+ww+5AKC/WrkjRO2knA==
+babel-plugin-module-resolver@^5.0.3:
+  version "5.0.3"
+  resolved "https://registry.yarnpkg.com/babel-plugin-module-resolver/-/babel-plugin-module-resolver-5.0.3.tgz#13f03cf29048ad7e0239e6a1c4dcc669d199f394"
+  integrity sha512-h8h6H71ZvdLJZxZrYkaeR30BojTaV7O9GfqacY14SNj5CNB8ocL9tydNzTC0JrnNN7vY3eJhwCmkDj7tuEUaqQ==
   dependencies:
-    find-babel-config "^1.2.0"
-    glob "^7.1.6"
+    find-babel-config "^2.1.1"
+    glob "^9.3.3"
     pkg-up "^3.1.0"
-    reselect "^4.0.0"
-    resolve "^1.13.1"
+    reselect "^4.1.7"
+    resolve "^1.22.8"
 
 babel-plugin-polyfill-corejs2@^0.4.14:
   version "0.4.17"
@@ -3539,7 +3539,7 @@ brace-expansion@^1.1.7:
     balanced-match "^1.0.0"
     concat-map "0.0.1"
 
-brace-expansion@^2.0.2:
+brace-expansion@^2.0.1, brace-expansion@^2.0.2:
   version "2.1.8"
   resolved "https://registry.yarnpkg.com/brace-expansion/-/brace-expansion-2.1.8.tgz#b4cf1e18069418e97732d5f30b39bb321c41bd9b"
   integrity sha512-BnlDzDYQoplTsZSvPi86CNzmbcb07X8ufR8fk1zivaiEJlXJkiq1MQyDCVmlWcsWbj6aWXqHnrwwevbrm/Saig==
@@ -4016,10 +4016,10 @@ drizzle-kit@^0.31.6:
     esbuild "^0.25.4"
     tsx "^4.21.0"
 
-drizzle-orm@^0.44.7:
-  version "0.44.7"
-  resolved "https://registry.yarnpkg.com/drizzle-orm/-/drizzle-orm-0.44.7.tgz#6f67c80c6b64d9c18a401e8e5d03dfa67b652011"
-  integrity sha512-quIpnYznjU9lHshEOAYLoZ9s3jweleHlZIAWR/jX9gAWNg/JhQ1wj0KGRf7/Zm+obRrYd9GjPVJg790QY9N5AQ==
+drizzle-orm@^0.45.4:
+  version "0.45.4"
+  resolved "https://registry.yarnpkg.com/drizzle-orm/-/drizzle-orm-0.45.4.tgz#0533fd69076b366f323f3ac1ffa1e4865ff41d0c"
+  integrity sha512-NiM1YZpJ2UxyeE67DpDDZ+Tsw4YLX3trSlkNT7Tm9eKoUNb1LvaAaQzXgYQsWs+AQ9TUmmwMmBOCXuqqxUWKKQ==
 
 eastasianwidth@^0.2.0:
   version "0.2.0"
@@ -4572,13 +4572,12 @@ finalhandler@1.1.2:
     statuses "~1.5.0"
     unpipe "~1.0.0"
 
-find-babel-config@^1.2.0:
-  version "1.2.2"
-  resolved "https://registry.yarnpkg.com/find-babel-config/-/find-babel-config-1.2.2.tgz#41199b5cb9154dcb2fdc351cbe70eaf9198d5111"
-  integrity sha512-oK59njMyw2y3yxto1BCfVK7MQp/OYf4FleHu0RgosH3riFJ1aOuo/7naLDLAObfrgn3ueFhw5sAT/cp0QuJI3Q==
+find-babel-config@^2.1.1:
+  version "2.1.2"
+  resolved "https://registry.yarnpkg.com/find-babel-config/-/find-babel-config-2.1.2.tgz#2841b1bfbbbcdb971e1e39df8cbc43dafa901716"
+  integrity sha512-ZfZp1rQyp4gyuxqt1ZqjFGVeVBvmpURMqdIWXbPRfB97Bf6BzdK/xSIbylEINzQ0kB5tlDQfn9HkNXXWsqTqLg==
   dependencies:
-    json5 "^1.0.2"
-    path-exists "^3.0.0"
+    json5 "^2.2.3"
 
 find-up@^3.0.0:
   version "3.0.0"
@@ -4744,7 +4743,7 @@ glob@^13.0.6:
     minipass "^7.1.3"
     path-scurry "^2.0.2"
 
-glob@^7.1.4, glob@^7.1.6:
+glob@^7.1.4:
   version "7.2.3"
   resolved "https://registry.yarnpkg.com/glob/-/glob-7.2.3.tgz#b8df0fb802bbfa8e89bd1d938b4e16578ed44f2b"
   integrity sha512-nFR0zLpU2YCaRxwoCJvL6UvCH2JFyFVIvwTLsIf21AuHlMskA1hhTdk+LlYJtOlYt9v6dvszD2BGRqBL+iQK9Q==
@@ -4755,6 +4754,16 @@ glob@^7.1.4, glob@^7.1.6:
     minimatch "^3.1.1"
     once "^1.3.0"
     path-is-absolute "^1.0.0"
+
+glob@^9.3.3:
+  version "9.3.5"
+  resolved "https://registry.yarnpkg.com/glob/-/glob-9.3.5.tgz#ca2ed8ca452781a3009685607fdf025a899dfe21"
+  integrity sha512-e1LleDykUz2Iu+MTYdkSsuWX8lvAjAcs0Xef0lNIu0S2wOAzuTxCJtcd9S3cijlwYF18EsU3rzb8jPVobxDh9Q==
+  dependencies:
+    fs.realpath "^1.0.0"
+    minimatch "^8.0.2"
+    minipass "^4.2.4"
+    path-scurry "^1.6.1"
 
 graceful-fs@^4.2.11:
   version "4.2.12"
@@ -4780,6 +4789,13 @@ hasown@^2.0.2:
   version "2.0.2"
   resolved "https://registry.yarnpkg.com/hasown/-/hasown-2.0.2.tgz#003eaf91be7adc372e84ec59dc37252cedb80003"
   integrity sha512-0hJU9SCPvmMzIBdZFqNPXWa6dqh7WdH0cII9y+CyS8rG3nL48Bclra9HmKhVVUHyPWNH5Y7xDwAB7bfgSjkUMQ==
+  dependencies:
+    function-bind "^1.1.2"
+
+hasown@^2.0.4:
+  version "2.0.4"
+  resolved "https://registry.yarnpkg.com/hasown/-/hasown-2.0.4.tgz#8c62d8cb90beb2aad5d0a5b67581ad9854c3f003"
+  integrity sha512-T2UbfbBEF32wiepXIsMlTW9+dDYC6wMh/t/vYA4tuOMKqWz/n3vr1NFSxQiyP+zk2mXsoMA/i/7qV6LKut1t1A==
   dependencies:
     function-bind "^1.1.2"
 
@@ -4931,6 +4947,13 @@ is-core-module@^2.16.1:
   integrity sha512-UfoeMA6fIJ8wTYFEUjelnaGI67v6+N7qXJEvQuIGa99l4xsCruSYOVSQ0uPANn4dAzm8lkYPaKLrrijLq7x23w==
   dependencies:
     hasown "^2.0.2"
+
+is-core-module@^2.18.0:
+  version "2.18.0"
+  resolved "https://registry.yarnpkg.com/is-core-module/-/is-core-module-2.18.0.tgz#8a988af8d3729fb6bbcaf025bf820cfe46b95f4c"
+  integrity sha512-qyax9fgaKOEC4qK8WZn7Q4IcoZC9RC1O1fFxRcRTq/oMMkWT/uXpqpXa12kzWR409zAt1drYN9N9BO26UmBCmw==
+  dependencies:
+    hasown "^2.0.4"
 
 is-docker@^2.0.0, is-docker@^2.1.1:
   version "2.2.1"
@@ -5622,13 +5645,6 @@ json-parse-even-better-errors@^2.3.0:
   resolved "https://registry.yarnpkg.com/json-parse-even-better-errors/-/json-parse-even-better-errors-2.3.1.tgz#7c47805a94319928e05777405dc12e1f7a4ee02d"
   integrity sha512-xyFwyhro/JEof6Ghe2iz2NcXoj2sloNsWr/XsERDK/oiPCfaNhl5ONfp+jQdAZRQQ0IJWNzH9zIZF7li91kh2w==
 
-json5@^1.0.2:
-  version "1.0.2"
-  resolved "https://registry.yarnpkg.com/json5/-/json5-1.0.2.tgz#63d98d60f21b313b77c4d6da18bfa69d80e1d593"
-  integrity sha512-g1MWMLBiz8FKi1e4w0UyVL3w+iJceWAFBAaBnnGKOpNa5f8TLktkbre1+s6oICydWAm+HRUGTmI+//xv2hvXYA==
-  dependencies:
-    minimist "^1.2.0"
-
 json5@^2.2.3:
   version "2.2.3"
   resolved "https://registry.yarnpkg.com/json5/-/json5-2.2.3.tgz#78cd6f1a19bdc12b73db5ad0c61efd66c1e29283"
@@ -6301,6 +6317,13 @@ minimatch@^3.0.4, minimatch@^3.1.1:
   dependencies:
     brace-expansion "^1.1.7"
 
+minimatch@^8.0.2:
+  version "8.0.7"
+  resolved "https://registry.yarnpkg.com/minimatch/-/minimatch-8.0.7.tgz#954766e22da88a3e0a17ad93b58c15c9d8a579de"
+  integrity sha512-V+1uQNdzybxa14e/p00HZnQNNcTjnRJjDxg2V8wtkjFctq4M7hXFws4oekyTP0Jebeq7QYtpFyOeBAjc88zvYg==
+  dependencies:
+    brace-expansion "^2.0.1"
+
 minimatch@^9.0.4:
   version "9.0.9"
   resolved "https://registry.yarnpkg.com/minimatch/-/minimatch-9.0.9.tgz#9b0cb9fcb78087f6fd7eababe2511c4d3d60574e"
@@ -6308,10 +6331,10 @@ minimatch@^9.0.4:
   dependencies:
     brace-expansion "^2.0.2"
 
-minimist@^1.2.0:
-  version "1.2.8"
-  resolved "https://registry.yarnpkg.com/minimist/-/minimist-1.2.8.tgz#c1a464e7693302e082a075cee0c057741ac4772c"
-  integrity sha512-2yyAR8qBkN3YuheJanUpWC5U3bb5osDywNB8RzDVlDwDHbocAJveqqj1u8+SVD7jkWT4yvsHCpWqqWqAxb0zCA==
+minipass@^4.2.4:
+  version "4.2.8"
+  resolved "https://registry.yarnpkg.com/minipass/-/minipass-4.2.8.tgz#f0010f64393ecfc1d1ccb5f582bcaf45f48e1a3a"
+  integrity sha512-fNzuVyifolSLFL4NzpF+wEF4qrgqaaKX0haXPQEdQ7NKAN+WecoKMHV09YcuL/DHxrUsYQOK3MiuDf7Ip2OXfQ==
 
 "minipass@^5.0.0 || ^6.0.2 || ^7.0.0", minipass@^7.1.2, minipass@^7.1.3:
   version "7.1.3"
@@ -6647,7 +6670,7 @@ path-parse@^1.0.7:
   resolved "https://registry.yarnpkg.com/path-parse/-/path-parse-1.0.7.tgz#fbc114b60ca42b30d9daf5858e4bd68bbedb6735"
   integrity sha512-LDJzPVEEEPR+y48z93A0Ed0yXb8pAByGWo/k5YYdYgpY2/2EsOsksJrq7lOHxryrVOn1ejG6oAp8ahvOIQD8sw==
 
-path-scurry@^1.11.1:
+path-scurry@^1.11.1, path-scurry@^1.6.1:
   version "1.11.1"
   resolved "https://registry.yarnpkg.com/path-scurry/-/path-scurry-1.11.1.tgz#7960a668888594a0720b12a911d1a742ab9f11d2"
   integrity sha512-Xa4Nw17FS9ApQFJ9umLiJS4orGjm7ZzwUrwamcGQuHSzDyth9boKDaycYdDcZDuqYATXw4HFXgaqWTctW/v1HA==
@@ -7040,7 +7063,7 @@ require-resolve@0.0.2:
   dependencies:
     x-path "^0.0.2"
 
-reselect@^4.0.0:
+reselect@^4.1.7:
   version "4.1.8"
   resolved "https://registry.yarnpkg.com/reselect/-/reselect-4.1.8.tgz#3f5dc671ea168dccdeb3e141236f69f02eaec524"
   integrity sha512-ab9EmR80F/zQTMNeneUr4cv+jSwPJgIlvEmVwLerwrWVbpLlBuls9XHzIeTFy4cegU2NHBp3va0LKOzU5qFEYQ==
@@ -7067,13 +7090,23 @@ resolve-workspace-root@^2.0.0:
   resolved "https://registry.yarnpkg.com/resolve-workspace-root/-/resolve-workspace-root-2.0.1.tgz#9cbbf8321ebccaaf0e4ffea5274aa26b611ccd62"
   integrity sha512-nR23LHAvaI6aHtMg6RWoaHpdR4D881Nydkzi2CixINyg9T00KgaJdJI6Vwty+Ps8WLxZHuxsS0BseWjxSA4C+w==
 
-resolve@^1.13.1, resolve@^1.22.11:
+resolve@^1.22.11:
   version "1.22.12"
   resolved "https://registry.yarnpkg.com/resolve/-/resolve-1.22.12.tgz#f5b2a680897c69c238a13cd16b15671f8b73549f"
   integrity sha512-TyeJ1zif53BPfHootBGwPRYT1RUt6oGWsaQr8UyZW/eAm9bKoijtvruSDEmZHm92CwS9nj7/fWttqPCgzep8CA==
   dependencies:
     es-errors "^1.3.0"
     is-core-module "^2.16.1"
+    path-parse "^1.0.7"
+    supports-preserve-symlinks-flag "^1.0.0"
+
+resolve@^1.22.8:
+  version "1.22.14"
+  resolved "https://registry.yarnpkg.com/resolve/-/resolve-1.22.14.tgz#302388cd2d7731a100db1dedce7b050f74ba38f7"
+  integrity sha512-1ZjYvR9sbkiwC5+9QHetqW5HmA2pHRMaoupD01t2HlYnV/vydC2zPwLixhsMieSWVZt0JJRg5LVIk0Ow1D/TrA==
+  dependencies:
+    es-errors "^1.3.0"
+    is-core-module "^2.18.0"
     path-parse "^1.0.7"
     supports-preserve-symlinks-flag "^1.0.0"
 
