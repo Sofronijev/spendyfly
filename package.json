@@ -21,7 +21,7 @@
     "test:watch": "cross-env TZ=Europe/Belgrade jest --watchAll"
   },
   "dependencies": {
-    "@gorhom/bottom-sheet": "5.2.9",
+    "@gorhom/bottom-sheet": "5.2.14",
     "@react-native-community/datetimepicker": "9.2.1",
     "@react-native-vector-icons/ant-design": "^13.1.2",
     "@react-native-vector-icons/entypo": "^13.1.2",
