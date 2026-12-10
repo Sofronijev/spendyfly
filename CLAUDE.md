@@ -49,7 +49,6 @@ UI Components → Formik Forms → TanStack React Query (mutations/queries in `a
   - `PinCodeStatusProvider` — PIN lock authentication state
   - `AlertPromptProvider` — global alert dialogs
   - `ActionSheetProvider` — bottom sheet modals
-  - `MenuProvider` (react-native-popup-menu) — popup menus
 
 ### App Startup
 

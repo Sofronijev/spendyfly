@@ -2,7 +2,6 @@ import React, { useCallback, useEffect } from "react";
 import { AppState, View } from "react-native";
 import { NavigationContainer } from "@react-navigation/native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import { MenuProvider } from "react-native-popup-menu";
 import * as SplashScreen from "expo-splash-screen";
 import { useMigrations } from "drizzle-orm/expo-sqlite/migrator";
 import AlertPromptProvider from "components/AlertPrompt/AlertPrompt";
@@ -92,14 +91,12 @@ const AppContent = () => {
         <GestureHandlerRootView style={{ flex: 1 }}>
           <SafeAreaProvider>
             <PinCodeStatusProvider>
-              <MenuProvider>
                 <NavigationContainer theme={theme}>
                   <ActionSheetProvider>
                     <RootNavigator />
                   </ActionSheetProvider>
                   <AlertPromptProvider />
                 </NavigationContainer>
-              </MenuProvider>
             </PinCodeStatusProvider>
           </SafeAreaProvider>
         </GestureHandlerRootView>
