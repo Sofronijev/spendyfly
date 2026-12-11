@@ -35,23 +35,27 @@ const TransactionSearch = () => {
 
   if (!transactions.length && !!filtersCounter) {
     return (
-      <NullScreen
-        icon='search'
-        isLoading={false}
-        title={transactionStrings.noTransactions.title}
-        subtitle={transactionStrings.noTransactions.subtitle}
-      />
+      <View style={styles.container}>
+        <NullScreen
+          icon='search'
+          isLoading={false}
+          title={transactionStrings.noTransactions.title}
+          subtitle={transactionStrings.noTransactions.subtitle}
+        />
+      </View>
     );
   }
 
   if (!transactions.length) {
     return (
-      <NullScreen
-        icon='wallet'
-        isLoading={false}
-        title={transactionStrings.noTransactionSearch.title}
-        subtitle={transactionStrings.noTransactionSearch.subtitle}
-      />
+      <View style={styles.container}>
+        <NullScreen
+          icon='wallet'
+          isLoading={false}
+          title={transactionStrings.noTransactionSearch.title}
+          subtitle={transactionStrings.noTransactionSearch.subtitle}
+        />
+      </View>
     );
   }
 
@@ -77,7 +81,7 @@ export default TransactionSearch;
 
 const themeStyles = (theme: AppTheme) =>
   StyleSheet.create({
-    container: { flex: 1, backgroundColor: theme.colors.card },
+    container: { flex: 1, backgroundColor: theme.colors.backgroundPlain },
     flatList: {
       paddingHorizontal: 16,
     },

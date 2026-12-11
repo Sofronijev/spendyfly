@@ -16,6 +16,8 @@ export type AppTheme = Theme & {
     cardInner: string;
     info: string;
     grey: string;
+    // Screens with content straight on the background (no cards); `background` is for screens with cards.
+    backgroundPlain: string;
   };
 };
 

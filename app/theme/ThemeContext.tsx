@@ -38,6 +38,7 @@ const lightTheme: AppTheme = {
     cardInner: colors.grey3,
     info: "#E3F2fD",
     grey: "#666666",
+    backgroundPlain: colors.white,
   },
 };
 
@@ -64,6 +65,7 @@ const darkTheme: AppTheme = {
     cardInner: "#2C2C2C",
     info: "#2a3f5f",
     grey: "#AAAAAA",
+    backgroundPlain: "#121212",
   },
 };
 
