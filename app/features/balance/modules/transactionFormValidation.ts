@@ -18,15 +18,15 @@ export const transactionValidationSchema = Yup.object({
     .required("Please enter the transaction amount")
     .moreThan(0, "Amount must be greater than 0")
     .label("Amount"),
-  category: Yup.object().required("Please choose a category").nullable().label("Category"),
+  category: Yup.object().required("Please choose a category").label("Category"),
   type: Yup.object()
     .nullable()
-    .when("category", (category, schema) => {
+    .when("category", ([category], schema) => {
       if (category?.id === 12) {
         return schema.required("Balance correction requires selecting an option.");
       }
       return schema.notRequired();
     })
     .label("Type"),
-  walletId: Yup.number().required().nullable().label("Wallet"),
+  walletId: Yup.number().required().label("Wallet"),
 });

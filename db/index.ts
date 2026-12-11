@@ -64,7 +64,7 @@ export type NewCategory = InferInsertModel<typeof schema.categories> & { types: 
 export type EditCategory = Partial<Omit<NewCategory, "id">> & { id: number; types: EditType[] };
 
 export type NewType = InferInsertModel<typeof schema.types>;
-export type EditType = Omit<NewType, "id"> & { id: number };
+export type EditType = Pick<NewType, "name" | "type"> & { id?: number | null };
 
 export type UpcomingPayment = InferSelectModel<typeof schema.upcomingPayments>;
 export type NewUpcomingPayment = InferInsertModel<typeof schema.upcomingPayments>;

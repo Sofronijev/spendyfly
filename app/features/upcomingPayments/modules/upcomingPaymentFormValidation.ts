@@ -24,7 +24,7 @@ export const upcomingPaymentValidationSchema = Yup.object({
     .typeError("Please enter a valid number for the amount")
     .min(0, "Amount cannot be negative")
     .label("Amount"),
-  category: Yup.object().required("Please choose a category").nullable().label("Category"),
+  category: Yup.object().required("Please choose a category").label("Category"),
   type: Yup.object().nullable().notRequired().label("Type"),
   currencyCode: Yup.string().trim().label("Currency"),
   currencySymbol: Yup.string(),

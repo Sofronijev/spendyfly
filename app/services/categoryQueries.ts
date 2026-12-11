@@ -1,4 +1,4 @@
-import { db, EditCategory, NewCategory } from "db";
+import { db, EditCategory, EditType, NewCategory } from "db";
 import { categories, types } from "db/schema";
 import { and, eq, notInArray, sql } from "drizzle-orm";
 
@@ -40,7 +40,8 @@ export const addCategory = async (data: NewCategory) => {
     const formattedTypes = newTypes.map((type) => {
       typeOrder += 10;
       return {
-        ...type,
+        name: type.name,
+        type: type.type,
         categoryId,
         sortOrder: typeOrder,
       };
@@ -56,7 +57,9 @@ export const editCategory = async (data: EditCategory) => {
   await db.transaction(async (tx) => {
     await tx.update(categories).set(rest).where(eq(categories.id, id));
 
-    const existingTypes = editedTypes.filter((t) => t.id != null);
+    const existingTypes = editedTypes.filter(
+      (t): t is EditType & { id: number } => t.id != null
+    );
     const newTypes = editedTypes.filter((t) => t.id == null);
 
     await Promise.all(

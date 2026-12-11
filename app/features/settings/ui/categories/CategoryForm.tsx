@@ -189,7 +189,7 @@ const CategoryForm: React.FC<Props> = ({ navigation, route }) => {
     setFieldValue(
       "types",
       (values.types ?? []).map((type) => {
-        const typeId = type.id || type.tempId;
+        const typeId = type.id ?? type.tempId;
         return typeId === id ? { ...type, name: newName } : type;
       })
     );
@@ -208,7 +208,7 @@ const CategoryForm: React.FC<Props> = ({ navigation, route }) => {
     setFieldValue(
       "types",
       (values.types ?? []).filter((type) => {
-        const typeId = type.id || type.tempId;
+        const typeId = type.id ?? type.tempId;
 
         return typeId !== id;
       })
@@ -332,7 +332,9 @@ const CategoryForm: React.FC<Props> = ({ navigation, route }) => {
             <View style={styles.typesList}>
               {values.types &&
                 values.types.map((type) => {
-                  const id = type.id || type.tempId;
+                  // Saved types have an id, newly added ones only a tempId.
+                  const id = type.id ?? type.tempId;
+                  if (id == null) return null;
                   return (
                     <View key={id} style={styles.typeItem}>
                       <TouchableOpacity

@@ -22,7 +22,7 @@ export const categorySchema = Yup.object({
   iconColor: Yup.string().trim().required("Icon color is required"),
   types: Yup.array().of(
     Yup.object({
-      name: Yup.string().trim(),
+      name: Yup.string().trim().defined(),
       id: Yup.number().nullable(),
       type: Yup.mixed<Category["type"]>().oneOf(["custom", "system"]),
       categoryId: Yup.number().nullable(),
