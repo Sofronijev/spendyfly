@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Keyboard, Platform, StyleSheet, TextStyle, TouchableOpacity, View } from "react-native";
-import DateTimePicker, { DateTimePickerEvent } from "@react-native-community/datetimepicker";
+import DateTimePicker, { DateTimePickerChangeEvent } from "@react-native-community/datetimepicker";
 import { startOfDay } from "date-fns";
 import {
   calendarDateFormat,
@@ -9,7 +9,6 @@ import {
   getFormattedDate,
 } from "modules/timeAndDate";
 import colors from "constants/colors";
-import StyledLabelInput from "components/StyledLabelInput";
 import FontAwesome from "@react-native-vector-icons/fontawesome/static";
 import ShadowBoxView from "components/ShadowBoxView";
 import Label from "components/Label";
@@ -37,18 +36,20 @@ const DatePickerInput: React.FC<DatePickerInputProps> = ({
   const [showDate, setShowDate] = useState(isIosDevice);
   const [showTime, setShowTime] = useState(isIosDevice && !hideTime);
 
-  const onChangeDate = (event: DateTimePickerEvent, selectedDate?: Date) => {
-    const currentDate = selectedDate ?? new Date();
-    const normalized = hideTime ? startOfDay(currentDate) : currentDate;
+  const onChangeDate = (_event: DateTimePickerChangeEvent, selectedDate: Date) => {
+    const normalized = hideTime ? startOfDay(selectedDate) : selectedDate;
     setShowDate(isIosDevice);
     if (typeof onDateSelect === "function") onDateSelect(formatIsoDate(normalized));
   };
 
-  const onChangeTime = (event: DateTimePickerEvent, selectedDate?: Date) => {
-    const currentDate = selectedDate ?? new Date();
+  const onChangeTime = (_event: DateTimePickerChangeEvent, selectedDate: Date) => {
     setShowTime(isIosDevice);
-    if (typeof onDateSelect === "function") onDateSelect(formatIsoDate(currentDate));
+    if (typeof onDateSelect === "function") onDateSelect(formatIsoDate(selectedDate));
   };
+
+  // Android dialog closes on Cancel too, so state must follow
+  const onDismissDate = () => setShowDate(isIosDevice);
+  const onDismissTime = () => setShowTime(isIosDevice);
 
   const showCalendar = () => {
     Keyboard.dismiss();
@@ -83,7 +84,8 @@ const DatePickerInput: React.FC<DatePickerInputProps> = ({
         <DateTimePicker
           value={value}
           mode={isIosDevice && !hideTime ? "datetime" : "date"}
-          onChange={onChangeDate}
+          onValueChange={onChangeDate}
+          onDismiss={onDismissDate}
           maximumDate={maximumDate}
           minimumDate={minimumDate}
         />
@@ -93,7 +95,8 @@ const DatePickerInput: React.FC<DatePickerInputProps> = ({
           value={value}
           mode='time'
           is24Hour
-          onChange={onChangeTime}
+          onValueChange={onChangeTime}
+          onDismiss={onDismissTime}
           maximumDate={maximumDate}
           minimumDate={minimumDate}
         />
