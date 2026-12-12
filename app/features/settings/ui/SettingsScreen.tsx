@@ -8,6 +8,7 @@ import MaterialCommunityIcons from "@react-native-vector-icons/material-design-i
 import { useAppNavigation } from "navigation/routes";
 import { useThemeSwitcher } from "app/theme/useThemeSwitcher";
 import { AppTheme, useColors, useThemedStyles } from "app/theme/useThemedStyles";
+import { useFloatingTabBarSpace } from "app/navigation/useFloatingTabBarSpace";
 
 type SettingsScreenProps = {};
 const ICON_SIZE = 24;
@@ -17,6 +18,7 @@ const SettingsScreen: React.FC<SettingsScreenProps> = () => {
   const { getThemeIcon, changeTheme } = useThemeSwitcher();
   const styles = useThemedStyles(themeStyles);
   const { text } = useColors();
+  const bottomPadding = useFloatingTabBarSpace();
 
   const chevronIcon = <MaterialIcons name='chevron-right' size={ICON_SIZE} color={text} />;
 
@@ -100,7 +102,10 @@ const SettingsScreen: React.FC<SettingsScreenProps> = () => {
   ];
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={[styles.content, { paddingBottom: bottomPadding }]}
+    >
       {sections.map((section) => (
         <SettingsSection key={section.title} title={section.title} items={section.items} />
       ))}

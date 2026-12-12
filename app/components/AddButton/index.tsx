@@ -4,15 +4,22 @@ import { TouchableOpacity, StyleSheet, View, Platform } from "react-native";
 import Entypo from "@react-native-vector-icons/entypo/static";
 import { useAppNavigation } from "navigation/routes";
 import { AppTheme, useThemedStyles } from "app/theme/useThemedStyles";
+import { useFloatingTabBarSpace } from "app/navigation/useFloatingTabBarSpace";
 
-interface AddButtonProps {}
+export const ADD_BUTTON_SIZE = 60;
+export const ADD_BUTTON_GAP = 16;
 
-const AddButton: React.FC<AddButtonProps> = ({}) => {
+const AddButton: React.FC = () => {
   const styles = useThemedStyles(themedStyles);
+  const floatingBarSpace = useFloatingTabBarSpace();
   const navigation = useAppNavigation();
   return (
-    <View style={styles.container}>
-      <TouchableOpacity activeOpacity={0.7} onPress={() => navigation.navigate("Transaction")} style={styles.button}>
+    <View style={[styles.container, { bottom: floatingBarSpace }]}>
+      <TouchableOpacity
+        activeOpacity={0.7}
+        onPress={() => navigation.navigate("Transaction")}
+        style={styles.button}
+      >
         <Entypo name='plus' size={35} color={colors.white} />
       </TouchableOpacity>
     </View>
@@ -23,14 +30,13 @@ const themedStyles = (theme: AppTheme) =>
   StyleSheet.create({
     container: {
       position: "absolute",
-      bottom: 20,
       right: 20,
     },
     button: {
       backgroundColor: theme.colors.primary,
-      width: 60,
-      height: 60,
-      borderRadius: 30,
+      width: ADD_BUTTON_SIZE,
+      height: ADD_BUTTON_SIZE,
+      borderRadius: ADD_BUTTON_SIZE / 2,
       justifyContent: "center",
       alignItems: "center",
 

@@ -9,10 +9,13 @@ import {
   useGetUpcomingInstancesForSection,
 } from "app/queries/upcomingPayments";
 import UpcomingPaymentRow from "./UpcomingPaymentRow";
+import { useFloatingTabBarSpace } from "app/navigation/useFloatingTabBarSpace";
 
 const UpcomingPaymentsMonth: React.FC = () => {
   const styles = useThemedStyles(themedStyles);
   const navigation = useAppNavigation();
+  const bottomPadding = useFloatingTabBarSpace();
+  const contentStyle = [styles.content, { paddingBottom: bottomPadding }];
   const { data: rows, isLoading } = useGetUpcomingInstancesForSection();
   const { data: nextRows } = useGetNextUpcomingInstances(!isLoading && rows.length === 0);
 
@@ -40,7 +43,7 @@ const UpcomingPaymentsMonth: React.FC = () => {
             subtitle='No upcoming payments for this month.'
           />
         </View>
-        <ScrollView style={styles.half} contentContainerStyle={styles.content}>
+        <ScrollView style={styles.half} contentContainerStyle={contentStyle}>
           <Label style={styles.sectionTitle}>Next up</Label>
           {nextRows.map((row) => (
             <UpcomingPaymentRow key={row.id} row={row} />
@@ -53,7 +56,7 @@ const UpcomingPaymentsMonth: React.FC = () => {
   return (
     <FlatList
       style={styles.container}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={contentStyle}
       data={rows}
       keyExtractor={(row) => row.id.toString()}
       renderItem={({ item }) => <UpcomingPaymentRow row={item} />}
@@ -72,7 +75,6 @@ const themedStyles = (theme: AppTheme) =>
     content: {
       padding: 16,
       gap: 8,
-      paddingBottom: 40,
     },
     half: {
       flex: 1,

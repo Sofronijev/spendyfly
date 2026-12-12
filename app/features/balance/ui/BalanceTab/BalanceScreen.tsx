@@ -1,6 +1,6 @@
 import { StyleSheet, View, type ScrollViewInstance } from "react-native";
 import React, { useEffect, useRef } from "react";
-import AddButton from "components/AddButton";
+import AddButton, { ADD_BUTTON_GAP, ADD_BUTTON_SIZE } from "components/AddButton";
 import WalletList from "app/features/balance/ui/BalanceTab/WalletList";
 import { ScrollView } from "react-native-gesture-handler";
 import RecentTransactions from "app/features/balance/ui/BalanceTab/RecentTransactions";
@@ -21,6 +21,7 @@ import { useAppNavigation } from "navigation/routes";
 import ShadowBoxView from "components/ShadowBoxView";
 import UpcomingPaymentsSection from "app/features/upcomingPayments/ui/UpcomingPaymentsSection";
 import UpcomingPaymentsAlertBanner from "app/features/upcomingPayments/ui/UpcomingPaymentsAlertBanner";
+import { useFloatingTabBarSpace } from "app/navigation/useFloatingTabBarSpace";
 
 const BalanceScreen: React.FC = () => {
   const navigation = useAppNavigation();
@@ -33,6 +34,7 @@ const BalanceScreen: React.FC = () => {
   const scrollViewRef = useRef<ScrollViewInstance>(null);
   const isFocused = useIsFocused();
   const prevOptionsRef = useRef<DashboardOptions | null>(null);
+  const bottomPadding = useFloatingTabBarSpace() + ADD_BUTTON_GAP + ADD_BUTTON_SIZE;
 
   useEffect(() => {
     if (!isFocused) return;
@@ -65,7 +67,7 @@ const BalanceScreen: React.FC = () => {
     <>
       <ScrollView
         ref={scrollViewRef}
-        contentContainerStyle={tStyles.container}
+        contentContainerStyle={[tStyles.container, { paddingBottom: bottomPadding }]}
         showsVerticalScrollIndicator={false}
       >
         {dashboardOptions.showUpcomingPayments && (
@@ -131,7 +133,6 @@ const styles = (theme: AppTheme) =>
       paddingTop: 64,
       backgroundColor: theme.colors.background,
       gap: 16,
-      paddingBottom: 100,
     },
     itemContainer: {
       marginHorizontal: 16,
