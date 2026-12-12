@@ -55,7 +55,7 @@
 | Data | expo-sqlite, Drizzle ORM, migrations run automatically on app start |
 | State | TanStack Query v5 for data, React Context for UI state |
 | Forms | Formik + Yup |
-| Navigation | React Navigation v7 (stack + bottom tabs, modal screens) |
+| Navigation | React Navigation v7 (stack, bottom tabs with a custom floating tab bar, modal screens) |
 | UI | Reanimated, Gesture Handler, Bottom Sheet, react-native-gifted-charts |
 | Testing | Jest (jest-expo), typed test data factories |
 | Delivery | EAS Build, EAS Update (OTA), app variants for side-by-side installs |
@@ -69,6 +69,7 @@ UI → Formik → React Query hooks (app/queries) → services (app/services) �
 - **Local-first.** There is no backend. SQLite is the source of truth, and React Query handles caching and invalidation on top of the service layer.
 - **Feature-based structure.** Code lives in `app/features/<feature>/` with `modules/` for logic and `ui/` for screens. Shared components and helpers live in `app/components/` and `app/modules/`.
 - **Logic out of components.** Decisions like recurrence dates, balance history, form initial values and validation live in plain functions in `modules/`, so they can be unit tested without rendering anything.
+- **Custom tab bar.** The bottom tabs use a floating pill bar instead of the default one. A sliding indicator animates on the UI thread with Reanimated CSS transitions. One hook gives every tab screen and the add-transaction button the same bottom space above the bar and the system navigation.
 - **Build variants.** `APP_VARIANT` gives the Preview build its own package name, so it installs next to the Play Store version with its own database.
 - **OTA updates.** JS-only fixes ship through EAS Update, pinned to the app's runtime version so a bundle never reaches incompatible native code. The release process is documented in [RELEASING.md](RELEASING.md).
 
