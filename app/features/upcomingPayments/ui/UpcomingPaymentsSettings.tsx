@@ -1,28 +1,34 @@
 import { FlatList, ListRenderItem, StyleSheet, View } from "react-native";
-import React, { useMemo, useState } from "react";
-import { SafeAreaView } from "react-native-safe-area-context";
-import CustomButton from "components/CustomButton";
+import React, { useMemo } from "react";
+import { RouteProp } from "@react-navigation/native";
+import { StackNavigationProp } from "@react-navigation/stack";
+import FloatingActionButton from "components/FloatingActionButton";
+import { useFloatingButtonSpace } from "components/FloatingActionButton/useFloatingButtonSpace";
 import TwoOptionSelector from "components/TwoOptionsSelector";
 import NullScreen from "components/NullScreen";
-import { useAppNavigation } from "navigation/routes";
+import { upcomingPaymentStrings } from "constants/strings";
+import { AppStackParamList, UpcomingPaymentsTab } from "navigation/routes";
 import { UpcomingPaymentRow, useGetUpcomingPayments } from "app/queries/upcomingPayments";
 import { useThemedStyles } from "app/theme/useThemedStyles";
 import UpcomingPaymentCard from "./UpcomingPaymentCard";
 
-type Tab = "active" | "archived";
+const TAB_OPTIONS: Record<UpcomingPaymentsTab, { value: UpcomingPaymentsTab; label: string }> = {
+  active: { value: "active", label: "Active" },
+  archived: { value: "archived", label: "Archived" },
+};
 
-const TAB_OPTIONS = {
-  active: { value: "active" as Tab, label: "Active" },
-  archived: { value: "archived" as Tab, label: "Archived" },
+type Props = {
+  navigation: StackNavigationProp<AppStackParamList, "ManageUpcomingPayments">;
+  route: RouteProp<AppStackParamList, "ManageUpcomingPayments">;
 };
 
 const keyExtractor = (item: UpcomingPaymentRow) => `${item.id}`;
 
-const UpcomingPaymentsSettings: React.FC = () => {
-  const navigation = useAppNavigation();
+const UpcomingPaymentsSettings: React.FC<Props> = ({ navigation, route }) => {
   const styles = useThemedStyles(themedStyles);
   const { data } = useGetUpcomingPayments();
-  const [tab, setTab] = useState<Tab>("active");
+  const tab = route.params?.tab ?? "active";
+  const { contentPaddingBottom } = useFloatingButtonSpace();
 
   const filtered = useMemo(
     () => data.filter((row) => (tab === "active" ? row.isActive : !row.isActive)),
@@ -37,17 +43,17 @@ const UpcomingPaymentsSettings: React.FC = () => {
   );
 
   return (
-    <SafeAreaView edges={["bottom"]} style={{ flex: 1 }}>
+    <View style={styles.screen}>
       <View style={styles.tabs}>
         <TwoOptionSelector
           left={TAB_OPTIONS.active}
           right={TAB_OPTIONS.archived}
           selected={tab}
-          onChange={setTab}
+          onChange={(next) => navigation.setParams({ tab: next })}
         />
       </View>
       <FlatList
-        contentContainerStyle={styles.container}
+        contentContainerStyle={[styles.container, { paddingBottom: contentPaddingBottom }]}
         data={filtered}
         renderItem={renderItem}
         keyExtractor={keyExtractor}
@@ -68,15 +74,11 @@ const UpcomingPaymentsSettings: React.FC = () => {
           )
         }
       />
-      {tab === "active" ? (
-        <View style={styles.addButton}>
-          <CustomButton
-            onPress={() => navigation.navigate("UpcomingPayment")}
-            title='New Upcoming Payment'
-          />
-        </View>
-      ) : null}
-    </SafeAreaView>
+      <FloatingActionButton
+        label={upcomingPaymentStrings.newPayment}
+        onPress={() => navigation.navigate("UpcomingPayment", { fromManage: true })}
+      />
+    </View>
   );
 };
 
@@ -90,8 +92,8 @@ const themedStyles = () =>
       paddingHorizontal: 16,
       gap: 8,
     },
-    addButton: {
-      padding: 16,
+    screen: {
+      flex: 1,
     },
     tabs: {
       marginHorizontal: 16,

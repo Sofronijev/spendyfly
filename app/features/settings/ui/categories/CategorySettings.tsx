@@ -5,14 +5,15 @@ import { useDeleteCategoryMutation, useGetCategories } from "app/queries/categor
 import ShadowBoxView from "components/ShadowBoxView";
 import CategoryIcon from "components/CategoryIcon";
 import { useColors } from "app/theme/useThemedStyles";
-import { SafeAreaView } from "react-native-safe-area-context";
 import Label from "components/Label";
 import TypeSelector from "app/features/balance/ui/TransactionForm/TypeSelector";
 import { useAppNavigation } from "navigation/routes";
 import { showDeleteCategoryAlert } from "../../modules";
+import { categoryStrings } from "constants/strings";
 import { addColorOpacity } from "modules/colorHelper";
 import { pressableOpacityStyle } from "modules/pressable";
-import CustomButton from "components/CustomButton";
+import FloatingActionButton from "components/FloatingActionButton";
+import { useFloatingButtonSpace } from "components/FloatingActionButton/useFloatingButtonSpace";
 
 const keyExtractor = (item: number) => `${item}`;
 
@@ -21,6 +22,7 @@ const CategorySettings: React.FC = () => {
   const { deleteCategory } = useDeleteCategoryMutation();
   const { text, disabled } = useColors();
   const navigation = useAppNavigation();
+  const { contentPaddingBottom } = useFloatingButtonSpace();
 
   const onDeleteCategory = (id: number) => {
     showDeleteCategoryAlert(() => deleteCategory(id));
@@ -97,21 +99,19 @@ const CategorySettings: React.FC = () => {
   };
 
   return (
-    <SafeAreaView edges={["bottom"]} style={{ flex: 1 }}>
+    <View style={styles.screen}>
       <FlatList
-        contentContainerStyle={styles.container}
+        contentContainerStyle={[styles.container, { paddingBottom: contentPaddingBottom }]}
         data={categoriesAllId}
         renderItem={renderItem}
         keyExtractor={keyExtractor}
         showsVerticalScrollIndicator={false}
       />
-      <View style={styles.addButton}>
-        <CustomButton
-          onPress={() => navigation.navigate("CategoryForm")}
-          title='New Category'
-        ></CustomButton>
-      </View>
-    </SafeAreaView>
+      <FloatingActionButton
+        label={categoryStrings.newCategory}
+        onPress={() => navigation.navigate("CategoryForm")}
+      />
+    </View>
   );
 };
 
@@ -178,7 +178,7 @@ const styles = StyleSheet.create({
   typesContainer: {
     marginTop: 4,
   },
-  addButton: {
-    padding: 16,
+  screen: {
+    flex: 1,
   },
 });

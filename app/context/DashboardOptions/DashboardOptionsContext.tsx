@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import { createContext, useContext, useState, ReactNode } from "react";
 import {
   DashboardOptions,
   defaultDashboardOptions,
@@ -15,12 +15,7 @@ type DashboardOptionsContextType = {
 const DashboardOptionsContext = createContext<DashboardOptionsContextType | undefined>(undefined);
 
 export const DashboardOptionsProvider = ({ children }: { children: ReactNode }) => {
-  const [options, setOptions] = useState<DashboardOptions>(defaultDashboardOptions);
-
-  useEffect(() => {
-    const stored = getDashboardOptions();
-    setOptions(stored);
-  }, []);
+  const [options, setOptions] = useState<DashboardOptions>(getDashboardOptions);
 
   const updateOption = (updatedOptions: Partial<DashboardOptions>) => {
     const updated = { ...options, ...updatedOptions };

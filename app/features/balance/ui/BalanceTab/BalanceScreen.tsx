@@ -1,6 +1,6 @@
 import { StyleSheet, View, type ScrollViewInstance } from "react-native";
 import React, { useEffect, useRef } from "react";
-import AddButton, { ADD_BUTTON_GAP, ADD_BUTTON_SIZE } from "components/AddButton";
+import FloatingActionButton, { FAB_GAP, FAB_SIZE } from "components/FloatingActionButton";
 import WalletList from "app/features/balance/ui/BalanceTab/WalletList";
 import { ScrollView } from "react-native-gesture-handler";
 import RecentTransactions from "app/features/balance/ui/BalanceTab/RecentTransactions";
@@ -34,7 +34,8 @@ const BalanceScreen: React.FC = () => {
   const scrollViewRef = useRef<ScrollViewInstance>(null);
   const isFocused = useIsFocused();
   const prevOptionsRef = useRef<DashboardOptions | null>(null);
-  const bottomPadding = useFloatingTabBarSpace() + ADD_BUTTON_GAP + ADD_BUTTON_SIZE;
+  const tabBarSpace = useFloatingTabBarSpace();
+  const bottomPadding = tabBarSpace + FAB_SIZE + FAB_GAP;
 
   useEffect(() => {
     if (!isFocused) return;
@@ -120,7 +121,10 @@ const BalanceScreen: React.FC = () => {
           </ShadowBoxView>
         )}
       </ScrollView>
-      <AddButton />
+      <FloatingActionButton
+        bottomOffset={tabBarSpace}
+        onPress={() => navigation.navigate("Transaction")}
+      />
     </>
   );
 };

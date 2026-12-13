@@ -80,10 +80,25 @@ export const dialogStrings = {
 
 export const categoryStrings = {
   categoryPlaceholder: "Category name",
+  newCategory: "New category",
+};
+
+export const walletStrings = {
+  newWallet: "New wallet",
 };
 
 export const upcomingPaymentStrings = {
   manage: "Manage",
+  newPayment: "New payment",
+  tabWithMissedPayments: "Upcoming, missed payments",
+};
+
+export const floatingButtonStrings = {
+  add: "Add",
+};
+
+export const settingsStrings = {
+  leftHandedMode: "Left-handed mode",
 };
 
 export const backupStrings = {

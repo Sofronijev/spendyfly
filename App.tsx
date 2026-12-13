@@ -14,6 +14,7 @@ import RootNavigator from "navigation/RootNavigator";
 import { ThemeProvider, useAppTheme } from "app/theme/ThemeContext";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { DashboardOptionsProvider } from "app/context/DashboardOptions/DashboardOptionsContext";
+import { LeftHandedModeProvider } from "app/context/LeftHandedMode/LeftHandedModeContext";
 import { catchUpUpcomingPaymentInstances } from "app/services/upcomingPaymentQueries";
 import { queryKeys } from "app/queries";
 import InitializationRecoveryScreen from "app/features/startup/ui/InitializationRecoveryScreen";
@@ -108,7 +109,9 @@ const AppContent = () => {
 const App = () => (
   <ThemeProvider>
     <DashboardOptionsProvider>
-      <AppContent />
+      <LeftHandedModeProvider>
+        <AppContent />
+      </LeftHandedModeProvider>
     </DashboardOptionsProvider>
   </ThemeProvider>
 );

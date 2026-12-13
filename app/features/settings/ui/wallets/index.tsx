@@ -4,12 +4,14 @@ import AppActivityIndicator from "components/AppActivityIndicator";
 import WalletSettingsItem from "./WalletSettingsItem";
 import { createWalletMutation, useGetWalletsWithBalance } from "app/queries/wallets";
 import AlertPrompt from "components/AlertPrompt";
-import { SafeAreaView } from "react-native-safe-area-context";
-import CustomButton from "components/CustomButton";
+import { walletStrings } from "constants/strings";
+import FloatingActionButton from "components/FloatingActionButton";
+import { useFloatingButtonSpace } from "components/FloatingActionButton/useFloatingButtonSpace";
 
 const WalletSettings: React.FC = () => {
   const { data: wallets, isLoading: isWalletsLoading } = useGetWalletsWithBalance();
   const { createWallet, isLoading: isCreatingLoading } = createWalletMutation();
+  const { contentPaddingBottom } = useFloatingButtonSpace();
   const canDeleteWallet = wallets.length > 1;
 
   const onAddNewPress = () => {
@@ -19,19 +21,17 @@ const WalletSettings: React.FC = () => {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={["bottom"]}>
+    <View style={styles.container}>
       <FlatList
         data={wallets}
         renderItem={({ item }) => (
           <WalletSettingsItem wallet={item} canDeleteWallet={canDeleteWallet} />
         )}
-        contentContainerStyle={{ gap: 8 }}
+        contentContainerStyle={[styles.list, { paddingBottom: contentPaddingBottom }]}
       />
-      <View style={styles.addButton}>
-        <CustomButton onPress={onAddNewPress} title='New wallet'></CustomButton>
-      </View>
+      <FloatingActionButton label={walletStrings.newWallet} onPress={onAddNewPress} />
       <AppActivityIndicator isLoading={isWalletsLoading || isCreatingLoading} />
-    </SafeAreaView>
+    </View>
   );
 };
 
@@ -42,7 +42,7 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingTop: 16,
   },
-  addButton: {
-    padding: 16,
+  list: {
+    gap: 8,
   },
 });

@@ -45,6 +45,7 @@
 - Customizable dashboard: show or hide the total balance, monthly summary, balance trend chart, upcoming payments and recent transactions
 - Hide balances with one tap when someone is looking at the screen
 - Light, dark and auto theme, configurable number separators
+- Left-handed mode: floating action buttons move to the left side of the screen
 - Fully offline: no account, no backend, no tracking
 
 ## Tech Stack

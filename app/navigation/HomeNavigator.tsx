@@ -10,6 +10,7 @@ import ManageUpcomingPaymentsButton from "app/features/upcomingPayments/ui/Manag
 import { useUpcomingAlertSummary } from "app/features/upcomingPayments/modules/useUpcomingAlertSummary";
 import { useColors } from "app/theme/useThemedStyles";
 import FloatingTabBar from "./FloatingTabBar";
+import { upcomingPaymentStrings } from "constants/strings";
 
 const Tab = createBottomTabNavigator<HomeStackParamList>();
 
@@ -51,7 +52,7 @@ const HomeNavigator = () => {
           ),
           // Dot only; the banner already shows the count
           tabBarBadge: missed > 0 ? "" : undefined,
-          tabBarAccessibilityLabel: missed > 0 ? "Upcoming, missed payments" : undefined,
+          tabBarAccessibilityLabel: missed > 0 ? upcomingPaymentStrings.tabWithMissedPayments : undefined,
           headerRight: () => <ManageUpcomingPaymentsButton />,
         }}
       />

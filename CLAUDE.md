@@ -30,6 +30,7 @@ Detailed rules live in `.claude/rules/` and load automatically when a matching f
 
 | File | Area |
 |---|---|
+| `.claude/rules/conventions.md` | Always: comments, types, dependencies, UI, plans |
 | `.claude/rules/testing.md` | Tests: location, fixtures, what to test |
 | `.claude/rules/database.md` | Schema, migrations, services, date storage |
 | `.claude/rules/build.md` | Build variants, EAS, babel/metro config, native folders |
@@ -46,6 +47,7 @@ UI Components → Formik Forms → TanStack React Query (mutations/queries in `a
 - **Local UI state**: React Context providers, all composed in `App.tsx`:
   - `ThemeProvider` — light/dark/auto theme, persisted via expo-secure-store
   - `DashboardOptionsProvider` — dashboard display preferences
+  - `LeftHandedModeProvider` — which side floating action buttons sit on (`useLeftHandedMode`)
   - `PinCodeStatusProvider` — PIN lock authentication state
   - `AlertPromptProvider` — global alert dialogs
   - `ActionSheetProvider` — bottom sheet modals

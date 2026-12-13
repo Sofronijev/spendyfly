@@ -7,6 +7,8 @@ export type HomeStackParamList = {
   Settings: undefined;
 };
 
+export type UpcomingPaymentsTab = "active" | "archived";
+
 export type AppStackParamList = {
   Home: NavigatorScreenParams<HomeStackParamList> | undefined;
   Transaction: { id?: number; upcomingPaymentInstanceId?: number } | undefined;
@@ -24,9 +26,9 @@ export type AppStackParamList = {
   DashboardSettings: undefined;
   ExportImport: undefined;
   AboutApp: undefined;
-  UpcomingPayment: { id: number } | undefined;
+  UpcomingPayment: { id?: number; fromManage?: boolean } | undefined;
   UpcomingPaymentDetails: { id: number };
-  ManageUpcomingPayments: undefined;
+  ManageUpcomingPayments: { tab?: UpcomingPaymentsTab } | undefined;
 };
 
 export type AuthStackParamList = {

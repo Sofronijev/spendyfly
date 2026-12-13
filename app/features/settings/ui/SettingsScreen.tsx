@@ -9,6 +9,9 @@ import { useAppNavigation } from "navigation/routes";
 import { useThemeSwitcher } from "app/theme/useThemeSwitcher";
 import { AppTheme, useColors, useThemedStyles } from "app/theme/useThemedStyles";
 import { useFloatingTabBarSpace } from "app/navigation/useFloatingTabBarSpace";
+import AppSwitch from "components/AppSwitch";
+import { settingsStrings } from "constants/strings";
+import { useLeftHandedMode } from "app/context/LeftHandedMode/LeftHandedModeContext";
 
 type SettingsScreenProps = {};
 const ICON_SIZE = 24;
@@ -18,6 +21,7 @@ const SettingsScreen: React.FC<SettingsScreenProps> = () => {
   const { getThemeIcon, changeTheme } = useThemeSwitcher();
   const styles = useThemedStyles(themeStyles);
   const { text } = useColors();
+  const { isLeftHanded, setLeftHanded } = useLeftHandedMode();
   const bottomPadding = useFloatingTabBarSpace();
 
   const chevronIcon = <MaterialIcons name='chevron-right' size={ICON_SIZE} color={text} />;
@@ -58,6 +62,13 @@ const SettingsScreen: React.FC<SettingsScreenProps> = () => {
           icon: <MaterialCommunityIcons name='view-dashboard-outline' size={ICON_SIZE} color={text} />,
           onPress: () => navigation.navigate("DashboardSettings"),
           rightIcon: chevronIcon,
+        },
+        {
+          id: "leftHanded",
+          title: settingsStrings.leftHandedMode,
+          icon: <MaterialCommunityIcons name='hand-back-left-outline' size={ICON_SIZE} color={text} />,
+          onPress: () => setLeftHanded(!isLeftHanded),
+          rightIcon: <AppSwitch value={isLeftHanded} onValueChange={setLeftHanded} />,
         },
         {
           id: "numberSeparators",

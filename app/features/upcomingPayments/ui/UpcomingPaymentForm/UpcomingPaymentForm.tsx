@@ -113,7 +113,10 @@ const UpcomingPaymentForm: React.FC<Props> = ({ navigation, route }) => {
       );
     } else {
       addUpcomingPayment(payload, {
-        onSuccess: () => navigation.goBack(),
+        onSuccess: () =>
+          route.params?.fromManage
+            ? navigation.popTo("ManageUpcomingPayments", { tab: "active" })
+            : navigation.goBack(),
         onError,
       });
     }
