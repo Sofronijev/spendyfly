@@ -16,6 +16,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/Sofronijev/spendyfly/actions/workflows/ci.yml"><img src="https://github.com/Sofronijev/spendyfly/actions/workflows/ci.yml/badge.svg?branch=master" alt="CI status" /></a>
   <img src="https://img.shields.io/github/package-json/dependency-version/Sofronijev/spendyfly/expo?label=Expo&logo=expo" alt="Expo version" />
   <img src="https://img.shields.io/github/package-json/dependency-version/Sofronijev/spendyfly/react-native?label=React%20Native&logo=react" alt="React Native version" />
   <img src="https://img.shields.io/github/package-json/dependency-version/Sofronijev/spendyfly/dev/typescript?label=TypeScript&logo=typescript" alt="TypeScript version" />
@@ -59,6 +60,7 @@
 | Navigation | React Navigation v7 (stack, bottom tabs with a custom floating tab bar, modal screens) |
 | UI | Reanimated, Gesture Handler, Bottom Sheet, react-native-gifted-charts |
 | Testing | Jest (jest-expo), typed test data factories |
+| CI | GitHub Actions on every push and pull request |
 | Delivery | EAS Build, EAS Update (OTA), app variants for side-by-side installs |
 
 ## Architecture
@@ -89,6 +91,16 @@ yarn test
 - Backup import: rejecting backups from a newer app version or with a different migration history
 
 Bug fixes start with a failing test that reproduces the bug. The test script pins `TZ` so date tests give the same result on every machine.
+
+### Continuous integration
+
+A [GitHub Actions workflow](.github/workflows/ci.yml) runs on every push to `master` and on every pull request, on a fresh Linux machine:
+
+- **Install** with `--frozen-lockfile`, so a `package.json` change without an updated `yarn.lock` fails
+- **Typecheck** with `tsc --noEmit`
+- **Unit tests** with `yarn test`
+- **Migrations in sync:** regenerates Drizzle migrations and fails if `db/schema.ts` changed without a committed migration, which would otherwise break the database on users' devices after an update
+- **`@ts-expect-error` list:** every suppressed type error shows up as a warning on the pull request, so none is forgotten
 
 ## Getting Started
 
