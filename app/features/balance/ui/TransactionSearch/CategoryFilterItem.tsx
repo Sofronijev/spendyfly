@@ -37,11 +37,11 @@ const CategoryFilterItem: React.FC<Props> = ({
   const isOpen = useSharedValue(0);
 
   const toggleOpen = () => {
-    isOpen.value = withTiming(isOpen.value === 0 ? 1 : 0, { duration: 200 });
+    isOpen.set(withTiming(isOpen.get() === 0 ? 1 : 0, { duration: 200 }));
   };
 
   const chevronStyle = useAnimatedStyle(() => {
-    const rotate = interpolate(isOpen.value, [0, 1], [0, 90]);
+    const rotate = interpolate(isOpen.get(), [0, 1], [0, 90]);
     return {
       transform: [{ rotate: `${rotate}deg` }],
     };
@@ -49,10 +49,10 @@ const CategoryFilterItem: React.FC<Props> = ({
 
   const typesStyle = useAnimatedStyle(() => {
     return {
-      height: withTiming(isOpen.value ? category.types.length * TYPE_ITEM_HEIGHT : 0, {
+      height: withTiming(isOpen.get() ? category.types.length * TYPE_ITEM_HEIGHT : 0, {
         duration: 200,
       }),
-      opacity: withTiming(isOpen.value ? 1 : 0, { duration: 200 }),
+      opacity: withTiming(isOpen.get() ? 1 : 0, { duration: 200 }),
       overflow: "hidden",
     };
   });

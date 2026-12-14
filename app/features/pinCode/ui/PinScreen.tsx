@@ -60,7 +60,7 @@ const PinScreen: FC = () => {
   const shake = useSharedValue(0);
 
   const shakeAnimation = useAnimatedStyle(() => ({
-    transform: [{ translateX: shake.value }],
+    transform: [{ translateX: shake.get() }],
   }));
 
   const triggerShake = () => {
