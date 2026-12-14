@@ -167,7 +167,7 @@ const deleteTransferTransactions = async (data: DeleteTransfer) => {
 };
 
 export const useGetTransferByIdQuery = (transferId: number | null | undefined) => {
-  const { data, isLoading, isFetching, isError, error, status } = useQuery({
+  const { data, isLoading, isFetching, isError } = useQuery({
     enabled: !!transferId,
     queryKey: [queryKeys.transferId, transferId],
     queryFn: transferId ? () => getTransferId(transferId) : skipToken,

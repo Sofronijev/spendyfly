@@ -13,10 +13,9 @@ import AppSwitch from "components/AppSwitch";
 import { settingsStrings } from "constants/strings";
 import { useLeftHandedMode } from "app/context/LeftHandedMode/LeftHandedModeContext";
 
-type SettingsScreenProps = {};
 const ICON_SIZE = 24;
 
-const SettingsScreen: React.FC<SettingsScreenProps> = () => {
+const SettingsScreen: React.FC = () => {
   const navigation = useAppNavigation();
   const { getThemeIcon, changeTheme } = useThemeSwitcher();
   const styles = useThemedStyles(themeStyles);

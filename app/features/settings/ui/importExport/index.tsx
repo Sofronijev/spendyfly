@@ -55,7 +55,7 @@ export const DatabaseBackupScreen = () => {
       if (!result.success) {
         Alert.alert("Error", result.message, [{ text: "OK" }]);
       }
-    } catch (error) {
+    } catch {
       Alert.alert("Error", "An unexpected error occurred during export.", [{ text: "OK" }]);
     } finally {
       setActiveAction(null);
@@ -74,7 +74,7 @@ export const DatabaseBackupScreen = () => {
       } else {
         Alert.alert("Error", result.message, [{ text: "OK" }]);
       }
-    } catch (error) {
+    } catch {
       Alert.alert("Error", "Unexpected error during import", [{ text: "OK" }]);
     } finally {
       setActiveAction(null);
@@ -198,7 +198,7 @@ export const DatabaseBackupScreen = () => {
               } else {
                 Alert.alert("Error", result.message, [{ text: "OK" }]);
               }
-            } catch (error) {
+            } catch {
               Alert.alert("Error", "Unexpected error during deletion", [{ text: "OK" }]);
             } finally {
               setIsDeleting(false);

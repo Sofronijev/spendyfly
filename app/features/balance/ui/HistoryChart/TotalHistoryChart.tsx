@@ -13,8 +13,6 @@ import AppActivityIndicator from "components/AppActivityIndicator";
 import { useGetNumberSeparatorQuery } from "app/queries/user";
 import { getHistoryChartData, getTotalChange } from "../../modules/historyChart";
 
-type Props = {};
-
 const Y_AXIS_LABEL_WIDTH = 70;
 
 const daysOptions = [7, 30, 90];
@@ -31,7 +29,7 @@ const getDayLabel = (numOfDays: number) => {
   }
 };
 
-const TotalHistoryChart: React.FC<Props> = () => {
+const TotalHistoryChart: React.FC = () => {
   const { data: selectedWallet, isLoading: selectedWalletLoading } = useGetSelectedWalletQuery();
   const [numOfDays, setNumOfDays] = useState(7);
   const [containerWidth, setContainerWidth] = useState(0);

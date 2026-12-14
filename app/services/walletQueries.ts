@@ -1,6 +1,6 @@
 import { db } from "db";
 import { transactions, wallet } from "db/schema";
-import { eq, getTableColumns, sql, and, gte, lte, lt } from "drizzle-orm";
+import { eq, getTableColumns, sql, and, gte, lt } from "drizzle-orm";
 import { addTransaction } from "./transactionQueries";
 import { formatIsoDate } from "modules/timeAndDate";
 import { CategoryNumber, typeIds } from "modules/categories";

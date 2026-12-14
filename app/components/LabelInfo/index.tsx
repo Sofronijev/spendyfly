@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import React, { FC } from "react";
 import { AppTheme, useThemedStyles } from "app/theme/useThemedStyles";
 import Label from "components/Label";

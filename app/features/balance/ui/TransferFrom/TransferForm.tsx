@@ -118,7 +118,7 @@ const TransferForm: React.FC = () => {
     }
   };
 
-  const { values, setFieldValue, handleSubmit, handleChange, errors } =
+  const { values, setFieldValue, handleSubmit, errors } =
     useFormik<TransferFromInputs>({
       initialValues: editTransferData
         ? formatInitialTransferEditData(editTransferData)

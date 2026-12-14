@@ -1,7 +1,6 @@
 import { View, StyleSheet, TouchableOpacity, Alert } from "react-native";
 import React from "react";
 import { formatDecimalDigits, roundDecimals } from "modules/numbers";
-import ButtonText from "components/ButtonText";
 import Label from "components/Label";
 import {
   changeCurrentBalanceMutation,

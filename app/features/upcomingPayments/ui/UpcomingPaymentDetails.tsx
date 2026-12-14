@@ -232,7 +232,7 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
           </View>
           <Label style={styles.staleSubtitle}>
             We stopped generating new instances because this payment fell far behind. Confirm
-            you're still using it or archive it.
+            you&apos;re still using it or archive it.
           </Label>
           <View style={styles.actionRow}>
             <CustomButton

@@ -15,7 +15,6 @@ import Label from "components/Label";
 import AppCheckbox from "components/AppCheckbox";
 import colors from "constants/colors";
 import ShadowBoxView from "components/ShadowBoxView";
-import Separator from "components/Separator";
 
 type Props = {
   category: CategoriesWithType;

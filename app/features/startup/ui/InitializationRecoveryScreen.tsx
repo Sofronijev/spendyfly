@@ -202,7 +202,7 @@ const InitializationRecoveryScreen: React.FC<InitializationRecoveryScreenProps> 
         <View style={styles.card}>
           <View style={styles.titleRow}>
             <Feather name='alert-triangle' size={20} color={theme.colors.danger} />
-            <Text style={styles.title}>SpendyFly couldn't load your data</Text>
+            <Text style={styles.title}>SpendyFly couldn&apos;t load your data</Text>
           </View>
           <Text style={styles.technicalSummary}>
             {isMigrationError
