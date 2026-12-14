@@ -97,7 +97,7 @@ const themeStyles = (theme: AppTheme) =>
       borderRadius: TAB_BAR_HEIGHT / 2,
       height: TAB_BAR_HEIGHT,
       flexDirection: "row",
-      backgroundColor: theme.colors.cardInner,
+      backgroundColor: theme.colors.tabBar,
       boxShadow: theme.dark
         ? undefined
         : [
@@ -136,6 +136,6 @@ const themeStyles = (theme: AppTheme) =>
       borderRadius: DOT_SIZE / 2,
       backgroundColor: theme.colors.redDark,
       borderWidth: 2,
-      borderColor: theme.colors.cardInner,
+      borderColor: theme.colors.tabBar,
     },
   });
