@@ -28,7 +28,7 @@
   <tr>
     <td><img src="docs/screenshots/balance.jpg" width="200" alt="Balance" /></td>
     <td><img src="docs/screenshots/transaction.jpg" width="200" alt="New transaction" /></td>
-    <td><img src="docs/screenshots/charts.jpg" width="200" alt="Balance trend chart (dark mode)" /></td>
+    <td><img src="docs/screenshots/charts.jpg" width="200" alt="Balance trend chart and upcoming payments (dark mode)" /></td>
     <td><img src="docs/screenshots/backup.jpg" width="200" alt="Backup and restore" /></td>
   </tr>
 </table>
