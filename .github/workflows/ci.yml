@@ -7,10 +7,18 @@ on:
 
 permissions:
   contents: read
+  pull-requests: write
 
 jobs:
   checks:
     runs-on: ubuntu-latest
+    env:
+      # Plain logs for the PR comment (tools force colors on GitHub Actions)
+      FORCE_COLOR: 0
+    defaults:
+      run:
+        # Explicit bash adds pipefail, so `| tee` keeps the command's exit code
+        shell: bash
     steps:
       - uses: actions/checkout@v7
 
@@ -20,22 +28,74 @@ jobs:
           cache: yarn
 
       - name: Install
-        run: yarn install --frozen-lockfile
+        id: install
+        run: yarn install --frozen-lockfile 2>&1 | tee install.log
 
+      # Each check runs even if an earlier one failed, so the comment covers all of them
       - name: Typecheck
-        run: yarn tsc --noEmit
+        id: typecheck
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: yarn tsc --noEmit 2>&1 | tee typecheck.log
 
       - name: Lint
-        run: yarn lint
+        id: lint
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: yarn lint 2>&1 | tee lint.log
 
       - name: Unit tests
-        run: yarn test
+        id: tests
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: yarn test 2>&1 | tee tests.log
 
       - name: Migrations in sync
+        id: migrations
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
-          yarn db:generate
-          if [ -n "$(git status --porcelain drizzle/)" ]; then
-            echo "::error::db/schema.ts changed without a migration. Run 'yarn db:generate' and commit the result."
-            git status --porcelain drizzle/
-            exit 1
-          fi
+          {
+            yarn db:generate
+            if [ -n "$(git status --porcelain drizzle/)" ]; then
+              echo "::error::db/schema.ts changed without a migration. Run 'yarn db:generate' and commit the result."
+              git status --porcelain drizzle/
+              exit 1
+            fi
+          } 2>&1 | tee migrations.log
+
+      - name: Build report
+        if: ${{ !cancelled() }}
+        run: |
+          section() {
+            local icon='✅'
+            [ "$2" = failure ] && icon='❌'
+            [ "$2" = skipped ] && icon='⏭️'
+            echo "### $icon $1"
+            if [ -s "$3" ]; then
+              echo "<details$([ "$2" = failure ] && echo ' open')><summary>Output</summary>"
+              echo
+              echo '```'
+              # 5 sections x 12 KB stays under GitHub's 65 KB comment limit
+              [ "$(wc -c < "$3")" -gt 12000 ] && echo '… (truncated, full log in the workflow run)'
+              tail -c 12000 "$3"
+              echo '```'
+              echo '</details>'
+            fi
+            echo
+          }
+          {
+            echo '## CI results'
+            echo
+            echo '[Workflow run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})'
+            echo
+            section Install '${{ steps.install.outcome }}' install.log
+            section Typecheck '${{ steps.typecheck.outcome }}' typecheck.log
+            section Lint '${{ steps.lint.outcome }}' lint.log
+            section 'Unit tests' '${{ steps.tests.outcome }}' tests.log
+            section 'Migrations in sync' '${{ steps.migrations.outcome }}' migrations.log
+          } > ci-report.md
+          cat ci-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Comment on PR
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        uses: marocchino/sticky-pull-request-comment@v4
+        with:
+          header: ci-results
+          path: ci-report.md
