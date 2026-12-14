@@ -71,10 +71,14 @@ jobs:
             if [ -s "$3" ]; then
               echo "<details$([ "$2" = failure ] && echo ' open')><summary>Output</summary>"
               echo
-              echo '```'
+              # Logs go in a code block, markdown output (5th arg) is shown as is
+              local fence='```'
+              [ "$5" = markdown ] && fence=''
+              echo "$fence"
               [ "$(wc -c < "$3")" -gt "$4" ] && echo '… (truncated, full log in the workflow run)'
               tail -c "$4" "$3"
-              echo '```'
+              echo
+              echo "$fence"
               echo '</details>'
             fi
             echo
@@ -87,7 +91,7 @@ jobs:
             echo "$run_link"
             echo
             section Typecheck '${{ steps.typecheck.outcome }}' typecheck.log 25000
-            section Lint '${{ steps.lint.outcome }}' lint.log 35000
+            section Lint '${{ steps.lint.outcome }}' lint.log 35000 markdown
           } > code-quality.md
           {
             echo '## Checks'
