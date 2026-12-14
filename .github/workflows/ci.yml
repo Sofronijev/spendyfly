@@ -67,6 +67,7 @@ jobs:
             local icon='✅'
             [ "$2" = failure ] && icon='❌'
             [ "$2" = skipped ] && icon='⏭️'
+            [ "$2" = warning ] && icon='⚠️'
             echo "### $icon $1"
             if [ -s "$3" ]; then
               echo "<details$([ "$2" = failure ] && echo ' open')><summary>Output</summary>"
@@ -84,6 +85,14 @@ jobs:
             echo
           }
           run_link='[Workflow run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})'
+          # Warnings don't fail the step; the formatter's first line is "**N errors, M warnings**"
+          lint_title=Lint
+          lint_outcome='${{ steps.lint.outcome }}'
+          lint_warnings=$(head -n 1 lint.log 2>/dev/null | grep -oE '\b[1-9][0-9]* warnings?' || true)
+          if [ "$lint_outcome" = success ] && [ -n "$lint_warnings" ]; then
+            lint_title="Lint - $lint_warnings"
+            lint_outcome=warning
+          fi
           # Each comment has GitHub's 65 KB limit, the byte limits per section stay under it
           {
             echo '## Code quality'
@@ -91,7 +100,7 @@ jobs:
             echo "$run_link"
             echo
             section Typecheck '${{ steps.typecheck.outcome }}' typecheck.log 25000
-            section Lint '${{ steps.lint.outcome }}' lint.log 35000 markdown
+            section "$lint_title" "$lint_outcome" lint.log 35000 markdown
           } > code-quality.md
           {
             echo '## Checks'
