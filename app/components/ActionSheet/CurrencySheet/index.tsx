@@ -28,11 +28,6 @@ const CurrencySheet: FC<Props> = ({ onSelect, selectedCurrencyCode, allowedCurre
     ? currencyArray.filter((c) => allowedCurrencyCodes.includes(c.currencyCode))
     : currencyArray;
 
-  const onItemPress = (item: CurrencyType) => () => {
-    onSelect(item);
-    sheetRef.current?.close();
-  };
-
   const onRemoveCurrency = () => {
     onSelect(null);
     sheetRef.current?.close();
@@ -41,10 +36,14 @@ const CurrencySheet: FC<Props> = ({ onSelect, selectedCurrencyCode, allowedCurre
   const renderItem = useCallback(
     ({ item }: { item: CurrencyType }) => {
       const isSelected = selectedCurrencyCode === item.currencyCode;
+      const onPress = () => {
+        onSelect(item);
+        sheetRef.current?.close();
+      };
 
       return (
         <TouchableOpacity
-          onPress={onItemPress(item)}
+          onPress={onPress}
           style={[styles.itemContainer, isSelected && styles.selectedItem]}
           activeOpacity={0.7}
         >
@@ -66,7 +65,7 @@ const CurrencySheet: FC<Props> = ({ onSelect, selectedCurrencyCode, allowedCurre
         </TouchableOpacity>
       );
     },
-    [styles, selectedCurrencyCode, primary],
+    [styles, selectedCurrencyCode, primary, onSelect],
   );
 
   return (

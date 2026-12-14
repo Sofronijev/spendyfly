@@ -19,7 +19,7 @@ const RootNavigator: React.FC = () => {
     if (pinVisible) {
       closeSheet();
     }
-  }, [pinVisible]);
+  }, [pinVisible, closeSheet]);
 
   return (
     <View style={{ flex: 1 }}>

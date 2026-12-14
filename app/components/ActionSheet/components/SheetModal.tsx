@@ -34,7 +34,7 @@ const SheetModal: FC<PropsWithChildren<Props>> = ({
 
   useLayoutEffect(() => {
     requestAnimationFrame(() => sheetRef?.current?.present());
-  }, []);
+  }, [sheetRef]);
 
   useEffect(() => {
     if (Platform.OS !== "android") return;
@@ -46,7 +46,7 @@ const SheetModal: FC<PropsWithChildren<Props>> = ({
 
     const subscription = BackHandler.addEventListener("hardwareBackPress", handleBack);
     return () => subscription.remove();
-  }, []);
+  }, [closeSheet, activeSheet?.type]);
 
   const onDismissAction = () => {
     closeSheet(activeSheet?.type);

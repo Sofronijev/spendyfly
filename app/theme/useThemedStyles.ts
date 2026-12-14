@@ -25,7 +25,7 @@ export const useThemedStyles = <T extends Record<string, ViewStyle | TextStyle |
   stylesFn: (theme: AppTheme) => T
 ) => {
   const theme = useTheme() as AppTheme;
-  return useMemo(() => StyleSheet.create(stylesFn(theme)), [theme]);
+  return useMemo(() => StyleSheet.create(stylesFn(theme)), [stylesFn, theme]);
 };
 
 export const useColors = () => {

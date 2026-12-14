@@ -40,12 +40,17 @@ const TransactionFilters: FC = () => {
   };
 
   useEffect(() => {
+    const resetFilters = () => {
+      setSelectedCategories({});
+      setSelectedTypes({});
+    };
+
     navigation.setOptions({
       headerRight: () => (
         <HeaderTextButton onPress={resetFilters}>{dialogStrings.reset}</HeaderTextButton>
       ),
     });
-  }, [onApply]);
+  }, [navigation]);
 
   const onCategoriesSelect = useCallback((data: SelectedCategories) => {
     setSelectedCategories(data);
@@ -84,11 +89,6 @@ const TransactionFilters: FC = () => {
       };
     });
   }, []);
-
-  const resetFilters = () => {
-    setSelectedCategories({});
-    setSelectedTypes({});
-  };
 
   const pickCategories = () => {
     openSheet({

@@ -64,17 +64,24 @@ const TransferForm: React.FC = () => {
   const { bottom } = useSafeAreaInsets();
 
   useEffect(() => {
-    if (editTransferData) {
-      navigation.setOptions({
-        title: transferStrings.editTransfer,
-        headerRight: () => (
-          <HeaderIcon onPress={onDelete}>
-            <Ionicons name='trash-sharp' size={24} color={colors.white} />
-          </HeaderIcon>
-        ),
-      });
-    }
-  }, [editTransferData]);
+    if (!editTransferData) return;
+
+    const onDelete = () => {
+      const { id, fromTransactionId, toTransactionId } = editTransferData;
+      if (!fromTransactionId || !toTransactionId) return;
+      deleteTransfer({ transferId: id, fromTransactionId, toTransactionId });
+      navigation.goBack();
+    };
+
+    navigation.setOptions({
+      title: transferStrings.editTransfer,
+      headerRight: () => (
+        <HeaderIcon onPress={onDelete}>
+          <Ionicons name='trash-sharp' size={24} color={colors.white} />
+        </HeaderIcon>
+      ),
+    });
+  }, [editTransferData, deleteTransfer, navigation]);
 
   const onTransferSubmit = async (values: TransferFromInputs) => {
     Keyboard.dismiss();
@@ -102,21 +109,6 @@ const TransferForm: React.FC = () => {
       addTransfer(transferData);
     }
     navigation.goBack();
-  };
-
-  const onDelete = async () => {
-    if (
-      editTransferData &&
-      editTransferData.toTransactionId &&
-      editTransferData.fromTransactionId
-    ) {
-      deleteTransfer({
-        transferId: editTransferData.id,
-        fromTransactionId: editTransferData.fromTransactionId,
-        toTransactionId: editTransferData.toTransactionId,
-      });
-      navigation.goBack();
-    }
   };
 
   const { values, setFieldValue, handleSubmit, errors } =

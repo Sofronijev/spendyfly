@@ -45,18 +45,20 @@ const TotalHistoryChart: React.FC = () => {
 
   const dayToLabel = getDayLabel(numOfDays);
 
-  const formattedData = data.length
-    ? data.map((item, index) => ({
+  const formattedData = useMemo(
+    () =>
+      data.map((item, index) => ({
         originalValue: item.totalBalance,
         date: item.date,
         label: index % dayToLabel === 0 ? format(new Date(item.date), "dd MMM") : undefined,
         labelTextStyle: { color: colors.muted, width: 60 },
-      }))
-    : [];
+      })),
+    [data, dayToLabel, colors.muted],
+  );
 
   const { maxValue, offsetData, yAxisLabelTexts, sections, zeroRuleIndex } = useMemo(() => {
     return getHistoryChartData(formattedData, decimal);
-  }, [formattedData]);
+  }, [formattedData, decimal]);
 
   const rulesConfigArray = Array.from({ length: sections }, (_, i) =>
     i === zeroRuleIndex

@@ -54,7 +54,7 @@ const Carousel = <ItemT,>({
         indexRef.current = roundIndex;
       }
     },
-    [data, initialIndex]
+    [data, width, onSnapToItem]
   );
 
   const itemSeparator = () => itemSpacing && <View style={{ width: itemSpacing }}></View>;

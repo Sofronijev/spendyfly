@@ -1,5 +1,5 @@
 import { Keyboard, StyleSheet, View, TouchableOpacity } from "react-native";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { useMountTime } from "modules/useMountTime";
 import { useFormik } from "formik";
 import StyledLabelInput from "components/StyledLabelInput";
@@ -117,22 +117,6 @@ const TransactionForm: React.FC<Props> = ({ navigation, route }) => {
     }
   };
 
-  const onDeleteTransaction = async () => {
-    try {
-      if (editTransactionId) {
-        deleteTransaction(editTransactionId);
-      }
-      navigation.goBack();
-    } catch (error) {
-      handleTransactionError(error);
-    }
-  };
-
-  const onDelete = async () => {
-    Keyboard.dismiss();
-    deleteTransactionAlert(onDeleteTransaction);
-  };
-
   const initialValues = useMemo<TransactionFromInputs>(() => {
     if (editedTransaction) return formatEditInitialValues(editedTransaction);
     if (payContext)
@@ -162,17 +146,33 @@ const TransactionForm: React.FC<Props> = ({ navigation, route }) => {
   const isCategoryDisabled = isEditingSystemTransaction || isCategoryLocked;
 
   useEffect(() => {
-    if (editedTransaction) {
-      navigation.setOptions({
-        title: transactionStrings.editTransaction,
-        headerRight: () => (
-          <HeaderIcon onPress={onDelete}>
-            <Ionicons name='trash-sharp' size={24} color={colors.white} />
-          </HeaderIcon>
-        ),
-      });
-    }
-  }, [editedTransaction]);
+    if (!editedTransaction) return;
+
+    const onDeleteTransaction = () => {
+      try {
+        if (editTransactionId) {
+          deleteTransaction(editTransactionId);
+        }
+        navigation.goBack();
+      } catch (error) {
+        handleTransactionError(error);
+      }
+    };
+
+    const onDelete = () => {
+      Keyboard.dismiss();
+      deleteTransactionAlert(onDeleteTransaction);
+    };
+
+    navigation.setOptions({
+      title: transactionStrings.editTransaction,
+      headerRight: () => (
+        <HeaderIcon onPress={onDelete}>
+          <Ionicons name='trash-sharp' size={24} color={colors.white} />
+        </HeaderIcon>
+      ),
+    });
+  }, [editedTransaction, editTransactionId, deleteTransaction, navigation]);
 
   const typeOptions = values.category?.id ? categoriesById[values.category.id]?.types ?? [] : [];
 
@@ -215,6 +215,7 @@ const TransactionForm: React.FC<Props> = ({ navigation, route }) => {
     });
   };
 
+  const openAmountSheet = useEffectEvent(showAmountSheet);
   const hasOpenedAmountSheet = useRef(false);
   useEffect(() => {
     if (hasOpenedAmountSheet.current) return;
@@ -229,7 +230,7 @@ const TransactionForm: React.FC<Props> = ({ navigation, route }) => {
     }
     hasOpenedAmountSheet.current = true;
     if (values.amount > 0) return;
-    showAmountSheet();
+    openAmountSheet();
   }, [
     editTransactionId,
     upcomingPaymentInstanceId,

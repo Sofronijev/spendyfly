@@ -61,7 +61,7 @@ const TotalWalletsBalance: FC = () => {
 
   useEffect(() => {
     visibility.set(withTiming(showTotalAmount ? 1 : 0, ANIMATION_CONFIG));
-  }, [showTotalAmount]);
+  }, [showTotalAmount, visibility]);
 
   const fadeStyle = useAnimatedStyle(() => ({ opacity: visibility.get() }));
   // Animate to the measured height so the collapse moves for the whole duration.

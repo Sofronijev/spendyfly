@@ -79,27 +79,25 @@ const CategoryForm: React.FC<Props> = ({ navigation, route }) => {
   );
 
   useEffect(() => {
-    if (categoryToEdit) {
-      navigation.setOptions({
-        title: "Edit category",
-        headerRight: () => (
-          <HeaderIcon onPress={onDeleteCategory}>
-            <Ionicons name='trash-sharp' size={24} color={colors.white} />
-          </HeaderIcon>
-        ),
+    if (!categoryToEdit || !editCategoryId) return;
+
+    const onDeleteCategory = () => {
+      Keyboard.dismiss();
+      showDeleteCategoryAlert(() => {
+        deleteCategory(editCategoryId);
+        navigation.goBack();
       });
-    }
-  }, [categoryToEdit]);
+    };
 
-  const onDeleteCategory = () => {
-    if (!editCategoryId) return;
-
-    Keyboard.dismiss();
-    showDeleteCategoryAlert(() => {
-      deleteCategory(editCategoryId);
-      navigation.goBack();
+    navigation.setOptions({
+      title: "Edit category",
+      headerRight: () => (
+        <HeaderIcon onPress={onDeleteCategory}>
+          <Ionicons name='trash-sharp' size={24} color={colors.white} />
+        </HeaderIcon>
+      ),
     });
-  };
+  }, [categoryToEdit, editCategoryId, deleteCategory, navigation]);
 
   const onCategorySubmit = async (values: CategorySchema) => {
     Keyboard.dismiss();

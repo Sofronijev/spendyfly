@@ -96,7 +96,10 @@ export const ThemeProvider: React.FC<PropsWithChildren> = ({ children }) => {
     await SecureStore.setItemAsync("themeMode", mode);
   }, []);
 
-  const contextValue = useMemo(() => ({ themeMode, setThemeMode, theme }), [themeMode, theme]);
+  const contextValue = useMemo(
+    () => ({ themeMode, setThemeMode, theme }),
+    [themeMode, setThemeMode, theme],
+  );
 
   return <ThemeContext.Provider value={contextValue}>{children}</ThemeContext.Provider>;
 };
