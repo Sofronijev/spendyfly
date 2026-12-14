@@ -36,7 +36,7 @@ export const useGetWalletsWithBalance = () => {
 };
 export type WalletType = ReturnType<typeof useGetWalletsWithBalance>["data"][number];
 
-export const setSelectedWalletMutation = () => {
+export const useSetSelectedWalletMutation = () => {
   const clientQuery = useQueryClient();
   const { mutate, isPending, isError } = useMutation({
     mutationFn: (id: number) => setSelectedWallet(id),
@@ -52,7 +52,7 @@ export const setSelectedWalletMutation = () => {
   };
 };
 
-export const setStartingBalanceMutation = () => {
+export const useSetStartingBalanceMutation = () => {
   const clientQuery = useQueryClient();
   const { mutate, isPending, isError } = useMutation({
     mutationFn: ({ id, amount }: { id: number; amount: number }) =>
@@ -72,7 +72,7 @@ export const setStartingBalanceMutation = () => {
   };
 };
 
-export const changeCurrentBalanceMutation = () => {
+export const useChangeCurrentBalanceMutation = () => {
   const clientQuery = useQueryClient();
   const { mutate, isPending, isError } = useMutation({
     mutationFn: ({
@@ -100,7 +100,7 @@ export const changeCurrentBalanceMutation = () => {
   };
 };
 
-export const setCurrencyMutation = () => {
+export const useSetCurrencyMutation = () => {
   const clientQuery = useQueryClient();
   const { mutate, isPending, isError } = useMutation({
     mutationFn: ({
@@ -125,7 +125,7 @@ export const setCurrencyMutation = () => {
   };
 };
 
-export const setColorMutation = () => {
+export const useSetColorMutation = () => {
   const clientQuery = useQueryClient();
   const { mutate, isPending, isError } = useMutation({
     mutationFn: ({ id, color }: { id: number; color: string }) => setColorCurrency(id, color),
@@ -142,7 +142,7 @@ export const setColorMutation = () => {
   };
 };
 
-export const createWalletMutation = () => {
+export const useCreateWalletMutation = () => {
   const clientQuery = useQueryClient();
   const { mutate, isPending, isError } = useMutation({
     mutationFn: ({ walletName }: { walletName: string }) => createNewWallet(walletName),
@@ -159,7 +159,7 @@ export const createWalletMutation = () => {
   };
 };
 
-export const setWalletNameMutation = () => {
+export const useSetWalletNameMutation = () => {
   const clientQuery = useQueryClient();
   const { mutate, isPending, isError } = useMutation({
     mutationFn: ({ id, walletName }: { id: number; walletName: string }) =>
@@ -177,7 +177,7 @@ export const setWalletNameMutation = () => {
   };
 };
 
-export const deleteWalletMutation = () => {
+export const useDeleteWalletMutation = () => {
   const clientQuery = useQueryClient();
   const { mutate, isPending, isError } = useMutation({
     mutationFn: ({ id }: { id: number }) => deleteWallet(id),

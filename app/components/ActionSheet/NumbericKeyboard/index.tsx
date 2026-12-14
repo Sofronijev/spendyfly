@@ -1,4 +1,4 @@
-import React, { FC, PropsWithChildren, useEffect, useRef, useState } from "react";
+import React, { FC, PropsWithChildren, useRef, useState } from "react";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
 import { evaluateAmountInput } from "modules/calculator";
 import SheetModal from "../components/SheetModal";
@@ -85,10 +85,12 @@ const NumericKeyboard: FC<Props> = ({
     value ? `${value}`.replace(".", decimal) : "";
 
   const [input, setInput] = useState<string>(setInitialValue(initialValue));
+  const [prevInitialValue, setPrevInitialValue] = useState(initialValue);
 
-  useEffect(() => {
+  if (initialValue !== prevInitialValue) {
+    setPrevInitialValue(initialValue);
     setInput(setInitialValue(initialValue));
-  }, [initialValue]);
+  }
 
   const onNumberPress = (value: string) => {
     tapHaptic();

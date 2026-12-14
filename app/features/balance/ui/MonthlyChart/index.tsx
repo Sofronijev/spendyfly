@@ -37,9 +37,10 @@ const formatBarData = (
 };
 
 const TooltipComponent: FC<{ value: number | undefined; index: number }> = ({ value, index }) => {
-  if (!value) return null;
   const { decimal, delimiter } = useGetNumberSeparatorQuery();
   const styles = useThemedStyles(themedStyles);
+
+  if (!value) return null;
 
   return (
     <View style={[styles.tooltip, index === 0 && { marginLeft: 50 }]}>

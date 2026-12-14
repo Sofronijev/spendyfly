@@ -1,6 +1,7 @@
 import { Alert, Keyboard, Pressable, StyleSheet, View } from "react-native";
 import { pressableOpacityStyle } from "modules/pressable";
-import React, { useMemo, useRef, useState } from "react";
+import React, { useMemo, useState } from "react";
+import { useMountTime } from "modules/useMountTime";
 import { useFormik } from "formik";
 import StyledLabelInput from "components/StyledLabelInput";
 import InputErrorLabel from "components/InputErrorLabel";
@@ -74,7 +75,7 @@ const UpcomingPaymentForm: React.FC<Props> = ({ navigation, route }) => {
     return Array.from(map.values());
   }, [wallets]);
   const hasMultipleCurrencies = walletCurrencies.length > 1;
-  const dateRef = useRef(new Date());
+  const today = useMountTime();
   const { openSheet } = useActionSheet();
   const styles = useThemedStyles(themeStyles);
   const { bottom } = useSafeAreaInsets();
@@ -127,7 +128,7 @@ const UpcomingPaymentForm: React.FC<Props> = ({ navigation, route }) => {
       return deriveEditInitialValues(editPayment, categoriesById);
     }
     return {
-      date: formatIsoDate(dateRef.current),
+      date: formatIsoDate(today),
       amount: 0,
       description: "",
       category: null,
@@ -140,7 +141,7 @@ const UpcomingPaymentForm: React.FC<Props> = ({ navigation, route }) => {
       customIntervalUnit: null,
       endDate: null,
     };
-  }, [isEditMode, editPayment, categoriesById, selectedWallet]);
+  }, [isEditMode, editPayment, categoriesById, selectedWallet, today]);
 
   const { values, setFieldValue, errors, handleSubmit, handleChange } =
     useFormik<UpcomingPaymentFormInputs>({

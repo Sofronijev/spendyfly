@@ -95,13 +95,13 @@ export const useGetTransactionsInfiniteQuery = (reqData: InfiniteTransactionsReq
     useInfiniteQuery({
       enabled: !!walletId,
       queryKey: [queryKeys.transactions, walletId, pageSize, categoryIds, typeIds],
-      getNextPageParam: (prevData: InfiniteTransactionsReturn) => {
-        return prevData?.nextPage;
-      },
       queryFn: walletId
         ? ({ pageParam }) =>
             getInfiniteTransactions(walletId, pageParam, pageSize, categoryIds, typeIds)
         : skipToken,
+      getNextPageParam: (prevData: InfiniteTransactionsReturn) => {
+        return prevData?.nextPage;
+      },
       initialPageParam: 1,
     });
 
@@ -144,7 +144,7 @@ const invalidateAfterTransactionWrite = (
   if (touchedUpcoming) invalidateUpcomingPayments(clientQuery);
 };
 
-export const addTransactionMutation = () => {
+export const useAddTransactionMutation = () => {
   const clientQuery = useQueryClient();
   const { mutate, isPending, isError } = useMutation({
     mutationFn: ({
@@ -164,7 +164,7 @@ export const addTransactionMutation = () => {
   };
 };
 
-export const editTransactionMutation = () => {
+export const useEditTransactionMutation = () => {
   const clientQuery = useQueryClient();
   const { mutate, isPending, isError } = useMutation({
     mutationFn: ({
@@ -185,7 +185,7 @@ export const editTransactionMutation = () => {
   };
 };
 
-export const deleteTransactionMutation = () => {
+export const useDeleteTransactionMutation = () => {
   const clientQuery = useQueryClient();
   const { mutate, isPending, isError } = useMutation({
     mutationFn: (id: number) => deleteTransaction(id),

@@ -7,7 +7,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import Ionicons from "@react-native-vector-icons/ionicons/static";
 import MaterialIcons from "@react-native-vector-icons/material-icons/static";
 import { StackNavigationProp } from "@react-navigation/stack";
@@ -70,14 +70,12 @@ const CategoryForm: React.FC<Props> = ({ navigation, route }) => {
   const { openSheet } = useActionSheet();
   const { muted } = useColors();
 
-  const initialRandomColor = useMemo(
+  const [initialRandomColor] = useState(
     () => colorsArray[Math.floor(Math.random() * colorsArray.length)],
-    []
   );
 
-  const initialRandomIcon = useMemo(
+  const [initialRandomIcon] = useState(
     () => IconSheetIcons[Math.floor(Math.random() * IconSheetIcons.length)],
-    []
   );
 
   useEffect(() => {

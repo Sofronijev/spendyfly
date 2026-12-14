@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Pressable, StyleSheet, TouchableOpacity, View } from "react-native";
 import MaterialIcons from "@react-native-vector-icons/material-icons/static";
 import Label from "components/Label";
@@ -57,11 +57,13 @@ const LinkedPaymentSection: React.FC<Props> = ({
   const { decimal, delimiter } = useGetNumberSeparatorQuery();
   const { data: instances } = useGetLinkablePendingInstances(categoryId, linkedInstanceId);
 
-  const [expanded, setExpanded] = useState(!!initiallyExpanded);
+  const [expanded, setExpanded] = useState(!!initiallyExpanded || linkedInstanceId != null);
+  const [prevLinkedInstanceId, setPrevLinkedInstanceId] = useState(linkedInstanceId);
 
-  useEffect(() => {
+  if (linkedInstanceId !== prevLinkedInstanceId) {
+    setPrevLinkedInstanceId(linkedInstanceId);
     if (linkedInstanceId != null) setExpanded(true);
-  }, [linkedInstanceId]);
+  }
 
   const linked: LinkableInstanceRow | undefined = useMemo(
     () => instances.find((i) => i.instanceId === linkedInstanceId),
