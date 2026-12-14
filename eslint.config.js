@@ -14,6 +14,7 @@ module.exports = defineConfig([
     },
   },
   {
-    ignores: ['dist/*'],
+    // Flat config doesn't read .gitignore, so generated folders are listed here
+    ignores: ['dist/**', 'android/**', 'ios/**', '.expo/**', 'coverage/**'],
   },
 ]);

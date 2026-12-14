@@ -19,7 +19,7 @@
     "db:customMigrate": "npx drizzle-kit generate --custom",
     "test": "cross-env TZ=Europe/Belgrade jest",
     "test:watch": "cross-env TZ=Europe/Belgrade jest --watchAll",
-    "lint": "expo lint"
+    "lint": "eslint ."
   },
   "dependencies": {
     "@gorhom/bottom-sheet": "5.2.14",
