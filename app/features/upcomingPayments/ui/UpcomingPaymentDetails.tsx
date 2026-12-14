@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo } from "react";
+import React, { useCallback, useEffect } from "react";
 import { Alert, FlatList, StyleSheet, View } from "react-native";
 import Ionicons from "@react-native-vector-icons/ionicons/static";
 import MaterialCommunityIcons from "@react-native-vector-icons/material-design-icons/static";
@@ -58,17 +58,12 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
   const { restoreInstance, isLoading: isRestoring } = useRestoreUpcomingPaymentInstanceMutation(id);
   const { clearStaleFlag, isLoading: isClearingStale } = useClearStaleFlagMutation();
 
-  const nextPending = useMemo(
-    () =>
-      instances
-        .filter((row) => row.status === "pending" && !isInstanceMissed(row))
-        .sort((a, b) => a.dueDate.localeCompare(b.dueDate))[0],
-    [instances],
-  );
+  const nextPending = instances
+    .filter((row) => row.status === "pending" && !isInstanceMissed(row))
+    .sort((a, b) => a.dueDate.localeCompare(b.dueDate))[0];
 
-  const historyRows = useMemo(
-    () => instances.filter((row) => row.status !== "pending" || isInstanceMissed(row)),
-    [instances],
+  const historyRows = instances.filter(
+    (row) => row.status !== "pending" || isInstanceMissed(row),
   );
 
   const onEdit = useCallback(() => navigation.navigate("UpcomingPayment", { id }), [navigation, id]);

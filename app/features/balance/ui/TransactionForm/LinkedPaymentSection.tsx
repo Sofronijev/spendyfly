@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
 import { Pressable, StyleSheet, TouchableOpacity, View } from "react-native";
 import MaterialIcons from "@react-native-vector-icons/material-icons/static";
 import Label from "components/Label";
@@ -65,24 +65,19 @@ const LinkedPaymentSection: React.FC<Props> = ({
     if (linkedInstanceId != null) setExpanded(true);
   }
 
-  const linked: LinkableInstanceRow | undefined = useMemo(
-    () => instances.find((i) => i.instanceId === linkedInstanceId),
-    [instances, linkedInstanceId],
-  );
+  const linked = instances.find((i) => i.instanceId === linkedInstanceId);
 
-  const grouped = useMemo(() => {
-    const map = new Map<number, { name: string; rows: LinkableInstanceRow[] }>();
-    for (const row of instances) {
-      if (row.instanceId === linkedInstanceId) continue;
-      const existing = map.get(row.upcomingPaymentId);
-      if (existing) {
-        existing.rows.push(row);
-      } else {
-        map.set(row.upcomingPaymentId, { name: row.paymentName, rows: [row] });
-      }
+  const groupedMap = new Map<number, { name: string; rows: LinkableInstanceRow[] }>();
+  for (const row of instances) {
+    if (row.instanceId === linkedInstanceId) continue;
+    const existing = groupedMap.get(row.upcomingPaymentId);
+    if (existing) {
+      existing.rows.push(row);
+    } else {
+      groupedMap.set(row.upcomingPaymentId, { name: row.paymentName, rows: [row] });
     }
-    return Array.from(map.entries());
-  }, [instances, linkedInstanceId]);
+  }
+  const grouped = Array.from(groupedMap.entries());
 
   const renderInstanceRow = (row: LinkableInstanceRow) => {
     const isSelected = row.instanceId === linkedInstanceId;

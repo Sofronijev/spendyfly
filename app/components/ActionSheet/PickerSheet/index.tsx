@@ -1,4 +1,4 @@
-import React, { useCallback, useRef } from "react";
+import React, { useRef } from "react";
 import { StyleSheet, TouchableOpacity } from "react-native";
 import { BottomSheetFlatList } from "@gorhom/bottom-sheet";
 import { BottomSheetModalMethods } from "@gorhom/bottom-sheet/lib/typescript/types";
@@ -26,21 +26,18 @@ const PickerSheet = <T extends number | null>({
   const sheetRef = useRef<BottomSheetModalMethods | null>(null);
   const styles = useThemedStyles(themeStyles);
 
-  const renderItem = useCallback(
-    ({ item }: { item: PickerSheetItem<T> }) => {
-      const onPress = () => {
-        onSelect?.(item.value);
-        sheetRef.current?.close();
-      };
+  const renderItem = ({ item }: { item: PickerSheetItem<T> }) => {
+    const onPress = () => {
+      onSelect?.(item.value);
+      sheetRef.current?.close();
+    };
 
-      return (
-        <TouchableOpacity style={styles.item} onPress={onPress} activeOpacity={0.7}>
-          <Label style={styles.label}>{item.label}</Label>
-        </TouchableOpacity>
-      );
-    },
-    [styles, onSelect],
-  );
+    return (
+      <TouchableOpacity style={styles.item} onPress={onPress} activeOpacity={0.7}>
+        <Label style={styles.label}>{item.label}</Label>
+      </TouchableOpacity>
+    );
+  };
 
   return (
     <SheetModal sheetRef={sheetRef}>

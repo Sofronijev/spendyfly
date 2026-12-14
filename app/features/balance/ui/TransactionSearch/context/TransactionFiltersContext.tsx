@@ -1,13 +1,6 @@
 import { CategoriesWithType } from "db";
 import { objectKeys } from "modules/utils";
-import {
-  createContext,
-  PropsWithChildren,
-  useContext,
-  useState,
-  useMemo,
-  useCallback,
-} from "react";
+import { createContext, PropsWithChildren, useContext, useState } from "react";
 
 const initialFilters: Filters = {
   categories: {},
@@ -36,32 +29,26 @@ const TransactionFiltersContext = createContext<TransactionFiltersContextType | 
 export const TransactionFiltersProvider: React.FC<PropsWithChildren> = ({ children }) => {
   const [savedFilters, setSavedFilters] = useState<Filters>(initialFilters);
 
-  const filtersCounter = useMemo(() => {
-    const hasCategories = objectKeys(savedFilters.categories).length > 0;
-    const hasTypes = Object.values(savedFilters.types).some((typesById) =>
-      Object.values(typesById).some(Boolean)
-    );
-
-    return (hasCategories ? 1 : 0) + (hasTypes ? 1 : 0);
-  }, [savedFilters]);
-
-  const applyFilters = useCallback((filters: Filters) => {
-    setSavedFilters(filters);
-  }, []);
-
-  const resetFilters = useCallback(() => {
-    setSavedFilters(initialFilters);
-  }, []);
-
-  const contextValue = useMemo<TransactionFiltersContextType>(
-    () => ({
-      filters: savedFilters,
-      filtersCounter,
-      applyFilters,
-      resetFilters,
-    }),
-    [savedFilters, filtersCounter, applyFilters, resetFilters]
+  const hasCategories = objectKeys(savedFilters.categories).length > 0;
+  const hasTypes = Object.values(savedFilters.types).some((typesById) =>
+    Object.values(typesById).some(Boolean)
   );
+  const filtersCounter = (hasCategories ? 1 : 0) + (hasTypes ? 1 : 0);
+
+  const applyFilters = (filters: Filters) => {
+    setSavedFilters(filters);
+  };
+
+  const resetFilters = () => {
+    setSavedFilters(initialFilters);
+  };
+
+  const contextValue: TransactionFiltersContextType = {
+    filters: savedFilters,
+    filtersCounter,
+    applyFilters,
+    resetFilters,
+  };
 
   return (
     <TransactionFiltersContext.Provider value={contextValue}>

@@ -44,9 +44,9 @@ const ActionSheetContext = createContext<SheetContextValue>(initialValue);
 export const ActionSheetProvider: FC<PropsWithChildren> = ({ children }) => {
   const [activeSheet, setActiveSheet] = useState<SheetItem | null>(null);
 
-  const openSheet = useCallback(<K extends keyof SheetPropsMap>(sheet: SheetItemProps<K>) => {
+  const openSheet = <K extends keyof SheetPropsMap>(sheet: SheetItemProps<K>) => {
     setActiveSheet(sheet as SheetItem);
-  }, []);
+  };
 
   const closeSheet = useCallback((type?: SheetItem["type"]) => {
     if (type) {

@@ -1,5 +1,5 @@
 import { StyleSheet, TouchableOpacity, View } from "react-native";
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
 import Ionicons from "@react-native-vector-icons/ionicons/static";
 import ShadowBoxView from "components/ShadowBoxView";
 import { AppTheme, useColors, useThemedStyles } from "app/theme/useThemedStyles";
@@ -45,20 +45,17 @@ const TotalHistoryChart: React.FC = () => {
 
   const dayToLabel = getDayLabel(numOfDays);
 
-  const formattedData = useMemo(
-    () =>
-      data.map((item, index) => ({
-        originalValue: item.totalBalance,
-        date: item.date,
-        label: index % dayToLabel === 0 ? format(new Date(item.date), "dd MMM") : undefined,
-        labelTextStyle: { color: colors.muted, width: 60 },
-      })),
-    [data, dayToLabel, colors.muted],
-  );
+  const formattedData = data.map((item, index) => ({
+    originalValue: item.totalBalance,
+    date: item.date,
+    label: index % dayToLabel === 0 ? format(new Date(item.date), "dd MMM") : undefined,
+    labelTextStyle: { color: colors.muted, width: 60 },
+  }));
 
-  const { maxValue, offsetData, yAxisLabelTexts, sections, zeroRuleIndex } = useMemo(() => {
-    return getHistoryChartData(formattedData, decimal);
-  }, [formattedData, decimal]);
+  const { maxValue, offsetData, yAxisLabelTexts, sections, zeroRuleIndex } = getHistoryChartData(
+    formattedData,
+    decimal,
+  );
 
   const rulesConfigArray = Array.from({ length: sections }, (_, i) =>
     i === zeroRuleIndex

@@ -1,4 +1,4 @@
-import React, { FC, useCallback, useRef } from "react";
+import React, { FC, useRef } from "react";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
 import { BottomSheetFlatList } from "@gorhom/bottom-sheet";
 import { BottomSheetModalMethods } from "@gorhom/bottom-sheet/lib/typescript/types";
@@ -33,40 +33,37 @@ const CurrencySheet: FC<Props> = ({ onSelect, selectedCurrencyCode, allowedCurre
     sheetRef.current?.close();
   };
 
-  const renderItem = useCallback(
-    ({ item }: { item: CurrencyType }) => {
-      const isSelected = selectedCurrencyCode === item.currencyCode;
-      const onPress = () => {
-        onSelect(item);
-        sheetRef.current?.close();
-      };
+  const renderItem = ({ item }: { item: CurrencyType }) => {
+    const isSelected = selectedCurrencyCode === item.currencyCode;
+    const onPress = () => {
+      onSelect(item);
+      sheetRef.current?.close();
+    };
 
-      return (
-        <TouchableOpacity
-          onPress={onPress}
-          style={[styles.itemContainer, isSelected && styles.selectedItem]}
-          activeOpacity={0.7}
-        >
-          <View style={styles.itemContent}>
-            <View style={styles.leftContent}>
-              {item.symbolNative && (
-                <View style={styles.symbolContainer}>
-                  <Label style={styles.symbol}>{item.symbolNative}</Label>
-                </View>
-              )}
-              <View style={styles.textContent}>
-                <Label style={styles.code}>{item.currencyCode}</Label>
-                <Label style={styles.name}>{item.name}</Label>
+    return (
+      <TouchableOpacity
+        onPress={onPress}
+        style={[styles.itemContainer, isSelected && styles.selectedItem]}
+        activeOpacity={0.7}
+      >
+        <View style={styles.itemContent}>
+          <View style={styles.leftContent}>
+            {item.symbolNative && (
+              <View style={styles.symbolContainer}>
+                <Label style={styles.symbol}>{item.symbolNative}</Label>
               </View>
+            )}
+            <View style={styles.textContent}>
+              <Label style={styles.code}>{item.currencyCode}</Label>
+              <Label style={styles.name}>{item.name}</Label>
             </View>
-
-            {isSelected && <Ionicons name='checkmark' size={24} color={primary} />}
           </View>
-        </TouchableOpacity>
-      );
-    },
-    [styles, selectedCurrencyCode, primary, onSelect],
-  );
+
+          {isSelected && <Ionicons name='checkmark' size={24} color={primary} />}
+        </View>
+      </TouchableOpacity>
+    );
+  };
 
   return (
     <SheetModal sheetRef={sheetRef}>

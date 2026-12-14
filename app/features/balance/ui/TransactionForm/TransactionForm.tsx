@@ -1,5 +1,5 @@
 import { Keyboard, StyleSheet, View, TouchableOpacity } from "react-native";
-import React, { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import React, { useEffect, useEffectEvent, useRef, useState } from "react";
 import { useMountTime } from "modules/useMountTime";
 import { useFormik } from "formik";
 import StyledLabelInput from "components/StyledLabelInput";
@@ -117,17 +117,16 @@ const TransactionForm: React.FC<Props> = ({ navigation, route }) => {
     }
   };
 
-  const initialValues = useMemo<TransactionFromInputs>(() => {
-    if (editedTransaction) return formatEditInitialValues(editedTransaction);
-    if (payContext)
-      return formatPayInitialValues(payContext, {
-        wallets,
-        categoriesById,
-        selectedWalletId: selectedWallet?.walletId,
-        today,
-      });
-    return getDefaultInitialValues(wallets, selectedWallet?.walletId, today);
-  }, [editedTransaction, payContext, wallets, categoriesById, selectedWallet?.walletId, today]);
+  const initialValues: TransactionFromInputs = editedTransaction
+    ? formatEditInitialValues(editedTransaction)
+    : payContext
+      ? formatPayInitialValues(payContext, {
+          wallets,
+          categoriesById,
+          selectedWalletId: selectedWallet?.walletId,
+          today,
+        })
+      : getDefaultInitialValues(wallets, selectedWallet?.walletId, today);
 
   const { values, setFieldValue, errors, handleSubmit, handleChange } =
     useFormik<TransactionFromInputs>({

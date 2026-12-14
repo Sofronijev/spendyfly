@@ -1,6 +1,6 @@
 import { Alert, Keyboard, Pressable, StyleSheet, View } from "react-native";
 import { pressableOpacityStyle } from "modules/pressable";
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
 import { useMountTime } from "modules/useMountTime";
 import { useFormik } from "formik";
 import StyledLabelInput from "components/StyledLabelInput";
@@ -61,19 +61,17 @@ const UpcomingPaymentForm: React.FC<Props> = ({ navigation, route }) => {
   const isSubmitting = isSaving || isUpdating;
   const isInitialDataReady = isEditMode ? !isLoadingEdit && !!editPayment : !!selectedWallet;
 
-  const walletCurrencies = useMemo(() => {
-    const map = new Map<string, { currencyCode: string; currencySymbol: string }>();
-    for (const w of wallets) {
-      if (!w.currencyCode) continue;
-      if (!map.has(w.currencyCode)) {
-        map.set(w.currencyCode, {
-          currencyCode: w.currencyCode,
-          currencySymbol: w.currencySymbol ?? "",
-        });
-      }
+  const walletCurrencyMap = new Map<string, { currencyCode: string; currencySymbol: string }>();
+  for (const w of wallets) {
+    if (!w.currencyCode) continue;
+    if (!walletCurrencyMap.has(w.currencyCode)) {
+      walletCurrencyMap.set(w.currencyCode, {
+        currencyCode: w.currencyCode,
+        currencySymbol: w.currencySymbol ?? "",
+      });
     }
-    return Array.from(map.values());
-  }, [wallets]);
+  }
+  const walletCurrencies = Array.from(walletCurrencyMap.values());
   const hasMultipleCurrencies = walletCurrencies.length > 1;
   const today = useMountTime();
   const { openSheet } = useActionSheet();
@@ -123,25 +121,23 @@ const UpcomingPaymentForm: React.FC<Props> = ({ navigation, route }) => {
     }
   };
 
-  const initialValues = useMemo<UpcomingPaymentFormInputs>(() => {
-    if (isEditMode && editPayment) {
-      return deriveEditInitialValues(editPayment, categoriesById);
-    }
-    return {
-      date: formatIsoDate(today),
-      amount: 0,
-      description: "",
-      category: null,
-      type: null,
-      currencyCode: selectedWallet?.currencyCode ?? "",
-      currencySymbol: selectedWallet?.currencySymbol ?? "",
-      name: "",
-      recurrence: "monthly",
-      customIntervalValue: null,
-      customIntervalUnit: null,
-      endDate: null,
-    };
-  }, [isEditMode, editPayment, categoriesById, selectedWallet, today]);
+  const initialValues: UpcomingPaymentFormInputs =
+    isEditMode && editPayment
+      ? deriveEditInitialValues(editPayment, categoriesById)
+      : {
+          date: formatIsoDate(today),
+          amount: 0,
+          description: "",
+          category: null,
+          type: null,
+          currencyCode: selectedWallet?.currencyCode ?? "",
+          currencySymbol: selectedWallet?.currencySymbol ?? "",
+          name: "",
+          recurrence: "monthly",
+          customIntervalValue: null,
+          customIntervalUnit: null,
+          endDate: null,
+        };
 
   const { values, setFieldValue, errors, handleSubmit, handleChange } =
     useFormik<UpcomingPaymentFormInputs>({
