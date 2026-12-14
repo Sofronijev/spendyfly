@@ -1,15 +1,14 @@
 import { View, StyleSheet, TouchableOpacity, Alert } from "react-native";
 import React from "react";
 import { formatDecimalDigits, roundDecimals } from "modules/numbers";
-import ButtonText from "components/ButtonText";
 import Label from "components/Label";
 import {
-  changeCurrentBalanceMutation,
-  deleteWalletMutation,
-  setColorMutation,
-  setCurrencyMutation,
-  setStartingBalanceMutation,
-  setWalletNameMutation,
+  useChangeCurrentBalanceMutation,
+  useDeleteWalletMutation,
+  useSetColorMutation,
+  useSetCurrencyMutation,
+  useSetStartingBalanceMutation,
+  useSetWalletNameMutation,
   WalletType,
 } from "app/queries/wallets";
 import { CurrencyType } from "app/currencies/currencies";
@@ -30,12 +29,12 @@ type Props = {
 };
 
 const WalletSettingsItem: React.FC<Props> = ({ wallet, canDeleteWallet }) => {
-  const { setStartingBalance } = setStartingBalanceMutation();
-  const { changeCurrentBalance } = changeCurrentBalanceMutation();
-  const { setCurrency } = setCurrencyMutation();
-  const { setColor } = setColorMutation();
-  const { changeWalletName } = setWalletNameMutation();
-  const { deleteWallet } = deleteWalletMutation();
+  const { setStartingBalance } = useSetStartingBalanceMutation();
+  const { changeCurrentBalance } = useChangeCurrentBalanceMutation();
+  const { setCurrency } = useSetCurrencyMutation();
+  const { setColor } = useSetColorMutation();
+  const { changeWalletName } = useSetWalletNameMutation();
+  const { deleteWallet } = useDeleteWalletMutation();
   const { decimal, delimiter } = useGetNumberSeparatorQuery();
   const { openSheet } = useActionSheet();
   const styles = useThemedStyles(themeStyles);

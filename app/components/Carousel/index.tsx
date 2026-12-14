@@ -8,7 +8,7 @@ import {
   ViewStyle,
   useWindowDimensions,
 } from "react-native";
-import React, { useCallback, useRef } from "react";
+import React, { useRef } from "react";
 
 type CarouselProps<ItemT> = {
   data: ItemT[];
@@ -36,26 +36,23 @@ const Carousel = <ItemT,>({
   const { width } = useWindowDimensions();
   const snapInterval = itemWidth + (itemSpacing ?? 0);
 
-  const onScrollEnd = useCallback(
-    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-      const index = event.nativeEvent.contentOffset.x / width;
-      const roundIndex = Math.round(index);
-      const distance = Math.abs(roundIndex - index);
-      // Prevent one pixel triggering setIndex in the middle
-      // of the transition. With this we have to scroll a bit
-      // more to trigger the index change.
-      const isNoMansLand = 0.4 < distance;
+  const onScrollEnd = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const index = event.nativeEvent.contentOffset.x / width;
+    const roundIndex = Math.round(index);
+    const distance = Math.abs(roundIndex - index);
+    // Prevent one pixel triggering setIndex in the middle
+    // of the transition. With this we have to scroll a bit
+    // more to trigger the index change.
+    const isNoMansLand = 0.4 < distance;
 
-      if (roundIndex !== indexRef.current && !isNoMansLand) {
-        const selectedItem = data[roundIndex];
-        if (selectedItem) {
-          onSnapToItem(selectedItem);
-        }
-        indexRef.current = roundIndex;
+    if (roundIndex !== indexRef.current && !isNoMansLand) {
+      const selectedItem = data[roundIndex];
+      if (selectedItem) {
+        onSnapToItem(selectedItem);
       }
-    },
-    [data, initialIndex]
-  );
+      indexRef.current = roundIndex;
+    }
+  };
 
   const itemSeparator = () => itemSpacing && <View style={{ width: itemSpacing }}></View>;
 

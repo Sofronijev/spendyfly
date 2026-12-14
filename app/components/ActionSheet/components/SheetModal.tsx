@@ -1,4 +1,4 @@
-import React, { FC, PropsWithChildren, useCallback, useEffect, useLayoutEffect } from "react";
+import React, { FC, PropsWithChildren, useEffect, useLayoutEffect } from "react";
 import {
   BottomSheetBackdrop,
   BottomSheetBackdropProps,
@@ -10,6 +10,10 @@ import { BackHandler, Platform, StyleSheet, useWindowDimensions } from "react-na
 import { useActionSheet } from "../ActionSheetContext";
 import { AppTheme, useColors, useThemedStyles } from "app/theme/useThemedStyles";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+const renderBackdrop = (props: BottomSheetBackdropProps) => (
+  <BottomSheetBackdrop {...props} disappearsOnIndex={-1} appearsOnIndex={0} />
+);
 
 type Props = {
   sheetRef: React.RefObject<BottomSheetModalMethods | null>;
@@ -34,7 +38,7 @@ const SheetModal: FC<PropsWithChildren<Props>> = ({
 
   useLayoutEffect(() => {
     requestAnimationFrame(() => sheetRef?.current?.present());
-  }, []);
+  }, [sheetRef]);
 
   useEffect(() => {
     if (Platform.OS !== "android") return;
@@ -46,19 +50,13 @@ const SheetModal: FC<PropsWithChildren<Props>> = ({
 
     const subscription = BackHandler.addEventListener("hardwareBackPress", handleBack);
     return () => subscription.remove();
-  }, []);
+  }, [closeSheet, activeSheet?.type]);
 
   const onDismissAction = () => {
     closeSheet(activeSheet?.type);
     onDismiss?.();
   };
 
-  const renderBackdrop = useCallback(
-    (props: BottomSheetBackdropProps) => (
-      <BottomSheetBackdrop {...props} disappearsOnIndex={-1} appearsOnIndex={0} />
-    ),
-    []
-  );
   return (
     <BottomSheetModal
       ref={sheetRef}

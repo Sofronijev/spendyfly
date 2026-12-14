@@ -24,7 +24,7 @@ type EditTransfer = AddTransfer & {
 
 type DeleteTransfer = { transferId: number; fromTransactionId: number; toTransactionId: number };
 
-export const addTransferMutation = () => {
+export const useAddTransferMutation = () => {
   const clientQuery = useQueryClient();
 
   const { mutate, isPending, isError } = useMutation({
@@ -44,7 +44,7 @@ export const addTransferMutation = () => {
   };
 };
 
-export const editTransferMutation = () => {
+export const useEditTransferMutation = () => {
   const clientQuery = useQueryClient();
 
   const { mutate, isPending, isError } = useMutation({
@@ -64,7 +64,7 @@ export const editTransferMutation = () => {
   };
 };
 
-export const deleteTransferMutation = () => {
+export const useDeleteTransferMutation = () => {
   const clientQuery = useQueryClient();
 
   const { mutate, isPending, isError } = useMutation({
@@ -167,7 +167,7 @@ const deleteTransferTransactions = async (data: DeleteTransfer) => {
 };
 
 export const useGetTransferByIdQuery = (transferId: number | null | undefined) => {
-  const { data, isLoading, isFetching, isError, error, status } = useQuery({
+  const { data, isLoading, isFetching, isError } = useQuery({
     enabled: !!transferId,
     queryKey: [queryKeys.transferId, transferId],
     queryFn: transferId ? () => getTransferId(transferId) : skipToken,

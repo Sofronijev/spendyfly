@@ -2,7 +2,7 @@ import { FlatList, ListRenderItem, StyleSheet, TouchableOpacity, View } from "re
 import React from "react";
 import Label from "components/Label";
 import { WalletType } from "app/queries/wallets";
-import { AppTheme, useColors, useThemedStyles } from "app/theme/useThemedStyles";
+import { AppTheme, useThemedStyles } from "app/theme/useThemedStyles";
 import { useGetNumberSeparatorQuery } from "app/queries/user";
 import { formatDecimalDigits } from "modules/numbers";
 

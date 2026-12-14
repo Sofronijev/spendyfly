@@ -74,7 +74,7 @@ const hasTransactions = async (database: SQLiteDatabase) => {
 
   try {
     return (await database.getFirstAsync("SELECT 1 FROM Transactions LIMIT 1;")) !== null;
-  } catch (error) {
+  } catch {
     return false;
   }
 };

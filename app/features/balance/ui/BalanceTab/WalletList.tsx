@@ -11,12 +11,11 @@ import MaterialIcons from "@react-native-vector-icons/material-icons/static";
 import Label from "components/Label";
 import { formatDecimalDigits, roundDecimals } from "modules/numbers";
 import Carousel from "components/Carousel";
-import ButtonText from "components/ButtonText";
 import { useAppNavigation } from "navigation/routes";
 import { Wallet } from "db";
 import {
-  changeCurrentBalanceMutation,
-  setSelectedWalletMutation,
+  useChangeCurrentBalanceMutation,
+  useSetSelectedWalletMutation,
   useGetWalletsWithBalance,
 } from "app/queries/wallets";
 import { useGetNumberSeparatorQuery, useGetShowTotalAmount } from "app/queries/user";
@@ -44,8 +43,8 @@ const WalletList: React.FC<WalletListProps> = ({ selectedWalletId }) => {
   const { width } = useWindowDimensions();
   const navigation = useAppNavigation();
   const { data: wallets } = useGetWalletsWithBalance();
-  const { setSelectedWallet } = setSelectedWalletMutation();
-  const { changeCurrentBalance } = changeCurrentBalanceMutation();
+  const { setSelectedWallet } = useSetSelectedWalletMutation();
+  const { changeCurrentBalance } = useChangeCurrentBalanceMutation();
   const { showTotalAmount } = useGetShowTotalAmount();
   const { decimal, delimiter } = useGetNumberSeparatorQuery();
   const { openSheet } = useActionSheet();

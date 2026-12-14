@@ -1,12 +1,4 @@
-import React, {
-  createContext,
-  useContext,
-  useState,
-  useEffect,
-  PropsWithChildren,
-  useMemo,
-  useCallback,
-} from "react";
+import React, { createContext, useContext, useState, useEffect, PropsWithChildren } from "react";
 import { useColorScheme } from "react-native";
 import * as SecureStore from "expo-secure-store";
 import { DefaultTheme, DarkTheme } from "@react-navigation/native";
@@ -89,14 +81,14 @@ export const ThemeProvider: React.FC<PropsWithChildren> = ({ children }) => {
   }, []);
 
   const isDark = themeMode === "dark" || (themeMode === "auto" && systemColorScheme === "dark");
-  const theme = useMemo(() => (isDark ? darkTheme : lightTheme), [isDark]);
+  const theme = isDark ? darkTheme : lightTheme;
 
-  const setThemeMode = useCallback(async (mode: ThemeMode) => {
+  const setThemeMode = async (mode: ThemeMode) => {
     setThemeModeState(mode);
     await SecureStore.setItemAsync("themeMode", mode);
-  }, []);
+  };
 
-  const contextValue = useMemo(() => ({ themeMode, setThemeMode, theme }), [themeMode, theme]);
+  const contextValue = { themeMode, setThemeMode, theme };
 
   return <ThemeContext.Provider value={contextValue}>{children}</ThemeContext.Provider>;
 };

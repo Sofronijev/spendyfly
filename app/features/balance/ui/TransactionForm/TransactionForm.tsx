@@ -1,5 +1,6 @@
 import { Keyboard, StyleSheet, View, TouchableOpacity } from "react-native";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useMountTime } from "modules/useMountTime";
 import { useFormik } from "formik";
 import StyledLabelInput from "components/StyledLabelInput";
 import InputErrorLabel from "components/InputErrorLabel";
@@ -27,9 +28,9 @@ import WalletPicker from "./WalletPicker";
 import { getCategoryIcon } from "components/CategoryIcon";
 import { Type } from "db";
 import {
-  addTransactionMutation,
-  deleteTransactionMutation,
-  editTransactionMutation,
+  useAddTransactionMutation,
+  useDeleteTransactionMutation,
+  useEditTransactionMutation,
   useGetTransactionByIdQuery,
 } from "app/queries/transactions";
 import { useGetSelectedWalletQuery, useGetWalletsWithBalance } from "app/queries/wallets";
@@ -70,16 +71,16 @@ const TransactionForm: React.FC<Props> = ({ navigation, route }) => {
   const { data: payContext } = useGetUpcomingPaymentInstanceContext(upcomingPaymentInstanceId);
   const { data: wallets } = useGetWalletsWithBalance();
   const { categoriesById } = useGetCategories();
-  const { addTransaction, isLoading: isAdding } = addTransactionMutation();
-  const { editTransaction, isLoading: isEditing } = editTransactionMutation();
-  const { deleteTransaction, isLoading: isDeleting } = deleteTransactionMutation();
+  const { addTransaction, isLoading: isAdding } = useAddTransactionMutation();
+  const { editTransaction, isLoading: isEditing } = useEditTransactionMutation();
+  const { deleteTransaction, isLoading: isDeleting } = useDeleteTransactionMutation();
   const isSubmitting = isAdding || isEditing || isDeleting;
   const isLoading =
     (!!editTransactionId && !editedTransaction) ||
     (!!upcomingPaymentInstanceId && !payContext) ||
     !wallets.length ||
     isSubmitting;
-  const dateRef = useRef(new Date());
+  const today = useMountTime();
   const { openSheet } = useActionSheet();
   const styles = useThemedStyles(themeStyles);
   const { primary } = useColors();
@@ -116,33 +117,16 @@ const TransactionForm: React.FC<Props> = ({ navigation, route }) => {
     }
   };
 
-  const onDeleteTransaction = async () => {
-    try {
-      if (editTransactionId) {
-        deleteTransaction(editTransactionId);
-      }
-      navigation.goBack();
-    } catch (error) {
-      handleTransactionError(error);
-    }
-  };
-
-  const onDelete = async () => {
-    Keyboard.dismiss();
-    deleteTransactionAlert(onDeleteTransaction);
-  };
-
-  const initialValues = useMemo<TransactionFromInputs>(() => {
-    if (editedTransaction) return formatEditInitialValues(editedTransaction);
-    if (payContext)
-      return formatPayInitialValues(payContext, {
-        wallets,
-        categoriesById,
-        selectedWalletId: selectedWallet?.walletId,
-        today: dateRef.current,
-      });
-    return getDefaultInitialValues(wallets, selectedWallet?.walletId, dateRef.current);
-  }, [editedTransaction, payContext, wallets, categoriesById, selectedWallet?.walletId]);
+  const initialValues: TransactionFromInputs = editedTransaction
+    ? formatEditInitialValues(editedTransaction)
+    : payContext
+      ? formatPayInitialValues(payContext, {
+          wallets,
+          categoriesById,
+          selectedWalletId: selectedWallet?.walletId,
+          today,
+        })
+      : getDefaultInitialValues(wallets, selectedWallet?.walletId, today);
 
   const { values, setFieldValue, errors, handleSubmit, handleChange } =
     useFormik<TransactionFromInputs>({
@@ -161,41 +145,33 @@ const TransactionForm: React.FC<Props> = ({ navigation, route }) => {
   const isCategoryDisabled = isEditingSystemTransaction || isCategoryLocked;
 
   useEffect(() => {
-    if (editedTransaction) {
-      navigation.setOptions({
-        title: transactionStrings.editTransaction,
-        headerRight: () => (
-          <HeaderIcon onPress={onDelete}>
-            <Ionicons name='trash-sharp' size={24} color={colors.white} />
-          </HeaderIcon>
-        ),
-      });
-    }
-  }, [editedTransaction]);
+    if (!editedTransaction) return;
 
-  const hasOpenedAmountSheet = useRef(false);
-  useEffect(() => {
-    if (hasOpenedAmountSheet.current) return;
-    if (editTransactionId) return;
-    // The prefilled amount depends on the wallet, so wait for wallets too.
-    if (upcomingPaymentInstanceId && (!payContext || !wallets.length)) return;
-    // Pay flow with a prefilled amount: don't prompt. Variable payments and a wallet
-    // in another currency get amount 0, so they still need user input.
-    if (payContext && initialValues.amount > 0) {
-      hasOpenedAmountSheet.current = true;
-      return;
-    }
-    hasOpenedAmountSheet.current = true;
-    if (values.amount > 0) return;
-    showAmountSheet();
-  }, [
-    editTransactionId,
-    upcomingPaymentInstanceId,
-    payContext,
-    wallets.length,
-    initialValues.amount,
-    values.amount,
-  ]);
+    const onDeleteTransaction = () => {
+      try {
+        if (editTransactionId) {
+          deleteTransaction(editTransactionId);
+        }
+        navigation.goBack();
+      } catch (error) {
+        handleTransactionError(error);
+      }
+    };
+
+    const onDelete = () => {
+      Keyboard.dismiss();
+      deleteTransactionAlert(onDeleteTransaction);
+    };
+
+    navigation.setOptions({
+      title: transactionStrings.editTransaction,
+      headerRight: () => (
+        <HeaderIcon onPress={onDelete}>
+          <Ionicons name='trash-sharp' size={24} color={colors.white} />
+        </HeaderIcon>
+      ),
+    });
+  }, [editedTransaction, editTransactionId, deleteTransaction, navigation]);
 
   const typeOptions = values.category?.id ? categoriesById[values.category.id]?.types ?? [] : [];
 
@@ -237,6 +213,31 @@ const TransactionForm: React.FC<Props> = ({ navigation, route }) => {
       },
     });
   };
+
+  const openAmountSheet = useEffectEvent(showAmountSheet);
+  const hasOpenedAmountSheet = useRef(false);
+  useEffect(() => {
+    if (hasOpenedAmountSheet.current) return;
+    if (editTransactionId) return;
+    // The prefilled amount depends on the wallet, so wait for wallets too.
+    if (upcomingPaymentInstanceId && (!payContext || !wallets.length)) return;
+    // Pay flow with a prefilled amount: don't prompt. Variable payments and a wallet
+    // in another currency get amount 0, so they still need user input.
+    if (payContext && initialValues.amount > 0) {
+      hasOpenedAmountSheet.current = true;
+      return;
+    }
+    hasOpenedAmountSheet.current = true;
+    if (values.amount > 0) return;
+    openAmountSheet();
+  }, [
+    editTransactionId,
+    upcomingPaymentInstanceId,
+    payContext,
+    wallets.length,
+    initialValues.amount,
+    values.amount,
+  ]);
 
   const onSelectType = (type: Type | undefined) => {
     setFieldValue("type", type);

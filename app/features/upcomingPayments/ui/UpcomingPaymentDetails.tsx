@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from "react";
+import React, { useCallback, useEffect } from "react";
 import { Alert, FlatList, StyleSheet, View } from "react-native";
 import Ionicons from "@react-native-vector-icons/ionicons/static";
 import MaterialCommunityIcons from "@react-native-vector-icons/material-design-icons/static";
@@ -58,20 +58,15 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
   const { restoreInstance, isLoading: isRestoring } = useRestoreUpcomingPaymentInstanceMutation(id);
   const { clearStaleFlag, isLoading: isClearingStale } = useClearStaleFlagMutation();
 
-  const nextPending = useMemo(
-    () =>
-      instances
-        .filter((row) => row.status === "pending" && !isInstanceMissed(row))
-        .sort((a, b) => a.dueDate.localeCompare(b.dueDate))[0],
-    [instances],
+  const nextPending = instances
+    .filter((row) => row.status === "pending" && !isInstanceMissed(row))
+    .sort((a, b) => a.dueDate.localeCompare(b.dueDate))[0];
+
+  const historyRows = instances.filter(
+    (row) => row.status !== "pending" || isInstanceMissed(row),
   );
 
-  const historyRows = useMemo(
-    () => instances.filter((row) => row.status !== "pending" || isInstanceMissed(row)),
-    [instances],
-  );
-
-  const onEdit = () => navigation.navigate("UpcomingPayment", { id });
+  const onEdit = useCallback(() => navigation.navigate("UpcomingPayment", { id }), [navigation, id]);
 
   const onPay = () => {
     if (!nextPending) return;
@@ -97,7 +92,7 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
     restoreInstance(instanceId);
   };
 
-  const onDelete = () => {
+  const onDelete = useCallback(() => {
     if (!payment) return;
     Alert.alert(
       "Archive this upcoming payment?",
@@ -114,15 +109,15 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
         },
       ],
     );
-  };
+  }, [payment, deleteUpcomingPayment, id, navigation]);
 
-  const onRestore = () => {
+  const onRestore = useCallback(() => {
     restoreUpcomingPayment(id, {
       onSuccess: () => navigation.goBack(),
     });
-  };
+  }, [restoreUpcomingPayment, id, navigation]);
 
-  const onHardDelete = () => {
+  const onHardDelete = useCallback(() => {
     if (!payment) return;
     const runDelete = (cascadeTransactions: boolean) =>
       hardDeleteUpcomingPayment(
@@ -142,7 +137,7 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
         },
       ],
     );
-  };
+  }, [payment, hardDeleteUpcomingPayment, id, navigation]);
 
   const isArchived = payment ? !payment.isActive : false;
 
@@ -169,11 +164,7 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
           </View>
         ),
     });
-    // onEdit/onDelete/onRestore close over `id`, `payment`, and the mutation hooks.
-    // `id` is route-stable; the rest are tracked via payment?.id and isArchived,
-    // which fire after invalidation. styles.headerActions is static (flex layout
-    // only), so theme changes don't affect the rendered header.
-  }, [navigation, payment?.id, isArchived, styles.headerActions]);
+  }, [navigation, isArchived, styles.headerActions, onEdit, onDelete, onRestore, onHardDelete]);
 
   if (!payment) {
     return <AppActivityIndicator hideScreen isLoading={paymentLoading} />;
@@ -232,7 +223,7 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
           </View>
           <Label style={styles.staleSubtitle}>
             We stopped generating new instances because this payment fell far behind. Confirm
-            you're still using it or archive it.
+            you&apos;re still using it or archive it.
           </Label>
           <View style={styles.actionRow}>
             <CustomButton

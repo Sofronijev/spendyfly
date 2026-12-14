@@ -7,7 +7,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import Ionicons from "@react-native-vector-icons/ionicons/static";
 import MaterialIcons from "@react-native-vector-icons/material-icons/static";
 import { StackNavigationProp } from "@react-navigation/stack";
@@ -70,38 +70,34 @@ const CategoryForm: React.FC<Props> = ({ navigation, route }) => {
   const { openSheet } = useActionSheet();
   const { muted } = useColors();
 
-  const initialRandomColor = useMemo(
+  const [initialRandomColor] = useState(
     () => colorsArray[Math.floor(Math.random() * colorsArray.length)],
-    []
   );
 
-  const initialRandomIcon = useMemo(
+  const [initialRandomIcon] = useState(
     () => IconSheetIcons[Math.floor(Math.random() * IconSheetIcons.length)],
-    []
   );
 
   useEffect(() => {
-    if (categoryToEdit) {
-      navigation.setOptions({
-        title: "Edit category",
-        headerRight: () => (
-          <HeaderIcon onPress={onDeleteCategory}>
-            <Ionicons name='trash-sharp' size={24} color={colors.white} />
-          </HeaderIcon>
-        ),
+    if (!categoryToEdit || !editCategoryId) return;
+
+    const onDeleteCategory = () => {
+      Keyboard.dismiss();
+      showDeleteCategoryAlert(() => {
+        deleteCategory(editCategoryId);
+        navigation.goBack();
       });
-    }
-  }, [categoryToEdit]);
+    };
 
-  const onDeleteCategory = () => {
-    if (!editCategoryId) return;
-
-    Keyboard.dismiss();
-    showDeleteCategoryAlert(() => {
-      deleteCategory(editCategoryId);
-      navigation.goBack();
+    navigation.setOptions({
+      title: "Edit category",
+      headerRight: () => (
+        <HeaderIcon onPress={onDeleteCategory}>
+          <Ionicons name='trash-sharp' size={24} color={colors.white} />
+        </HeaderIcon>
+      ),
     });
-  };
+  }, [categoryToEdit, editCategoryId, deleteCategory, navigation]);
 
   const onCategorySubmit = async (values: CategorySchema) => {
     Keyboard.dismiss();

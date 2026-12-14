@@ -6,7 +6,8 @@ import {
   StyleSheet,
   View,
 } from "react-native";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
+import { useMountTime } from "modules/useMountTime";
 import { useFormik } from "formik";
 import DatePickerInput from "app/features/balance/ui/TransactionForm/DatePickerInput";
 import InputErrorLabel from "components/InputErrorLabel";
@@ -21,9 +22,9 @@ import { transferStrings } from "constants/strings";
 import { useGetWalletsWithBalance, WalletType } from "app/queries/wallets";
 import { formatInitialTransferEditData, transactionValidationSchema } from "../../modules/transfer";
 import {
-  addTransferMutation,
-  deleteTransferMutation,
-  editTransferMutation,
+  useAddTransferMutation,
+  useDeleteTransferMutation,
+  useEditTransferMutation,
   useGetTransferByIdQuery,
 } from "app/queries/transfers";
 import HeaderIcon from "components/Header/HeaderIcon";
@@ -50,30 +51,37 @@ const TransferForm: React.FC = () => {
   const [hasSubmittedForm, setHasSubmittedForm] = useState(false);
   const { params } = useRoute<RouteProp<AppStackParamList, "TransferForm">>();
   const { walletId, editTransferId } = params;
-  const { addTransfer } = addTransferMutation();
-  const { editTransfer } = editTransferMutation();
-  const { deleteTransfer } = deleteTransferMutation();
+  const { addTransfer } = useAddTransferMutation();
+  const { editTransfer } = useEditTransferMutation();
+  const { deleteTransfer } = useDeleteTransferMutation();
   const navigation = useNavigation();
   const { data: wallets } = useGetWalletsWithBalance();
   const { data: editTransferData, isLoading: isFetchingEditData } =
     useGetTransferByIdQuery(editTransferId);
-  const dateRef = useRef(new Date());
+  const today = useMountTime();
   const { openSheet } = useActionSheet();
   const styles = useThemedStyles(themeStyles);
   const { bottom } = useSafeAreaInsets();
 
   useEffect(() => {
-    if (editTransferData) {
-      navigation.setOptions({
-        title: transferStrings.editTransfer,
-        headerRight: () => (
-          <HeaderIcon onPress={onDelete}>
-            <Ionicons name='trash-sharp' size={24} color={colors.white} />
-          </HeaderIcon>
-        ),
-      });
-    }
-  }, [editTransferData]);
+    if (!editTransferData) return;
+
+    const onDelete = () => {
+      const { id, fromTransactionId, toTransactionId } = editTransferData;
+      if (!fromTransactionId || !toTransactionId) return;
+      deleteTransfer({ transferId: id, fromTransactionId, toTransactionId });
+      navigation.goBack();
+    };
+
+    navigation.setOptions({
+      title: transferStrings.editTransfer,
+      headerRight: () => (
+        <HeaderIcon onPress={onDelete}>
+          <Ionicons name='trash-sharp' size={24} color={colors.white} />
+        </HeaderIcon>
+      ),
+    });
+  }, [editTransferData, deleteTransfer, navigation]);
 
   const onTransferSubmit = async (values: TransferFromInputs) => {
     Keyboard.dismiss();
@@ -103,27 +111,12 @@ const TransferForm: React.FC = () => {
     navigation.goBack();
   };
 
-  const onDelete = async () => {
-    if (
-      editTransferData &&
-      editTransferData.toTransactionId &&
-      editTransferData.fromTransactionId
-    ) {
-      deleteTransfer({
-        transferId: editTransferData.id,
-        fromTransactionId: editTransferData.fromTransactionId,
-        toTransactionId: editTransferData.toTransactionId,
-      });
-      navigation.goBack();
-    }
-  };
-
-  const { values, setFieldValue, handleSubmit, handleChange, errors } =
+  const { values, setFieldValue, handleSubmit, errors } =
     useFormik<TransferFromInputs>({
       initialValues: editTransferData
         ? formatInitialTransferEditData(editTransferData)
         : {
-            date: formatIsoDate(dateRef.current),
+            date: formatIsoDate(today),
             amountTo: 0,
             amountFrom: 0,
             walletIdTo: "",

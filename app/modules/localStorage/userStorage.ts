@@ -36,7 +36,7 @@ export const getUserId = () => {
 export const removeUserData = async () => {
   try {
     await removeFromLocalStorage(USER_KEY);
-  } catch (error) {
+  } catch {
     Alert.alert(userAuthErrorStrings.removeData);
   }
 };

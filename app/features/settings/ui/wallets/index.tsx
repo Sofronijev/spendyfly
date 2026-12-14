@@ -2,7 +2,7 @@ import { FlatList, StyleSheet, View } from "react-native";
 import React from "react";
 import AppActivityIndicator from "components/AppActivityIndicator";
 import WalletSettingsItem from "./WalletSettingsItem";
-import { createWalletMutation, useGetWalletsWithBalance } from "app/queries/wallets";
+import { useCreateWalletMutation, useGetWalletsWithBalance } from "app/queries/wallets";
 import AlertPrompt from "components/AlertPrompt";
 import { walletStrings } from "constants/strings";
 import FloatingActionButton from "components/FloatingActionButton";
@@ -10,7 +10,7 @@ import { useFloatingButtonSpace } from "components/FloatingActionButton/useFloat
 
 const WalletSettings: React.FC = () => {
   const { data: wallets, isLoading: isWalletsLoading } = useGetWalletsWithBalance();
-  const { createWallet, isLoading: isCreatingLoading } = createWalletMutation();
+  const { createWallet, isLoading: isCreatingLoading } = useCreateWalletMutation();
   const { contentPaddingBottom } = useFloatingButtonSpace();
   const canDeleteWallet = wallets.length > 1;
 

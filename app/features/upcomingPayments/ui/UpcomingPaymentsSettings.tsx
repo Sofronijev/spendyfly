@@ -1,5 +1,5 @@
 import { FlatList, ListRenderItem, StyleSheet, View } from "react-native";
-import React, { useMemo } from "react";
+import React from "react";
 import { RouteProp } from "@react-navigation/native";
 import { StackNavigationProp } from "@react-navigation/stack";
 import FloatingActionButton from "components/FloatingActionButton";
@@ -30,10 +30,7 @@ const UpcomingPaymentsSettings: React.FC<Props> = ({ navigation, route }) => {
   const tab = route.params?.tab ?? "active";
   const { contentPaddingBottom } = useFloatingButtonSpace();
 
-  const filtered = useMemo(
-    () => data.filter((row) => (tab === "active" ? row.isActive : !row.isActive)),
-    [data, tab],
-  );
+  const filtered = data.filter((row) => (tab === "active" ? row.isActive : !row.isActive));
 
   const renderItem: ListRenderItem<UpcomingPaymentRow> = ({ item }) => (
     <UpcomingPaymentCard

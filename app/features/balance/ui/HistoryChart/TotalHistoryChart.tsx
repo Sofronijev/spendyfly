@@ -1,5 +1,5 @@
 import { StyleSheet, TouchableOpacity, View } from "react-native";
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
 import Ionicons from "@react-native-vector-icons/ionicons/static";
 import ShadowBoxView from "components/ShadowBoxView";
 import { AppTheme, useColors, useThemedStyles } from "app/theme/useThemedStyles";
@@ -12,8 +12,6 @@ import HistoryChartLabel from "./HistoryChartLabel";
 import AppActivityIndicator from "components/AppActivityIndicator";
 import { useGetNumberSeparatorQuery } from "app/queries/user";
 import { getHistoryChartData, getTotalChange } from "../../modules/historyChart";
-
-type Props = {};
 
 const Y_AXIS_LABEL_WIDTH = 70;
 
@@ -31,7 +29,7 @@ const getDayLabel = (numOfDays: number) => {
   }
 };
 
-const TotalHistoryChart: React.FC<Props> = () => {
+const TotalHistoryChart: React.FC = () => {
   const { data: selectedWallet, isLoading: selectedWalletLoading } = useGetSelectedWalletQuery();
   const [numOfDays, setNumOfDays] = useState(7);
   const [containerWidth, setContainerWidth] = useState(0);
@@ -47,18 +45,17 @@ const TotalHistoryChart: React.FC<Props> = () => {
 
   const dayToLabel = getDayLabel(numOfDays);
 
-  const formattedData = data.length
-    ? data.map((item, index) => ({
-        originalValue: item.totalBalance,
-        date: item.date,
-        label: index % dayToLabel === 0 ? format(new Date(item.date), "dd MMM") : undefined,
-        labelTextStyle: { color: colors.muted, width: 60 },
-      }))
-    : [];
+  const formattedData = data.map((item, index) => ({
+    originalValue: item.totalBalance,
+    date: item.date,
+    label: index % dayToLabel === 0 ? format(new Date(item.date), "dd MMM") : undefined,
+    labelTextStyle: { color: colors.muted, width: 60 },
+  }));
 
-  const { maxValue, offsetData, yAxisLabelTexts, sections, zeroRuleIndex } = useMemo(() => {
-    return getHistoryChartData(formattedData, decimal);
-  }, [formattedData]);
+  const { maxValue, offsetData, yAxisLabelTexts, sections, zeroRuleIndex } = getHistoryChartData(
+    formattedData,
+    decimal,
+  );
 
   const rulesConfigArray = Array.from({ length: sections }, (_, i) =>
     i === zeroRuleIndex

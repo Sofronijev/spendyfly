@@ -1,11 +1,10 @@
-import colors from "constants/colors";
 import { useAppTheme } from "./ThemeContext";
 import MaterialIcons from "@react-native-vector-icons/material-icons/static";
 
 export const useThemeSwitcher = () => {
   const { themeMode, setThemeMode, theme } = useAppTheme();
 
-  const themeModes: Array<"light" | "dark" | "auto"> = ["light", "dark", "auto"];
+  const themeModes: ("light" | "dark" | "auto")[] = ["light", "dark", "auto"];
 
   const changeTheme = () => {
     const currentIndex = themeModes.indexOf(themeMode);

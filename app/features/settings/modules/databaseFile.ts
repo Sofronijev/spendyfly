@@ -139,7 +139,7 @@ export const isDatabaseReadable = async (database: SQLiteDatabase) => {
   try {
     await database.getFirstAsync("SELECT 1 FROM sqlite_master LIMIT 1;");
     return true;
-  } catch (error) {
+  } catch {
     return false;
   }
 };
@@ -216,7 +216,7 @@ const assertSpendyFlyDatabase = async (database: SQLiteDatabase) => {
       "SELECT name FROM sqlite_master WHERE type = 'table';",
     );
     tables = new Set(rows.map((row) => row.name));
-  } catch (error) {
+  } catch {
     throw new DatabaseFileError("That file is not a database file.");
   }
 

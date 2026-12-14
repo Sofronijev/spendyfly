@@ -7,10 +7,18 @@ on:
 
 permissions:
   contents: read
+  pull-requests: write
 
 jobs:
   checks:
     runs-on: ubuntu-latest
+    env:
+      # Plain logs for the PR comment (tools force colors on GitHub Actions)
+      FORCE_COLOR: 0
+    defaults:
+      run:
+        # Explicit bash adds pipefail, so `| tee` keeps the command's exit code
+        shell: bash
     steps:
       - uses: actions/checkout@v7
 
@@ -20,26 +28,101 @@ jobs:
           cache: yarn
 
       - name: Install
-        run: yarn install --frozen-lockfile
+        id: install
+        run: yarn install --frozen-lockfile 2>&1 | tee install.log
 
+      # Each check runs even if an earlier one failed, so the comment covers all of them
       - name: Typecheck
-        run: yarn tsc --noEmit
+        id: typecheck
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: yarn tsc --noEmit 2>&1 | tee typecheck.log
+
+      - name: Lint
+        id: lint
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: yarn -s eslint . --format ./scripts/eslint-ci-formatter.js 2>&1 | tee lint.log
 
       - name: Unit tests
-        run: yarn test
+        id: tests
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: yarn test 2>&1 | tee tests.log
 
       - name: Migrations in sync
+        id: migrations
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
-          yarn db:generate
-          if [ -n "$(git status --porcelain drizzle/)" ]; then
-            echo "::error::db/schema.ts changed without a migration. Run 'yarn db:generate' and commit the result."
-            git status --porcelain drizzle/
-            exit 1
-          fi
+          {
+            yarn db:generate
+            if [ -n "$(git status --porcelain drizzle/)" ]; then
+              echo "::error::db/schema.ts changed without a migration. Run 'yarn db:generate' and commit the result."
+              git status --porcelain drizzle/
+              exit 1
+            fi
+          } 2>&1 | tee migrations.log
 
-      - name: List @ts-expect-error
+      - name: Build report
+        if: ${{ !cancelled() }}
         run: |
-          grep -rn --include='*.ts' --include='*.tsx' '@ts-expect-error' app db App.tsx 2>/dev/null |
-            while IFS=: read -r file line text; do
-              echo "::warning file=$file,line=$line::${text#"${text%%[![:space:]]*}"}"
-            done
+          section() {
+            local icon='✅'
+            [ "$2" = failure ] && icon='❌'
+            [ "$2" = skipped ] && icon='⏭️'
+            [ "$2" = warning ] && icon='⚠️'
+            echo "### $icon $1"
+            if [ -s "$3" ]; then
+              echo "<details$([ "$2" = failure ] && echo ' open')><summary>Output</summary>"
+              echo
+              # Logs go in a code block, markdown output (5th arg) is shown as is
+              local fence='```'
+              [ "$5" = markdown ] && fence=''
+              echo "$fence"
+              [ "$(wc -c < "$3")" -gt "$4" ] && echo '… (truncated, full log in the workflow run)'
+              tail -c "$4" "$3"
+              echo
+              echo "$fence"
+              echo '</details>'
+            fi
+            echo
+          }
+          run_link='[Workflow run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})'
+          # Warnings don't fail the step; the formatter's first line is "**N errors, M warnings**"
+          lint_title=Lint
+          lint_outcome='${{ steps.lint.outcome }}'
+          lint_warnings=$(head -n 1 lint.log 2>/dev/null | grep -oE '\b[1-9][0-9]* warnings?' || true)
+          if [ "$lint_outcome" = success ] && [ -n "$lint_warnings" ]; then
+            lint_title="Lint - $lint_warnings"
+            lint_outcome=warning
+          fi
+          # Each comment has GitHub's 65 KB limit, the byte limits per section stay under it
+          {
+            echo '## Code quality'
+            echo
+            echo "$run_link"
+            echo
+            section Typecheck '${{ steps.typecheck.outcome }}' typecheck.log 25000
+            section "$lint_title" "$lint_outcome" lint.log 35000 markdown
+          } > code-quality.md
+          {
+            echo '## Checks'
+            echo
+            echo "$run_link"
+            echo
+            section Install '${{ steps.install.outcome }}' install.log 20000
+            section 'Unit tests' '${{ steps.tests.outcome }}' tests.log 25000
+            section 'Migrations in sync' '${{ steps.migrations.outcome }}' migrations.log 10000
+          } > checks.md
+          cat code-quality.md checks.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Comment code quality on PR
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        uses: marocchino/sticky-pull-request-comment@v4
+        with:
+          header: code-quality
+          path: code-quality.md
+
+      - name: Comment checks on PR
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        uses: marocchino/sticky-pull-request-comment@v4
+        with:
+          header: checks
+          path: checks.md

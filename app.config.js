@@ -52,6 +52,9 @@ export default {
         projectId: '6928b3f1-f181-4c14-a110-d718064f777c',
       },
     },
+    experiments: {
+      reactCompiler: true,
+    },
     plugins: [
       'expo-secure-store',
       [

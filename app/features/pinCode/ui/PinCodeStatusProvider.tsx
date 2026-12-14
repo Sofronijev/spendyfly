@@ -27,7 +27,7 @@ export const PinCodeStatusContext = createContext<PinCodeStatusProps | null>(nul
 
 export const PinCodeStatusProvider: FC<PropsWithChildren> = ({ children }) => {
   const [pinVisible, setPinVisible] = useState<boolean>(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const backgroundTimestampRef = useRef<number | null>(null);
   const appState = useRef(AppState.currentState);
 
@@ -64,7 +64,6 @@ export const PinCodeStatusProvider: FC<PropsWithChildren> = ({ children }) => {
   }, []);
 
   useEffect(() => {
-    setIsLoading(true);
     getPinCode()
       .then((data) => {
         if (data) {

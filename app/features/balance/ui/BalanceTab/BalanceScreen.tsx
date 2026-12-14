@@ -6,7 +6,7 @@ import { ScrollView } from "react-native-gesture-handler";
 import RecentTransactions from "app/features/balance/ui/BalanceTab/RecentTransactions";
 import NullScreen from "components/NullScreen";
 import MonthlyBalance from "./MonthlyBalance";
-import { setStartingBalanceMutation, useGetSelectedWalletQuery } from "app/queries/wallets";
+import { useSetStartingBalanceMutation, useGetSelectedWalletQuery } from "app/queries/wallets";
 import { useActionSheet } from "components/ActionSheet/ActionSheetContext";
 import { SHEETS } from "components/ActionSheet/ActionSheetManager";
 import { startingBalanceStrings } from "constants/strings";
@@ -26,7 +26,7 @@ import { useFloatingTabBarSpace } from "app/navigation/useFloatingTabBarSpace";
 const BalanceScreen: React.FC = () => {
   const navigation = useAppNavigation();
   const { data: selectedWallet } = useGetSelectedWalletQuery();
-  const { setStartingBalance } = setStartingBalanceMutation();
+  const { setStartingBalance } = useSetStartingBalanceMutation();
   const { openSheet } = useActionSheet();
   const tStyles = useThemedStyles(styles);
   const hasStartingBalance = !!selectedWallet?.startingBalance;

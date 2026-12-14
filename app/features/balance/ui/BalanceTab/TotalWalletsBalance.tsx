@@ -60,16 +60,15 @@ const TotalWalletsBalance: FC = () => {
   const amountsHeight = useSharedValue(0);
 
   useEffect(() => {
-    visibility.value = withTiming(showTotalAmount ? 1 : 0, ANIMATION_CONFIG);
-  }, [showTotalAmount]);
+    visibility.set(withTiming(showTotalAmount ? 1 : 0, ANIMATION_CONFIG));
+  }, [showTotalAmount, visibility]);
 
-  const fadeStyle = useAnimatedStyle(() => ({ opacity: visibility.value }));
+  const fadeStyle = useAnimatedStyle(() => ({ opacity: visibility.get() }));
   // Animate to the measured height so the collapse moves for the whole duration.
-  const collapseStyle = useAnimatedStyle(() =>
-    amountsHeight.value
-      ? { height: visibility.value * amountsHeight.value, opacity: visibility.value }
-      : { opacity: visibility.value },
-  );
+  const collapseStyle = useAnimatedStyle(() => ({
+    height: visibility.get() * amountsHeight.get(),
+    opacity: visibility.get(),
+  }));
 
   const isSingleCurrency = walletsTotal.length === 1;
   const walletCountLabel = `${data.length} ${data.length === 1 ? "wallet" : "wallets"}`;
@@ -123,10 +122,11 @@ const TotalWalletsBalance: FC = () => {
           style={[styles.amountsCollapse, collapseStyle]}
           pointerEvents={showTotalAmount ? "auto" : "none"}
         >
-          {/* Plain View keeps its natural height while the parent shrinks, so the measurement stays correct */}
+          {/* Absolute, so the parent's animated height can't shrink what is measured */}
           <View
+            style={styles.amountsMeasure}
             onLayout={(e) => {
-              amountsHeight.value = e.nativeEvent.layout.height;
+              amountsHeight.set(e.nativeEvent.layout.height);
             }}
           >
             <ScrollView
@@ -189,6 +189,12 @@ const themedStyles = (theme: AppTheme) =>
     amountsCollapse: {
       marginHorizontal: -16,
       overflow: "hidden",
+    },
+    amountsMeasure: {
+      position: "absolute",
+      top: 0,
+      left: 0,
+      right: 0,
     },
     amountsList: {
       gap: 8,
