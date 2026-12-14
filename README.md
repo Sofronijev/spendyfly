@@ -60,6 +60,7 @@
 | Navigation | React Navigation v7 (stack, bottom tabs with a custom floating tab bar, modal screens) |
 | UI | Reanimated, Gesture Handler, Bottom Sheet, react-native-gifted-charts |
 | Testing | Jest (jest-expo), typed test data factories |
+| Code quality | ESLint (Expo config, React Hooks, TanStack Query rules) |
 | CI | GitHub Actions on every push and pull request |
 | Delivery | EAS Build, EAS Update (OTA), app variants for side-by-side installs |
 
@@ -98,9 +99,9 @@ A [GitHub Actions workflow](.github/workflows/ci.yml) runs on every push to `mas
 
 - **Install** with `--frozen-lockfile`, so a `package.json` change without an updated `yarn.lock` fails
 - **Typecheck** with `tsc --noEmit`
+- **Lint** with ESLint: Expo config (including React Hooks rules) plus TanStack Query rules. Every `@ts-expect-error` is a warning, so suppressed type errors stay visible on the pull request
 - **Unit tests** with `yarn test`
 - **Migrations in sync:** regenerates Drizzle migrations and fails if `db/schema.ts` changed without a committed migration, which would otherwise break the database on users' devices after an update
-- **`@ts-expect-error` list:** every suppressed type error shows up as a warning on the pull request, so none is forgotten
 
 ## Getting Started
 

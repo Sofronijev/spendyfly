@@ -20,6 +20,7 @@ yarn db:generate        # Generate Drizzle migrations from schema changes
 yarn db:customMigrate   # Generate custom migration file
 yarn test               # Run Jest tests once (jest-expo preset, TZ=Europe/Belgrade)
 yarn test:watch         # Run Jest in watch mode
+yarn lint               # Run ESLint (expo lint, config in eslint.config.js)
 ```
 
 Always run tests via `yarn test` / `yarn test:watch`, never `jest` / `npx jest` directly: tests need the `TZ` the scripts set.
