@@ -72,30 +72,44 @@ jobs:
               echo "<details$([ "$2" = failure ] && echo ' open')><summary>Output</summary>"
               echo
               echo '```'
-              # 5 sections x 12 KB stays under GitHub's 65 KB comment limit
-              [ "$(wc -c < "$3")" -gt 12000 ] && echo '… (truncated, full log in the workflow run)'
-              tail -c 12000 "$3"
+              [ "$(wc -c < "$3")" -gt "$4" ] && echo '… (truncated, full log in the workflow run)'
+              tail -c "$4" "$3"
               echo '```'
               echo '</details>'
             fi
             echo
           }
+          run_link='[Workflow run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})'
+          # Each comment has GitHub's 65 KB limit, the byte limits per section stay under it
           {
-            echo '## CI results'
+            echo '## Code quality'
             echo
-            echo '[Workflow run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})'
+            echo "$run_link"
             echo
-            section Install '${{ steps.install.outcome }}' install.log
-            section Typecheck '${{ steps.typecheck.outcome }}' typecheck.log
-            section Lint '${{ steps.lint.outcome }}' lint.log
-            section 'Unit tests' '${{ steps.tests.outcome }}' tests.log
-            section 'Migrations in sync' '${{ steps.migrations.outcome }}' migrations.log
-          } > ci-report.md
-          cat ci-report.md >> "$GITHUB_STEP_SUMMARY"
+            section Typecheck '${{ steps.typecheck.outcome }}' typecheck.log 25000
+            section Lint '${{ steps.lint.outcome }}' lint.log 35000
+          } > code-quality.md
+          {
+            echo '## Checks'
+            echo
+            echo "$run_link"
+            echo
+            section Install '${{ steps.install.outcome }}' install.log 20000
+            section 'Unit tests' '${{ steps.tests.outcome }}' tests.log 25000
+            section 'Migrations in sync' '${{ steps.migrations.outcome }}' migrations.log 10000
+          } > checks.md
+          cat code-quality.md checks.md >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Comment on PR
+      - name: Comment code quality on PR
         if: ${{ !cancelled() && github.event_name == 'pull_request' }}
         uses: marocchino/sticky-pull-request-comment@v4
         with:
-          header: ci-results
-          path: ci-report.md
+          header: code-quality
+          path: code-quality.md
+
+      - name: Comment checks on PR
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        uses: marocchino/sticky-pull-request-comment@v4
+        with:
+          header: checks
+          path: checks.md
