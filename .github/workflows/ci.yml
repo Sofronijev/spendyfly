@@ -40,7 +40,7 @@ jobs:
       - name: Lint
         id: lint
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: yarn lint 2>&1 | tee lint.log
+        run: yarn -s eslint . --format ./scripts/eslint-ci-formatter.js 2>&1 | tee lint.log
 
       - name: Unit tests
         id: tests
