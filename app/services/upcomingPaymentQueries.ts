@@ -217,7 +217,6 @@ export const getUpcomingPaymentById = async (id: number) => {
 };
 
 const REBUILD_TRIGGER_FIELDS = [
-  "name",
   "recurrence",
   "endDate",
   "firstDueDate",

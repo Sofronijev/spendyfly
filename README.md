@@ -84,7 +84,7 @@ yarn test      # all tests, in the Europe/Belgrade time zone
 yarn test:tz   # time zone sensitive tests again, in America/New_York
 ```
 
-170+ tests in two layers:
+Tests in two layers:
 
 **Unit tests** cover the logic that is easy to get wrong in a finance app:
 

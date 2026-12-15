@@ -38,13 +38,17 @@ export const insertUpcomingPayment = (values: Partial<NewUpcomingPayment> = {}) 
   );
 
 /** A due date of the payment, marked paid by the transaction like the app does when paying. */
-export const insertPaidInstance = (upcomingPaymentId: number, transactionId: number) => {
+export const insertPaidInstance = (
+  upcomingPaymentId: number,
+  transactionId: number,
+  dueDate = "2026-12-20T00:00:00+01:00",
+) => {
   const instanceId = idOf(
     db
       .insert(upcomingPaymentInstances)
       .values({
         upcomingPaymentId,
-        dueDate: "2026-12-20T00:00:00+01:00",
+        dueDate,
         status: "paid",
         paidAt: "2026-12-20T10:00:00.000Z",
       })
@@ -62,11 +66,14 @@ export const instanceStatus = (instanceId: number) =>
     .where(eq(upcomingPaymentInstances.id, instanceId))
     .get()?.status;
 
-export const insertPendingInstance = (upcomingPaymentId: number) =>
+export const insertPendingInstance = (
+  upcomingPaymentId: number,
+  dueDate = "2026-12-20T00:00:00+01:00",
+) =>
   idOf(
     db
       .insert(upcomingPaymentInstances)
-      .values({ upcomingPaymentId, dueDate: "2026-12-20T00:00:00+01:00" })
+      .values({ upcomingPaymentId, dueDate })
       .returning({ id: upcomingPaymentInstances.id })
       .get(),
   );

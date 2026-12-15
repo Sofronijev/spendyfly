@@ -117,7 +117,12 @@ export const useUpdateUpcomingPaymentMutation = () => {
   const { mutate, isPending, isError } = useMutation({
     mutationFn: ({ id, values }: { id: number; values: EditUpcomingPayment }) =>
       updateUpcomingPayment(id, values),
-    onSuccess: (_data, variables) => invalidateUpcomingPayments(clientQuery, variables.id),
+    onSuccess: (_data, variables) => {
+      invalidateUpcomingPayments(clientQuery, variables.id);
+      // Transaction rows and the pay screen show the payment's name
+      clientQuery.invalidateQueries({ queryKey: [queryKeys.transactions] });
+      clientQuery.invalidateQueries({ queryKey: [queryKeys.upcomingPaymentInstanceContext] });
+    },
   });
 
   return {
