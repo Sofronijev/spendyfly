@@ -1,6 +1,7 @@
 import * as Yup from "yup";
 import { Category, Type } from "db";
 import { MAX_AMOUNT } from "modules/numbers";
+import { validationStrings } from "constants/strings";
 
 export type TransactionFromInputs = {
   date: string;
@@ -18,7 +19,7 @@ export const transactionValidationSchema = Yup.object({
     .typeError("Please enter a valid number for the amount")
     .required("Please enter the transaction amount")
     .moreThan(0, "Amount must be greater than 0")
-    .max(MAX_AMOUNT, "Amount is too large")
+    .max(MAX_AMOUNT, validationStrings.amountTooLarge)
     .label("Amount"),
   category: Yup.object().required("Please choose a category").label("Category"),
   type: Yup.object()

@@ -2,6 +2,7 @@ import * as Yup from "yup";
 import { Category, Type } from "db";
 import { CUSTOM_INTERVAL_UNIT_VALUES, RECURRENCE_VALUES } from "db/schema";
 import { MAX_AMOUNT } from "modules/numbers";
+import { validationStrings } from "constants/strings";
 import { CustomIntervalUnit, Recurrence } from "./types";
 
 export type UpcomingPaymentFormInputs = {
@@ -24,7 +25,7 @@ export const upcomingPaymentValidationSchema = Yup.object({
   amount: Yup.number()
     .typeError("Please enter a valid number for the amount")
     .min(0, "Amount cannot be negative")
-    .max(MAX_AMOUNT, "Amount is too large")
+    .max(MAX_AMOUNT, validationStrings.amountTooLarge)
     .label("Amount"),
   category: Yup.object().required("Please choose a category").label("Category"),
   type: Yup.object().nullable().notRequired().label("Type"),

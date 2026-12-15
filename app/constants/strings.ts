@@ -66,6 +66,10 @@ export const numericKeyboardStrings = {
   tooLarge: "Amount is too large",
 };
 
+export const validationStrings = {
+  amountTooLarge: "Amount is too large",
+};
+
 export const changeBalanceStrings = {
   title: "Enter the correct balance",
   subtitle:
@@ -85,6 +89,35 @@ export const dialogStrings = {
 export const categoryStrings = {
   categoryPlaceholder: "Category name",
   newCategory: "New category",
+};
+
+const pluralS = (count: number) => (count === 1 ? "" : "s");
+
+export const deletionStrings = {
+  deleteTitle: (name: string) => `Delete "${name}"?`,
+  removeTitle: (name: string) => `Remove "${name}"?`,
+  cannotBeUndone: "This action cannot be undone.",
+  transactions: (count: number) => `${count} transaction${pluralS(count)}`,
+  upcomingPayments: (count: number) => `${count} upcoming payment${pluralS(count)}`,
+  paidUpcomingPayments: (count: number) => `${count} paid upcoming payment${pluralS(count)}`,
+  both: (transactions: string, upcomingPayments: string) =>
+    `${transactions} and ${upcomingPayments}`,
+  willBeDeleted: (records: string) => `${records} will be permanently deleted.`,
+  balancesWillChange: "Wallet balances will change.",
+  willShowUnpaid: (payments: string) => `${payments} will show as unpaid again.`,
+  transfersStay: "Transfers with your other wallets stay in those wallets.",
+  subcategoryRecords: (records: string, isSingle: boolean) => {
+    const them = isSingle ? "it" : "them";
+    return `${records} ${isSingle ? "uses" : "use"} this subcategory. Keep ${them} without a subcategory, or delete ${them}?`;
+  },
+  deletingMarksUnpaid: (payments: string, isSingle: boolean) =>
+    `Deleting ${isSingle ? "it" : "them"} marks ${payments} as unpaid again.`,
+  keepAll: "Keep all",
+  deleteAll: "Delete all",
+  keepTransactions: (count: number) => `Keep transaction${pluralS(count)}`,
+  deleteTransactions: (count: number) => `Delete transaction${pluralS(count)}`,
+  keepPayments: (count: number) => `Keep payment${pluralS(count)}`,
+  deletePayments: (count: number) => `Delete payment${pluralS(count)}`,
 };
 
 export const walletStrings = {

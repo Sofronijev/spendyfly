@@ -1,4 +1,9 @@
-import { alertButtonStrings, deleteUserDataStrings, logoutAlertStrings } from "constants/strings";
+import {
+  alertButtonStrings,
+  deleteUserDataStrings,
+  deletionStrings,
+  logoutAlertStrings,
+} from "constants/strings";
 import { Alert } from "react-native";
 import type { DeletionImpact } from "app/services/categoryQueries";
 import type { WalletDeletionImpact } from "app/services/walletQueries";
@@ -54,7 +59,7 @@ export const showDeleteWalletAlert = (
   onDelete: () => void,
 ) => {
   Alert.alert(
-    `Delete "${name}"?`,
+    deletionStrings.deleteTitle(name),
     walletDeletionMessage(impact),
     [
       { text: alertButtonStrings.cancel, style: "cancel" },
@@ -70,7 +75,7 @@ export const showDeleteCategoryAlert = (
   onDelete: () => void,
 ) => {
   Alert.alert(
-    `Delete "${name}"?`,
+    deletionStrings.deleteTitle(name),
     categoryDeletionMessage(impact),
     [
       { text: alertButtonStrings.cancel, style: "cancel" },
@@ -87,7 +92,7 @@ export const showRemoveSubcategoryAlert = (
 ) => {
   const buttons = subcategoryRemovalButtons(impact);
   Alert.alert(
-    `Remove "${name}"?`,
+    deletionStrings.removeTitle(name),
     subcategoryRemovalMessage(impact),
     [
       { text: alertButtonStrings.cancel, style: "cancel" },
