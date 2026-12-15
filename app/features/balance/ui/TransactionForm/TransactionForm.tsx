@@ -160,7 +160,7 @@ const TransactionForm: React.FC<Props> = ({ navigation, route }) => {
 
     const onDelete = () => {
       Keyboard.dismiss();
-      deleteTransactionAlert(onDeleteTransaction);
+      deleteTransactionAlert(onDeleteTransaction, editedTransaction.upcomingPayment != null);
     };
 
     navigation.setOptions({

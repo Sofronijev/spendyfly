@@ -12,8 +12,9 @@ export const handleTransactionError = (error: ResponseError) => {
   Alert.alert(transactionStrings.errorAdding, errorStrings.tryAgain);
 };
 
-export const deleteTransactionAlert = (onPress: () => void) => {
-  Alert.alert(transactionStrings.deleteTransaction, "", [
+export const deleteTransactionAlert = (onPress: () => void, paysUpcomingPayment: boolean) => {
+  const message = paysUpcomingPayment ? transactionStrings.deletePayingTransaction : "";
+  Alert.alert(transactionStrings.deleteTransaction, message, [
     {
       text: alertButtonStrings.cancel,
       style: "cancel",

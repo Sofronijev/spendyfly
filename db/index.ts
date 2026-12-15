@@ -61,7 +61,12 @@ export type Category = InferSelectModel<typeof schema.categories>;
 export type Type = InferSelectModel<typeof schema.types>;
 
 export type NewCategory = InferInsertModel<typeof schema.categories> & { types: EditType[] };
-export type EditCategory = Partial<Omit<NewCategory, "id">> & { id: number; types: EditType[] };
+export type EditCategory = Partial<Omit<NewCategory, "id">> & {
+  id: number;
+  types: EditType[];
+  /** Removed subcategories whose transactions and upcoming payments are deleted, not kept */
+  deleteRecordsOfTypeIds?: number[];
+};
 
 export type NewType = InferInsertModel<typeof schema.types>;
 export type EditType = Pick<NewType, "name" | "type"> & { id?: number | null };

@@ -15,6 +15,7 @@ export const alertButtonStrings = {
   cancel: "Cancel",
   delete: "Delete",
   confirm: "Confirm",
+  keep: "Keep",
 };
 
 export const dateAndTimeStrings = {
@@ -28,6 +29,8 @@ export const transactionStrings = {
   expenses: "Spending:",
   noTransaction: "Transaction does not exist",
   deleteTransaction: "Are you sure you want to delete this transaction?",
+  deletePayingTransaction:
+    "This transaction paid an upcoming payment, which will show as unpaid again.",
   errorAdding: "An error occurred while adding transaction",
   editTransaction: "Edit transaction",
   addTransaction: "Add transaction",

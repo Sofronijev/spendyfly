@@ -17,6 +17,7 @@ import {
   inArray,
   isNull,
   lt,
+  notInArray,
   or,
   SQL,
   sql,
@@ -393,6 +394,55 @@ export const restoreUpcomingPaymentInstance = async (instanceId: number) => {
 // loop in clearStaleFlag can run hundreds of iterations, so we never run it
 // inside the caller's transaction — the caller invokes it after commit.
 export type RecomputeStaleSignal = { clearStaleForPaymentId: number };
+
+/** Transactions and upcoming payments that a bulk delete (category, subcategory) removes. */
+export type DeletionScope = { transactions: SQL; upcomingPayments: SQL };
+
+// The foreign keys delete the links of deleted transactions without updating the status,
+// so these instances must go through recomputeInstanceStatus after the delete.
+export const findInstancesLosingPayment = async (executor: DbExecutor, scope: DeletionScope) => {
+  const deletedTransactionIds = executor
+    .select({ id: transactions.id })
+    .from(transactions)
+    .where(scope.transactions);
+  const deletedPaymentIds = executor
+    .select({ id: upcomingPayments.id })
+    .from(upcomingPayments)
+    .where(scope.upcomingPayments);
+
+  const rows = await executor
+    .selectDistinct({ id: upcomingPaymentInstances.id, status: upcomingPaymentInstances.status })
+    .from(upcomingPaymentContributions)
+    .innerJoin(
+      upcomingPaymentInstances,
+      eq(upcomingPaymentInstances.id, upcomingPaymentContributions.instanceId),
+    )
+    .where(
+      and(
+        inArray(upcomingPaymentContributions.transactionId, deletedTransactionIds),
+        notInArray(upcomingPaymentInstances.upcomingPaymentId, deletedPaymentIds),
+      ),
+    );
+
+  const ids = rows.map((row) => row.id);
+  const stillPaid = ids.length
+    ? await executor
+        .selectDistinct({ id: upcomingPaymentContributions.instanceId })
+        .from(upcomingPaymentContributions)
+        .where(
+          and(
+            inArray(upcomingPaymentContributions.instanceId, ids),
+            notInArray(upcomingPaymentContributions.transactionId, deletedTransactionIds),
+          ),
+        )
+    : [];
+  const stillPaidIds = new Set(stillPaid.map((row) => row.id));
+
+  return {
+    instanceIds: ids,
+    unpaidCount: rows.filter((row) => row.status === "paid" && !stillPaidIds.has(row.id)).length,
+  };
+};
 
 export const recomputeInstanceStatus = async (
   instanceId: number,

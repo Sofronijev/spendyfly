@@ -1,5 +1,7 @@
 import { alertButtonStrings, deleteUserDataStrings, logoutAlertStrings } from "constants/strings";
 import { Alert } from "react-native";
+import type { DeletionImpact } from "app/services/categoryQueries";
+import { categoryDeletionMessage, subcategoryRemovalMessage } from "./categoryDeletion";
 
 export const showLogoutAlert = (onLogout: () => void) => {
   Alert.alert(
@@ -40,11 +42,35 @@ export const showDeleteUserDataALert = (onDelete: () => void) => {
   );
 };
 
-export const showDeleteCategoryAlert = (onDelete: () => void) => {
+export const showDeleteCategoryAlert = (
+  name: string,
+  impact: DeletionImpact,
+  onDelete: () => void,
+) => {
   Alert.alert(
-    "Delete this category?",
-    "All transactions related to this category will be permanently deleted. This action cannot be undone.",
-    [{ text: "Cancel" }, { onPress: onDelete, text: "Delete", style: "destructive" }],
-    { cancelable: true }
+    `Delete "${name}"?`,
+    categoryDeletionMessage(impact),
+    [
+      { text: alertButtonStrings.cancel, style: "cancel" },
+      { onPress: onDelete, text: alertButtonStrings.delete, style: "destructive" },
+    ],
+    { cancelable: true },
+  );
+};
+
+export const showRemoveSubcategoryAlert = (
+  name: string,
+  impact: DeletionImpact,
+  { onKeep, onDelete }: { onKeep: () => void; onDelete: () => void },
+) => {
+  Alert.alert(
+    `Remove "${name}"?`,
+    subcategoryRemovalMessage(impact),
+    [
+      { text: alertButtonStrings.cancel, style: "cancel" },
+      { onPress: onKeep, text: alertButtonStrings.keep },
+      { onPress: onDelete, text: alertButtonStrings.delete, style: "destructive" },
+    ],
+    { cancelable: true },
   );
 };

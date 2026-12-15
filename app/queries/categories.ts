@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "./index";
+import { invalidateUpcomingPayments } from "./upcomingPayments";
 import {
   addCategory,
   deleteCategory,
@@ -38,28 +39,30 @@ export const useGetCategories = () => {
   };
 };
 
+const invalidateCategoryRecords = async (clientQuery: ReturnType<typeof useQueryClient>) => {
+  invalidateUpcomingPayments(clientQuery);
+  clientQuery.invalidateQueries({ queryKey: [queryKeys.transactionId] });
+  // Rows look up categoriesById, so every cached row, inactive too, must refetch before categories
+  await Promise.all(
+    [
+      queryKeys.transactions,
+      queryKeys.monthlyBalance,
+      queryKeys.monthlyGraph,
+      queryKeys.wallets,
+      queryKeys.totalBalanceHistory,
+    ].map((key) => clientQuery.invalidateQueries({ queryKey: [key], refetchType: "all" }))
+  );
+  await Promise.all([
+    clientQuery.invalidateQueries({ queryKey: [queryKeys.categories] }),
+    clientQuery.invalidateQueries({ queryKey: [queryKeys.types] }),
+  ]);
+};
+
 export const useDeleteCategoryMutation = () => {
   const clientQuery = useQueryClient();
   const { mutate, isPending, isError } = useMutation({
     mutationFn: (id: number) => deleteCategory(id),
-    onSuccess: () => {
-      clientQuery.invalidateQueries({
-        queryKey: [queryKeys.transactions],
-      });
-      clientQuery.invalidateQueries({ queryKey: [queryKeys.categories] });
-      clientQuery.invalidateQueries({
-        queryKey: [queryKeys.monthlyBalance],
-      });
-      clientQuery.invalidateQueries({
-        queryKey: [queryKeys.monthlyGraph],
-      });
-      clientQuery.invalidateQueries({
-        queryKey: [queryKeys.wallets],
-      });
-      clientQuery.invalidateQueries({
-        queryKey: [queryKeys.totalBalanceHistory],
-      });
-    },
+    onSuccess: () => invalidateCategoryRecords(clientQuery),
   });
 
   return {
@@ -88,9 +91,7 @@ export const useEditCategoryMutation = () => {
   const clientQuery = useQueryClient();
   const { mutate, isPending, isError } = useMutation({
     mutationFn: (data: EditCategory) => editCategory(data),
-    onSuccess: () => {
-      clientQuery.invalidateQueries({ queryKey: [queryKeys.categories] });
-    },
+    onSuccess: () => invalidateCategoryRecords(clientQuery),
   });
   return {
     editCategory: mutate,

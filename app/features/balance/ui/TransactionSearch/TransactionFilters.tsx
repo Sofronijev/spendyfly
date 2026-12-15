@@ -8,11 +8,8 @@ import { useActionSheet } from "components/ActionSheet/ActionSheetContext";
 import { SHEETS } from "components/ActionSheet/ActionSheetManager";
 import { useGetCategories } from "app/queries/categories";
 import { SafeAreaView } from "react-native-safe-area-context";
-import {
-  SelectedCategories,
-  SelectedTypes,
-  useTransactionFilters,
-} from "./context/TransactionFiltersContext";
+import { useTransactionFilters } from "./context/TransactionFiltersContext";
+import { SelectedCategories, SelectedTypes } from "app/features/balance/modules/transactionFilters";
 import { objectKeys } from "modules/utils";
 import { dialogStrings } from "constants/strings";
 import { useNavigation } from "@react-navigation/native";
