@@ -17,11 +17,7 @@ import {
 import { RouteProp } from "@react-navigation/native";
 import Ionicons from "@react-native-vector-icons/ionicons/static";
 import HeaderIcon from "components/Header/HeaderIcon";
-import {
-  deleteTransactionAlert,
-  formatFormAmountValue,
-  handleTransactionError,
-} from "../../modules/transaction";
+import { deleteTransactionAlert, formatFormAmountValue } from "../../modules/transaction";
 import { transactionStrings } from "constants/strings";
 import CustomButton from "components/CustomButton";
 import WalletPicker from "./WalletPicker";
@@ -148,19 +144,15 @@ const TransactionForm: React.FC<Props> = ({ navigation, route }) => {
     if (!editedTransaction) return;
 
     const onDeleteTransaction = () => {
-      try {
-        if (editTransactionId) {
-          deleteTransaction(editTransactionId);
-        }
-        navigation.goBack();
-      } catch (error) {
-        handleTransactionError(error);
+      if (editTransactionId) {
+        deleteTransaction(editTransactionId);
       }
+      navigation.goBack();
     };
 
     const onDelete = () => {
       Keyboard.dismiss();
-      deleteTransactionAlert(onDeleteTransaction);
+      deleteTransactionAlert(onDeleteTransaction, editedTransaction.upcomingPayment != null);
     };
 
     navigation.setOptions({

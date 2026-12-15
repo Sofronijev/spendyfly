@@ -17,6 +17,7 @@ import {
   inArray,
   isNull,
   lt,
+  notInArray,
   or,
   SQL,
   sql,
@@ -54,12 +55,8 @@ const BACKFILL_CAP: Record<Recurrence, number> = {
   custom: 3,
 };
 
-const countFuturePending = async (
-  upcomingPaymentId: number,
-  todayIso: string,
-  executor: DbExecutor,
-) => {
-  const [row] = await executor
+const countFuturePending = (upcomingPaymentId: number, todayIso: string, executor: DbExecutor) => {
+  const row = executor
     .select({ count: sql<number>`COUNT(*)`.mapWith(Number) })
     .from(upcomingPaymentInstances)
     .where(
@@ -68,39 +65,46 @@ const countFuturePending = async (
         eq(upcomingPaymentInstances.status, "pending"),
         gte(upcomingPaymentInstances.dueDate, todayIso),
       ),
-    );
+    )
+    .get();
   return row?.count ?? 0;
 };
 
-const insertNextInstance = async (
-  upcomingPaymentId: number,
-  executor: DbExecutor,
-): Promise<{ dueDate: string } | null> => {
-  const [payment] = await executor
-    .select()
-    .from(upcomingPayments)
-    .where(eq(upcomingPayments.id, upcomingPaymentId));
-  if (!payment || !payment.isActive) return null;
-
-  const [latest] = await executor
+const getLatestDueDate = (upcomingPaymentId: number, executor: DbExecutor) =>
+  executor
     .select({ dueDate: upcomingPaymentInstances.dueDate })
     .from(upcomingPaymentInstances)
     .where(eq(upcomingPaymentInstances.upcomingPaymentId, upcomingPaymentId))
     .orderBy(desc(upcomingPaymentInstances.dueDate))
-    .limit(1);
-  if (!latest) return null;
+    .limit(1)
+    .get()?.dueDate;
 
-  const nextDueDate = getNextDueDate(payment, latest.dueDate);
+const insertNextInstance = (
+  upcomingPaymentId: number,
+  executor: DbExecutor,
+): { dueDate: string } | null => {
+  const payment = executor
+    .select()
+    .from(upcomingPayments)
+    .where(eq(upcomingPayments.id, upcomingPaymentId))
+    .get();
+  if (!payment || !payment.isActive) return null;
+
+  const latestDueDate = getLatestDueDate(upcomingPaymentId, executor);
+  if (!latestDueDate) return null;
+
+  const nextDueDate = getNextDueDate(payment, latestDueDate);
   if (!nextDueDate) return null;
 
-  await executor
+  executor
     .insert(upcomingPaymentInstances)
     .values({
       upcomingPaymentId,
       dueDate: nextDueDate,
       expectedAmount: payment.amount ?? null,
     })
-    .onConflictDoNothing();
+    .onConflictDoNothing()
+    .run();
 
   return { dueDate: nextDueDate };
 };
@@ -108,11 +112,8 @@ const insertNextInstance = async (
 // Generates instances forward until we have WINDOW_SIZE pending future instances
 // or hit endDate. If we're catching up from far in the past, stops at BACKFILL_CAP
 // past iterations and sets staleSince. Safe to call repeatedly — no-op once full.
-export const ensureWindow = async (
-  upcomingPaymentId: number,
-  executor: DbExecutor = db,
-): Promise<void> => {
-  const [payment] = await executor
+export const ensureWindow = (upcomingPaymentId: number, executor: DbExecutor = db): void => {
+  const payment = executor
     .select({
       id: upcomingPayments.id,
       isActive: upcomingPayments.isActive,
@@ -120,7 +121,8 @@ export const ensureWindow = async (
       recurrence: upcomingPayments.recurrence,
     })
     .from(upcomingPayments)
-    .where(eq(upcomingPayments.id, upcomingPaymentId));
+    .where(eq(upcomingPayments.id, upcomingPaymentId))
+    .get();
   if (!payment || !payment.isActive || payment.staleSince != null) return;
 
   const todayIso = getTodayIsoThreshold();
@@ -131,47 +133,47 @@ export const ensureWindow = async (
   const maxIterations = windowSize + backfillCap + 1;
 
   for (let i = 0; i < maxIterations; i++) {
-    const count = await countFuturePending(upcomingPaymentId, todayIso, executor);
+    const count = countFuturePending(upcomingPaymentId, todayIso, executor);
     if (count >= windowSize) return;
 
-    const [latest] = await executor
-      .select({ dueDate: upcomingPaymentInstances.dueDate })
-      .from(upcomingPaymentInstances)
-      .where(eq(upcomingPaymentInstances.upcomingPaymentId, upcomingPaymentId))
-      .orderBy(desc(upcomingPaymentInstances.dueDate))
-      .limit(1);
-    if (!latest) return;
+    const latestDueDate = getLatestDueDate(upcomingPaymentId, executor);
+    if (!latestDueDate) return;
 
-    if (latest.dueDate < todayIso) {
+    if (latestDueDate < todayIso) {
       if (backfillSteps >= backfillCap) {
-        await executor
+        executor
           .update(upcomingPayments)
           .set({ staleSince: new Date().toISOString() })
-          .where(eq(upcomingPayments.id, upcomingPaymentId));
+          .where(eq(upcomingPayments.id, upcomingPaymentId))
+          .run();
         return;
       }
       backfillSteps++;
     }
 
-    const inserted = await insertNextInstance(upcomingPaymentId, executor);
+    const inserted = insertNextInstance(upcomingPaymentId, executor);
     if (!inserted) return;
   }
 };
 
 export const addUpcomingPayment = async (payment: NewUpcomingPayment): Promise<void> => {
-  const paymentId = await db.transaction(async (tx) => {
-    const [insertedPayment] = await tx.insert(upcomingPayments).values(payment).returning();
+  db.transaction((tx) => {
+    const insertedPayment = tx
+      .insert(upcomingPayments)
+      .values(payment)
+      .returning({ id: upcomingPayments.id })
+      .get();
 
-    await tx.insert(upcomingPaymentInstances).values({
-      upcomingPaymentId: insertedPayment.id,
-      dueDate: payment.firstDueDate,
-      expectedAmount: payment.amount ?? null,
-    });
+    tx.insert(upcomingPaymentInstances)
+      .values({
+        upcomingPaymentId: insertedPayment.id,
+        dueDate: payment.firstDueDate,
+        expectedAmount: payment.amount ?? null,
+      })
+      .run();
 
-    return insertedPayment.id;
+    ensureWindow(insertedPayment.id, tx);
   });
-
-  await ensureWindow(paymentId);
 };
 
 export const getUpcomingPaymentById = async (id: number) => {
@@ -215,7 +217,6 @@ export const getUpcomingPaymentById = async (id: number) => {
 };
 
 const REBUILD_TRIGGER_FIELDS = [
-  "name",
   "recurrence",
   "endDate",
   "firstDueDate",
@@ -243,47 +244,53 @@ export const updateUpcomingPayment = async (
     return incoming !== existing[field];
   });
 
-  await db.update(upcomingPayments).set(safeValues).where(eq(upcomingPayments.id, id));
+  db.transaction((tx) => {
+    tx.update(upcomingPayments).set(safeValues).where(eq(upcomingPayments.id, id)).run();
 
-  if (!needsRebuild) return;
+    if (!needsRebuild) return;
 
-  // User is actively editing the schedule, so the "abandoned?" flag no longer
-  // applies. Clear it before rebuild, otherwise ensureWindow would no-op and
-  // leave the payment with zero pending instances.
-  await db.update(upcomingPayments).set({ staleSince: null }).where(eq(upcomingPayments.id, id));
+    // User is actively editing the schedule, so the "abandoned?" flag no longer
+    // applies. Clear it before rebuild, otherwise ensureWindow would no-op and
+    // leave the payment with zero pending instances.
+    tx.update(upcomingPayments).set({ staleSince: null }).where(eq(upcomingPayments.id, id)).run();
 
-  const [updatedPayment] = await db
-    .select()
-    .from(upcomingPayments)
-    .where(eq(upcomingPayments.id, id));
-  if (!updatedPayment) return;
+    const updatedPayment = tx
+      .select()
+      .from(upcomingPayments)
+      .where(eq(upcomingPayments.id, id))
+      .get();
+    if (!updatedPayment) return;
 
-  // Drop all pending instances so they get regenerated under the new schedule.
-  // Paid/canceled instances are settled history and stay put.
-  await db
-    .delete(upcomingPaymentInstances)
-    .where(
-      and(
-        eq(upcomingPaymentInstances.upcomingPaymentId, id),
-        eq(upcomingPaymentInstances.status, "pending"),
-      ),
-    );
+    // Drop all pending instances so they get regenerated under the new schedule.
+    // Paid/canceled instances are settled history and stay put.
+    tx.delete(upcomingPaymentInstances)
+      .where(
+        and(
+          eq(upcomingPaymentInstances.upcomingPaymentId, id),
+          eq(upcomingPaymentInstances.status, "pending"),
+        ),
+      )
+      .run();
 
-  // No settled history left → re-seed at firstDueDate so ensureWindow has an anchor.
-  const [anchor] = await db
-    .select({ id: upcomingPaymentInstances.id })
-    .from(upcomingPaymentInstances)
-    .where(eq(upcomingPaymentInstances.upcomingPaymentId, id))
-    .limit(1);
-  if (!anchor) {
-    await db.insert(upcomingPaymentInstances).values({
-      upcomingPaymentId: id,
-      dueDate: updatedPayment.firstDueDate,
-      expectedAmount: updatedPayment.amount ?? null,
-    });
-  }
+    // No settled history left → re-seed at firstDueDate so ensureWindow has an anchor.
+    const anchor = tx
+      .select({ id: upcomingPaymentInstances.id })
+      .from(upcomingPaymentInstances)
+      .where(eq(upcomingPaymentInstances.upcomingPaymentId, id))
+      .limit(1)
+      .get();
+    if (!anchor) {
+      tx.insert(upcomingPaymentInstances)
+        .values({
+          upcomingPaymentId: id,
+          dueDate: updatedPayment.firstDueDate,
+          expectedAmount: updatedPayment.amount ?? null,
+        })
+        .run();
+    }
 
-  await ensureWindow(id);
+    ensureWindow(id, tx);
+  });
 };
 
 export const softDeleteUpcomingPayment = async (id: number) => {
@@ -300,21 +307,22 @@ export const hardDeleteUpcomingPayment = async (
   id: number,
   cascadeTransactions: boolean,
 ): Promise<void> => {
-  await db.transaction(async (tx) => {
+  db.transaction((tx) => {
     if (cascadeTransactions) {
-      const linkedTxIds = await tx
+      const linkedTxIds = tx
         .select({ transactionId: upcomingPaymentContributions.transactionId })
         .from(upcomingPaymentContributions)
         .innerJoin(
           upcomingPaymentInstances,
           eq(upcomingPaymentInstances.id, upcomingPaymentContributions.instanceId),
         )
-        .where(eq(upcomingPaymentInstances.upcomingPaymentId, id));
+        .where(eq(upcomingPaymentInstances.upcomingPaymentId, id))
+        .all();
       for (const row of linkedTxIds) {
-        await tx.delete(transactions).where(eq(transactions.id, row.transactionId));
+        tx.delete(transactions).where(eq(transactions.id, row.transactionId)).run();
       }
     }
-    await tx.delete(upcomingPayments).where(eq(upcomingPayments.id, id));
+    tx.delete(upcomingPayments).where(eq(upcomingPayments.id, id)).run();
   });
 };
 
@@ -323,7 +331,7 @@ export const restoreUpcomingPayment = async (id: number): Promise<void> => {
     .update(upcomingPayments)
     .set({ isActive: true, staleSince: null })
     .where(eq(upcomingPayments.id, id));
-  await ensureWindow(id);
+  ensureWindow(id);
 };
 
 export const cancelUpcomingPaymentInstance = async (instanceId: number) => {
@@ -345,7 +353,7 @@ export const cancelUpcomingPaymentInstance = async (instanceId: number) => {
     );
 
   if (instance) {
-    await ensureWindow(instance.upcomingPaymentId);
+    ensureWindow(instance.upcomingPaymentId);
   }
 };
 
@@ -355,31 +363,35 @@ export const catchUpUpcomingPaymentInstances = async () => {
     .from(upcomingPayments)
     .where(and(eq(upcomingPayments.isActive, true), isNull(upcomingPayments.staleSince)));
 
-  await Promise.all(activePayments.map((p) => ensureWindow(p.id)));
+  for (const payment of activePayments) {
+    ensureWindow(payment.id);
+  }
 };
 
 // Caps catch-up so a long-stale daily payment doesn't issue thousands of round-trips
 // in a single tap.
 const CLEAR_STALE_CATCHUP_LIMIT = 365;
 
-export const clearStaleFlag = async (upcomingPaymentId: number, executor: DbExecutor = db) => {
-  // Reset stale flag first so insertNextInstance / ensureWindow won't skip.
-  await executor
-    .update(upcomingPayments)
-    .set({ staleSince: null })
-    .where(eq(upcomingPayments.id, upcomingPaymentId));
+export const clearStaleFlag = async (upcomingPaymentId: number) => {
+  db.transaction((tx) => {
+    // Reset stale flag first so insertNextInstance / ensureWindow won't skip.
+    tx.update(upcomingPayments)
+      .set({ staleSince: null })
+      .where(eq(upcomingPayments.id, upcomingPaymentId))
+      .run();
 
-  const todayIso = getTodayIsoThreshold();
+    const todayIso = getTodayIsoThreshold();
 
-  // Aggressive catch-up: the user explicitly confirmed they're still using it.
-  for (let i = 0; i < CLEAR_STALE_CATCHUP_LIMIT; i++) {
-    const inserted = await insertNextInstance(upcomingPaymentId, executor);
-    if (!inserted) break;
-    if (inserted.dueDate >= todayIso) break;
-  }
+    // Aggressive catch-up: the user explicitly confirmed they're still using it.
+    for (let i = 0; i < CLEAR_STALE_CATCHUP_LIMIT; i++) {
+      const inserted = insertNextInstance(upcomingPaymentId, tx);
+      if (!inserted) break;
+      if (inserted.dueDate >= todayIso) break;
+    }
 
-  // Then fill the forward window.
-  await ensureWindow(upcomingPaymentId, executor);
+    // Then fill the forward window.
+    ensureWindow(upcomingPaymentId, tx);
+  });
 };
 
 export const restoreUpcomingPaymentInstance = async (instanceId: number) => {
@@ -394,11 +406,62 @@ export const restoreUpcomingPaymentInstance = async (instanceId: number) => {
 // inside the caller's transaction — the caller invokes it after commit.
 export type RecomputeStaleSignal = { clearStaleForPaymentId: number };
 
-export const recomputeInstanceStatus = async (
+/** Transactions and upcoming payments that a bulk delete (category, subcategory) removes. */
+export type DeletionScope = { transactions: SQL; upcomingPayments: SQL };
+
+// The foreign keys delete the links of deleted transactions without updating the status,
+// so these instances must go through recomputeInstanceStatus after the delete.
+export const findInstancesLosingPayment = (executor: DbExecutor, scope: DeletionScope) => {
+  const deletedTransactionIds = executor
+    .select({ id: transactions.id })
+    .from(transactions)
+    .where(scope.transactions);
+  const deletedPaymentIds = executor
+    .select({ id: upcomingPayments.id })
+    .from(upcomingPayments)
+    .where(scope.upcomingPayments);
+
+  const rows = executor
+    .selectDistinct({ id: upcomingPaymentInstances.id, status: upcomingPaymentInstances.status })
+    .from(upcomingPaymentContributions)
+    .innerJoin(
+      upcomingPaymentInstances,
+      eq(upcomingPaymentInstances.id, upcomingPaymentContributions.instanceId),
+    )
+    .where(
+      and(
+        inArray(upcomingPaymentContributions.transactionId, deletedTransactionIds),
+        notInArray(upcomingPaymentInstances.upcomingPaymentId, deletedPaymentIds),
+      ),
+    )
+    .all();
+
+  const ids = rows.map((row) => row.id);
+  const stillPaid = ids.length
+    ? executor
+        .selectDistinct({ id: upcomingPaymentContributions.instanceId })
+        .from(upcomingPaymentContributions)
+        .where(
+          and(
+            inArray(upcomingPaymentContributions.instanceId, ids),
+            notInArray(upcomingPaymentContributions.transactionId, deletedTransactionIds),
+          ),
+        )
+        .all()
+    : [];
+  const stillPaidIds = new Set(stillPaid.map((row) => row.id));
+
+  return {
+    instanceIds: ids,
+    unpaidCount: rows.filter((row) => row.status === "paid" && !stillPaidIds.has(row.id)).length,
+  };
+};
+
+export const recomputeInstanceStatus = (
   instanceId: number,
-  executor: DbExecutor = db,
-): Promise<RecomputeStaleSignal | null> => {
-  const [instance] = await executor
+  executor: DbExecutor,
+): RecomputeStaleSignal | null => {
+  const instance = executor
     .select({
       upcomingPaymentId: upcomingPaymentInstances.upcomingPaymentId,
       status: upcomingPaymentInstances.status,
@@ -409,32 +472,36 @@ export const recomputeInstanceStatus = async (
       upcomingPayments,
       eq(upcomingPayments.id, upcomingPaymentInstances.upcomingPaymentId),
     )
-    .where(eq(upcomingPaymentInstances.id, instanceId));
+    .where(eq(upcomingPaymentInstances.id, instanceId))
+    .get();
   if (!instance) return null;
 
-  const [link] = await executor
+  const link = executor
     .select({ id: upcomingPaymentContributions.id })
     .from(upcomingPaymentContributions)
     .where(eq(upcomingPaymentContributions.instanceId, instanceId))
-    .limit(1);
+    .limit(1)
+    .get();
 
   const shouldBePaid = link != null;
 
   if (shouldBePaid && instance.status === "pending") {
-    await executor
+    executor
       .update(upcomingPaymentInstances)
       .set({ status: "paid", paidAt: new Date().toISOString() })
-      .where(eq(upcomingPaymentInstances.id, instanceId));
+      .where(eq(upcomingPaymentInstances.id, instanceId))
+      .run();
     if (instance.parentStaleSince != null) {
       return { clearStaleForPaymentId: instance.upcomingPaymentId };
     }
-    await ensureWindow(instance.upcomingPaymentId, executor);
+    ensureWindow(instance.upcomingPaymentId, executor);
   } else if (!shouldBePaid && instance.status === "paid") {
-    await executor
+    executor
       .update(upcomingPaymentInstances)
       .set({ status: "pending", paidAt: null })
-      .where(eq(upcomingPaymentInstances.id, instanceId));
-    await ensureWindow(instance.upcomingPaymentId, executor);
+      .where(eq(upcomingPaymentInstances.id, instanceId))
+      .run();
+    ensureWindow(instance.upcomingPaymentId, executor);
   }
   return null;
 };

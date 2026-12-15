@@ -20,6 +20,7 @@ yarn db:generate        # Generate Drizzle migrations from schema changes
 yarn db:customMigrate   # Generate custom migration file
 yarn test               # Run Jest tests once (jest-expo preset, TZ=Europe/Belgrade)
 yarn test:watch         # Run Jest in watch mode
+yarn test:tz            # Run only *.tz.test.ts, in TZ=America/New_York
 yarn lint               # Run ESLint on the whole repo, same as CI (config in eslint.config.js)
 ```
 

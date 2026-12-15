@@ -1,18 +1,14 @@
-import { CategoriesWithType } from "db";
 import { objectKeys } from "modules/utils";
 import { createContext, PropsWithChildren, useContext, useState } from "react";
+import { useGetCategories } from "app/queries/categories";
+import {
+  TransactionFilters as Filters,
+  withoutDeletedCategories,
+} from "app/features/balance/modules/transactionFilters";
 
 const initialFilters: Filters = {
   categories: {},
   types: {},
-};
-
-export type SelectedCategories = Record<CategoriesWithType["id"], boolean>;
-export type SelectedTypes = Record<number, Record<number, boolean>>;
-
-type Filters = {
-  categories: SelectedCategories;
-  types: SelectedTypes;
 };
 
 type TransactionFiltersContextType = {
@@ -28,9 +24,12 @@ const TransactionFiltersContext = createContext<TransactionFiltersContextType | 
 
 export const TransactionFiltersProvider: React.FC<PropsWithChildren> = ({ children }) => {
   const [savedFilters, setSavedFilters] = useState<Filters>(initialFilters);
+  const { categoriesById } = useGetCategories();
+  // Saved filters outlive the search screen, so a category can be deleted while selected
+  const filters = withoutDeletedCategories(savedFilters, categoriesById);
 
-  const hasCategories = objectKeys(savedFilters.categories).length > 0;
-  const hasTypes = Object.values(savedFilters.types).some((typesById) =>
+  const hasCategories = objectKeys(filters.categories).length > 0;
+  const hasTypes = Object.values(filters.types).some((typesById) =>
     Object.values(typesById).some(Boolean)
   );
   const filtersCounter = (hasCategories ? 1 : 0) + (hasTypes ? 1 : 0);
@@ -44,7 +43,7 @@ export const TransactionFiltersProvider: React.FC<PropsWithChildren> = ({ childr
   };
 
   const contextValue: TransactionFiltersContextType = {
-    filters: savedFilters,
+    filters,
     filtersCounter,
     applyFilters,
     resetFilters,

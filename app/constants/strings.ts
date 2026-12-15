@@ -2,6 +2,7 @@ export const errorStrings = {
   unknown: "Unknown error occurred",
   general: "An error occurred while getting data",
   tryAgain: "Please try again",
+  saveFailed: "Your change could not be saved",
   problem: "There was a problem with fulfilling request",
 };
 
@@ -26,9 +27,9 @@ export const transactionStrings = {
   available: "Available:",
   income: "Income:",
   expenses: "Spending:",
-  noTransaction: "Transaction does not exist",
   deleteTransaction: "Are you sure you want to delete this transaction?",
-  errorAdding: "An error occurred while adding transaction",
+  deletePayingTransaction:
+    "This transaction paid an upcoming payment, which will show as unpaid again.",
   editTransaction: "Edit transaction",
   addTransaction: "Add transaction",
   transactionSearch: "All transactions",
@@ -60,6 +61,13 @@ export const numericKeyboardStrings = {
   setAmount: "Set amount",
   confirm: "Confirm",
   amount: "Amount",
+  invalid: "Please enter a valid amount",
+  divideByZero: "Dividing by zero? Even your wallet can't do that.",
+  tooLarge: "Amount is too large",
+};
+
+export const validationStrings = {
+  amountTooLarge: "Amount is too large",
 };
 
 export const changeBalanceStrings = {
@@ -81,6 +89,35 @@ export const dialogStrings = {
 export const categoryStrings = {
   categoryPlaceholder: "Category name",
   newCategory: "New category",
+};
+
+const pluralS = (count: number) => (count === 1 ? "" : "s");
+
+export const deletionStrings = {
+  deleteTitle: (name: string) => `Delete "${name}"?`,
+  removeTitle: (name: string) => `Remove "${name}"?`,
+  cannotBeUndone: "This action cannot be undone.",
+  transactions: (count: number) => `${count} transaction${pluralS(count)}`,
+  upcomingPayments: (count: number) => `${count} upcoming payment${pluralS(count)}`,
+  paidUpcomingPayments: (count: number) => `${count} paid upcoming payment${pluralS(count)}`,
+  both: (transactions: string, upcomingPayments: string) =>
+    `${transactions} and ${upcomingPayments}`,
+  willBeDeleted: (records: string) => `${records} will be permanently deleted.`,
+  balancesWillChange: "Wallet balances will change.",
+  willShowUnpaid: (payments: string) => `${payments} will show as unpaid again.`,
+  transfersStay: "Transfers with your other wallets stay in those wallets.",
+  subcategoryRecords: (records: string, isSingle: boolean) => {
+    const them = isSingle ? "it" : "them";
+    return `${records} ${isSingle ? "uses" : "use"} this subcategory. Keep ${them} without a subcategory, or delete ${them}?`;
+  },
+  deletingMarksUnpaid: (payments: string, isSingle: boolean) =>
+    `Deleting ${isSingle ? "it" : "them"} marks ${payments} as unpaid again.`,
+  keepAll: "Keep all",
+  deleteAll: "Delete all",
+  keepTransactions: (count: number) => `Keep transaction${pluralS(count)}`,
+  deleteTransactions: (count: number) => `Delete transaction${pluralS(count)}`,
+  keepPayments: (count: number) => `Keep payment${pluralS(count)}`,
+  deletePayments: (count: number) => `Delete payment${pluralS(count)}`,
 };
 
 export const walletStrings = {

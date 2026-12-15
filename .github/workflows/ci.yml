@@ -47,6 +47,12 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: yarn test 2>&1 | tee tests.log
 
+      # *.tz.test.ts must pass in any time zone; yarn test covers Belgrade, this covers west of UTC
+      - name: Time zone tests
+        id: tests_tz
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: yarn test:tz 2>&1 | tee tests-tz.log
+
       - name: Migrations in sync
         id: migrations
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
@@ -109,6 +115,7 @@ jobs:
             echo
             section Install '${{ steps.install.outcome }}' install.log 20000
             section 'Unit tests' '${{ steps.tests.outcome }}' tests.log 25000
+            section 'Time zone tests (America/New_York)' '${{ steps.tests_tz.outcome }}' tests-tz.log 5000
             section 'Migrations in sync' '${{ steps.migrations.outcome }}' migrations.log 10000
           } > checks.md
           cat code-quality.md checks.md >> "$GITHUB_STEP_SUMMARY"

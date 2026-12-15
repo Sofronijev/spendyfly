@@ -1,6 +1,12 @@
 import React, { FC, PropsWithChildren, useRef, useState } from "react";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
-import { evaluateAmountInput } from "modules/calculator";
+import {
+  appendDecimal,
+  appendDigit,
+  appendOperator,
+  evaluateAmountInput,
+} from "modules/calculator";
+import baseColors from "constants/colors";
 import SheetModal from "../components/SheetModal";
 import Label from "components/Label";
 import { useGetNumberSeparatorQuery } from "app/queries/user";
@@ -66,8 +72,6 @@ const formatNumber = (rawValue: string, thousandsSeparator: string, decimalSepar
   );
 };
 
-const operators = ["+", "-", "*", "/"];
-
 const NumericKeyboard: FC<Props> = ({
   onSetAmount,
   initialValue,
@@ -86,6 +90,9 @@ const NumericKeyboard: FC<Props> = ({
 
   const [input, setInput] = useState<string>(setInitialValue(initialValue));
   const [prevInitialValue, setPrevInitialValue] = useState(initialValue);
+  const [failedSave, setFailedSave] = useState<{ input: string; message: string } | null>(null);
+  // The message goes away as soon as the input changes
+  const saveError = failedSave?.input === input ? failedSave.message : undefined;
 
   if (initialValue !== prevInitialValue) {
     setPrevInitialValue(initialValue);
@@ -94,36 +101,12 @@ const NumericKeyboard: FC<Props> = ({
 
   const onNumberPress = (value: string) => {
     tapHaptic();
-    setInput((prev) => {
-      const next = prev + value;
-
-      const lastPart = next.split(/[\+\-\*\/]/).pop() || "";
-
-      const decimalIndex = lastPart.indexOf(decimal);
-      if (decimalIndex !== -1) {
-        const decimalsCount = lastPart.length - 1 - decimalIndex;
-        if (decimalsCount > 2) return prev;
-      }
-
-      return next;
-    });
+    setInput((prev) => appendDigit(prev, value, decimal));
   };
 
   const addOperator = (operator: string) => {
     tapHaptic();
-    setInput((prev) => {
-      const last = prev.slice(-1);
-
-      if (!prev) {
-        return operator === "-" ? "-" : prev;
-      }
-
-      if (operators.includes(last)) {
-        return prev.slice(0, -1) + operator;
-      }
-
-      return prev + operator;
-    });
+    setInput((prev) => appendOperator(prev, operator));
   };
 
   const onBackSpace = () => {
@@ -133,25 +116,18 @@ const NumericKeyboard: FC<Props> = ({
 
   const onDecimal = () => {
     tapHaptic();
-
-    setInput((prev) => {
-      const lastNumber = prev.split(/[\+\-\*\/]/).pop() || "";
-
-      if (lastNumber.includes(decimal)) return prev;
-
-      if (prev === "" || prev === delimiter) {
-        return "0" + decimal;
-      } else {
-        return prev + decimal;
-      }
-    });
+    setInput((prev) => appendDecimal(prev, decimal));
   };
 
   const onSave = () => {
     const result = evaluateAmountInput(input, decimal);
+    if ("error" in result) {
+      setFailedSave({ input, message: numericKeyboardStrings[result.error] });
+      return;
+    }
 
     sheetRef?.current?.close();
-    onSetAmount(result);
+    onSetAmount(result.amount);
   };
 
   const rawButtons: { label?: string; icon?: FontAwesome5SolidIconName; onPress: () => void }[] = [
@@ -198,9 +174,13 @@ const NumericKeyboard: FC<Props> = ({
       <BottomSheetView style={{ flex: 1 }}>
         <SheetHeader title={title ?? numericKeyboardStrings.setAmount} subtitle={subtitle} />
         <View style={styles.container}>
-          <Label numberOfLines={2} style={styles.input}>
-            {formatNumber(input, delimiter, decimal)}
-          </Label>
+          <View>
+            <Label numberOfLines={2} style={styles.input}>
+              {formatNumber(input, delimiter, decimal)}
+            </Label>
+            {/* Always rendered so the sheet keeps its height when the message appears */}
+            <Label style={styles.saveError}>{saveError}</Label>
+          </View>
           <View style={styles.numbers}>
             {buttons.map((buttonRow, index) => (
               <View key={`${index}`} style={styles.row}>
@@ -236,6 +216,14 @@ const themeStyles = (theme: AppTheme) =>
       textAlign: "right",
       borderBottomWidth: 1,
       borderColor: theme.colors.border,
+    },
+    saveError: {
+      color: baseColors.error,
+      fontSize: 13,
+      lineHeight: 18,
+      minHeight: 18,
+      marginTop: 4,
+      textAlign: "right",
     },
     numbers: {
       backgroundColor: theme.colors.cardInner,

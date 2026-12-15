@@ -12,6 +12,7 @@ import {
   setWalletStartingBalance,
 } from "app/services/walletQueries";
 import { queryKeys } from "./index";
+import { invalidateUpcomingPayments } from "./upcomingPayments";
 
 export const useGetSelectedWalletQuery = () => {
   const { data, isLoading, isFetching, isError } = useQuery({
@@ -185,6 +186,9 @@ export const useDeleteWalletMutation = () => {
       clientQuery.invalidateQueries({ queryKey: [queryKeys.wallets] });
       clientQuery.invalidateQueries({ queryKey: [queryKeys.selectedWallet] });
       clientQuery.invalidateQueries({ queryKey: [queryKeys.transactions] });
+      clientQuery.invalidateQueries({ queryKey: [queryKeys.transactionId] });
+      clientQuery.invalidateQueries({ queryKey: [queryKeys.totalBalanceHistory] });
+      invalidateUpcomingPayments(clientQuery);
     },
   });
 

@@ -2,13 +2,13 @@ import { StyleSheet, TouchableOpacity, View } from "react-native";
 import React, { useState } from "react";
 import Label from "components/Label";
 import colors from "constants/colors";
-import { getMonthAndYear, monthYearFormat } from "modules/timeAndDate";
+import { getMonthAndYear, monthYearFormat, shiftMonth } from "modules/timeAndDate";
 import { formatDecimalDigits } from "modules/numbers";
 import AppActivityIndicator from "components/AppActivityIndicator";
 import MaterialCommunityIcons from "@react-native-vector-icons/material-design-icons/static";
 import FontAwesome from "@react-native-vector-icons/fontawesome/static";
 import { transactionStrings } from "constants/strings";
-import { addMonths, format, subMonths } from "date-fns";
+import { format } from "date-fns";
 import { useGetMonthlyBalanceQuery } from "app/queries/transactions";
 import { useGetSelectedWalletQuery } from "app/queries/wallets";
 import MonthlyChart from "../MonthlyChart";
@@ -16,9 +16,6 @@ import ShadowBoxView from "components/ShadowBoxView";
 import { useGetNumberSeparatorQuery } from "app/queries/user";
 import { AppTheme, useColors, useThemedStyles } from "app/theme/useThemedStyles";
 
-const MONTH_START_DAY = "01";
-
-const getMonthStartDate = (monthYeah: string) => new Date(`${monthYeah}-${MONTH_START_DAY}`);
 const getCurrentMonth = () => format(new Date(), monthYearFormat);
 
 const MonthlyBalance: React.FC = () => {
@@ -33,15 +30,11 @@ const MonthlyBalance: React.FC = () => {
   const formattedMonth = getMonthAndYear(selectedMonth);
 
   const addMonth = () => {
-    setSelectedMonth((monthYear) =>
-      format(addMonths(getMonthStartDate(monthYear), 1), monthYearFormat)
-    );
+    setSelectedMonth((monthYear) => shiftMonth(monthYear, 1));
   };
 
   const deductMonth = () => {
-    setSelectedMonth((monthYear) =>
-      format(subMonths(getMonthStartDate(monthYear), 1), monthYearFormat)
-    );
+    setSelectedMonth((monthYear) => shiftMonth(monthYear, -1));
   };
 
   const setCurrentMonth = () => {

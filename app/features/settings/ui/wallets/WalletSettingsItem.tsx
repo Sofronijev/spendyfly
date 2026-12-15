@@ -1,4 +1,4 @@
-import { View, StyleSheet, TouchableOpacity, Alert } from "react-native";
+import { View, StyleSheet, TouchableOpacity } from "react-native";
 import React from "react";
 import { formatDecimalDigits, roundDecimals } from "modules/numbers";
 import Label from "components/Label";
@@ -22,6 +22,8 @@ import { changeBalanceStrings, startingBalanceStrings } from "constants/strings"
 import { AppTheme, useColors, useThemedStyles } from "app/theme/useThemedStyles";
 import { addColorOpacity } from "modules/colorHelper";
 import ShadowBoxView from "components/ShadowBoxView";
+import { getWalletDeletionImpact } from "app/services/walletQueries";
+import { showDeleteWalletAlert } from "../../modules";
 
 type Props = {
   wallet: WalletType;
@@ -122,19 +124,9 @@ const WalletSettingsItem: React.FC<Props> = ({ wallet, canDeleteWallet }) => {
     );
   };
 
-  const onDeleteWallet = () => {
-    Alert.alert(
-      "Are you sure you want to delete this wallet?",
-      "All transactions and data related to it will be permanently deleted.",
-      [
-        { text: "Cancel" },
-        {
-          text: "Delete",
-          style: "destructive",
-          onPress: () => deleteWallet({ id: walletId }),
-        },
-      ],
-    );
+  const onDeleteWallet = async () => {
+    const impact = await getWalletDeletionImpact(walletId);
+    showDeleteWalletAlert(walletName, impact, () => deleteWallet({ id: walletId }));
   };
 
   return (

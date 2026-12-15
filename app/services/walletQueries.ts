@@ -1,10 +1,15 @@
 import { db } from "db";
-import { transactions, wallet } from "db/schema";
-import { eq, getTableColumns, sql, and, gte, lt } from "drizzle-orm";
+import { transactions, transfer, users, wallet } from "db/schema";
+import { eq, getTableColumns, sql, and, gte, lt, count, or, ne } from "drizzle-orm";
 import { addTransaction } from "./transactionQueries";
+import {
+  DeletionScope,
+  findInstancesLosingPayment,
+  recomputeInstanceStatus,
+} from "./upcomingPaymentQueries";
 import { formatIsoDate } from "modules/timeAndDate";
 import { CategoryNumber, typeIds } from "modules/categories";
-import { getSelectedWalletInfo, setSelectedWallet } from "./userQueries";
+import { MAX_AMOUNT } from "modules/numbers";
 import { addDays, format } from "date-fns";
 import { getBalanceHistoryRange } from "app/features/balance/modules/balanceHistory";
 
@@ -27,15 +32,22 @@ export const getAllWalletsWithBalance = () =>
       wallet.currencySymbol
     );
 
-export const setWalletStartingBalance = (walletId: number, amount: number) =>
-  db.update(wallet).set({ startingBalance: amount }).where(eq(wallet.walletId, walletId));
+const isValidAmount = (amount: number) => Math.abs(amount) <= MAX_AMOUNT;
 
-export const changeCurrentBalance = (
+export const setWalletStartingBalance = async (walletId: number, amount: number) => {
+  if (!isValidAmount(amount)) throw new Error(`Invalid starting balance: ${amount}`);
+  await db.update(wallet).set({ startingBalance: amount }).where(eq(wallet.walletId, walletId));
+};
+
+export const changeCurrentBalance = async (
   wallet_id: number,
   currentBalance: number,
   newBalance: number
 ) => {
   const balanceDifference = Number((newBalance - currentBalance).toFixed(2));
+  if (!isValidAmount(newBalance) || !Number.isFinite(balanceDifference)) {
+    throw new Error(`Invalid balance: ${newBalance}`);
+  }
   const isPositive = balanceDifference >= 0;
   const type = isPositive ? typeIds.transfer_received : typeIds.transfer_send;
 
@@ -66,16 +78,55 @@ export const createNewWallet = (walletName: string) => db.insert(wallet).values(
 export const setWalletName = (walletId: number, walletName: string) =>
   db.update(wallet).set({ walletName }).where(eq(wallet.walletId, walletId));
 
+// Upcoming payments don't belong to a wallet, so deleting one never deletes a payment
+const walletScope = (walletId: number): DeletionScope => ({
+  transactions: eq(transactions.wallet_id, walletId),
+  upcomingPayments: sql`false`,
+});
+
+export type WalletDeletionImpact = {
+  transactions: number;
+  transfers: number;
+  unpaidInstances: number;
+};
+
+export const getWalletDeletionImpact = async (walletId: number): Promise<WalletDeletionImpact> => {
+  const [transactionCount] = await db
+    .select({ count: count() })
+    .from(transactions)
+    .where(eq(transactions.wallet_id, walletId));
+  const [transferCount] = await db
+    .select({ count: count() })
+    .from(transfer)
+    .where(
+      and(
+        or(eq(transfer.fromWalletId, walletId), eq(transfer.toWalletId, walletId)),
+        ne(transfer.fromWalletId, transfer.toWalletId)
+      )
+    );
+  const { unpaidCount } = findInstancesLosingPayment(db, walletScope(walletId));
+
+  return {
+    transactions: transactionCount?.count ?? 0,
+    transfers: transferCount?.count ?? 0,
+    unpaidInstances: unpaidCount,
+  };
+};
+
 export const deleteWallet = async (walletId: number) => {
-  await db.transaction(async (trx) => {
-    await trx.delete(wallet).where(eq(wallet.walletId, walletId));
-    const selectedWallet = await getSelectedWalletInfo();
+  db.transaction((trx) => {
+    const { instanceIds } = findInstancesLosingPayment(trx, walletScope(walletId));
+    trx.delete(wallet).where(eq(wallet.walletId, walletId)).run();
+    for (const instanceId of instanceIds) {
+      recomputeInstanceStatus(instanceId, trx);
+    }
+    const user = trx.select({ selectedWalletId: users.selectedWalletId }).from(users).get();
 
     // if selected wallet is deleted, need to set new selected wallet from the ones in the db
-    if (selectedWallet?.selectedWalletId === walletId) {
-      const wallet = await trx.query.wallet.findFirst();
-      if (wallet) {
-        await setSelectedWallet(wallet.walletId);
+    if (user?.selectedWalletId === walletId) {
+      const nextWallet = trx.select({ walletId: wallet.walletId }).from(wallet).get();
+      if (nextWallet) {
+        trx.update(users).set({ selectedWalletId: nextWallet.walletId }).run();
       }
     }
   });

@@ -9,6 +9,7 @@ import Label from "components/Label";
 import TypeSelector from "app/features/balance/ui/TransactionForm/TypeSelector";
 import { useAppNavigation } from "navigation/routes";
 import { showDeleteCategoryAlert } from "../../modules";
+import { getCategoryDeletionImpact } from "app/services/categoryQueries";
 import { categoryStrings } from "constants/strings";
 import { addColorOpacity } from "modules/colorHelper";
 import { pressableOpacityStyle } from "modules/pressable";
@@ -24,8 +25,11 @@ const CategorySettings: React.FC = () => {
   const navigation = useAppNavigation();
   const { contentPaddingBottom } = useFloatingButtonSpace();
 
-  const onDeleteCategory = (id: number) => {
-    showDeleteCategoryAlert(() => deleteCategory(id));
+  const onDeleteCategory = async (id: number) => {
+    const category = categoriesById[id];
+    if (!category) return;
+    const impact = await getCategoryDeletionImpact(id);
+    showDeleteCategoryAlert(category.name, impact, () => deleteCategory(id));
   };
 
   const renderItem = ({ item }: { item: number }) => {

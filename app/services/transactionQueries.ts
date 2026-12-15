@@ -1,4 +1,4 @@
-import { addMonths, format } from "date-fns";
+import { shiftMonth } from "modules/timeAndDate";
 import { db, DbExecutor, NewTransaction, TransactionType } from "db";
 import {
   categories,
@@ -31,16 +31,12 @@ const transactionListColumns = {
   linkedPaymentName: upcomingPayments.name,
 };
 
-const findLinkedInstanceId = async (
-  executor: DbExecutor,
-  transactionId: number,
-): Promise<number | null> => {
-  const [row] = await executor
+const findLinkedInstanceId = (executor: DbExecutor, transactionId: number): number | null =>
+  executor
     .select({ instanceId: upcomingPaymentContributions.instanceId })
     .from(upcomingPaymentContributions)
-    .where(eq(upcomingPaymentContributions.transactionId, transactionId));
-  return row?.instanceId ?? null;
-};
+    .where(eq(upcomingPaymentContributions.transactionId, transactionId))
+    .get()?.instanceId ?? null;
 
 export const getTransactions = (walletId: number, limit?: number, offset?: number) => {
   const query = db
@@ -132,7 +128,7 @@ export const getInfiniteTransactions = async (
 
 export const getMonthlyBalance = async (walletId: number, date: string) => {
   const monthStart = `${date}-01`;
-  const nextMonthStart = format(addMonths(new Date(`${date}-01`), 1), "yyyy-MM-01");
+  const nextMonthStart = `${shiftMonth(date, 1)}-01`;
   return await db
     .select({
       expense:
@@ -160,7 +156,7 @@ export type GetMonthlyAmountsType = Awaited<ReturnType<typeof getMonthlyAmountsB
 
 export const getMonthlyAmountsByCategory = async (walletId: number, monthYear: string) => {
   const monthStart = `${monthYear}-01`;
-  const nextMonthStart = format(addMonths(new Date(monthStart), 1), "yyyy-MM-01");
+  const nextMonthStart = `${shiftMonth(monthYear, 1)}-01`;
 
   return await db
     .select({
@@ -215,16 +211,16 @@ export const addTransaction = async (
     return { touchedUpcoming: false };
   }
 
-  const signal = await db.transaction(async (tx) => {
-    const [inserted] = await tx
+  const signal = db.transaction((tx) => {
+    const inserted = tx
       .insert(transactions)
       .values(transaction)
-      .returning({ id: transactions.id });
+      .returning({ id: transactions.id })
+      .get();
 
-    await tx.insert(upcomingPaymentContributions).values({
-      instanceId: linkedUpcomingInstanceId,
-      transactionId: inserted.id,
-    });
+    tx.insert(upcomingPaymentContributions)
+      .values({ instanceId: linkedUpcomingInstanceId, transactionId: inserted.id })
+      .run();
 
     return recomputeInstanceStatus(linkedUpcomingInstanceId, tx);
   });
@@ -233,13 +229,13 @@ export const addTransaction = async (
 };
 
 export const deleteTransaction = async (id: number): Promise<TransactionWriteResult> => {
-  const { touchedUpcoming, signal } = await db.transaction(async (tx) => {
-    const priorInstanceId = await findLinkedInstanceId(tx, id);
+  const { touchedUpcoming, signal } = db.transaction((tx) => {
+    const priorInstanceId = findLinkedInstanceId(tx, id);
 
-    await tx.delete(transactions).where(eq(transactions.id, id));
+    tx.delete(transactions).where(eq(transactions.id, id)).run();
 
     const recomputed =
-      priorInstanceId != null ? await recomputeInstanceStatus(priorInstanceId, tx) : null;
+      priorInstanceId != null ? recomputeInstanceStatus(priorInstanceId, tx) : null;
     return { touchedUpcoming: priorInstanceId != null, signal: recomputed };
   });
   if (signal) await runDeferredStaleClears([signal]);
@@ -253,22 +249,21 @@ export const editTransaction = async (
 ): Promise<TransactionWriteResult> => {
   const newInstanceId = opts?.linkedUpcomingInstanceId ?? null;
 
-  const { touchedUpcoming, signals } = await db.transaction(async (tx) => {
-    const priorInstanceId = await findLinkedInstanceId(tx, id);
+  const { touchedUpcoming, signals } = db.transaction((tx) => {
+    const priorInstanceId = findLinkedInstanceId(tx, id);
 
-    await tx.update(transactions).set(data).where(eq(transactions.id, id));
+    tx.update(transactions).set(data).where(eq(transactions.id, id)).run();
 
     if (priorInstanceId !== newInstanceId) {
       if (priorInstanceId != null) {
-        await tx
-          .delete(upcomingPaymentContributions)
-          .where(eq(upcomingPaymentContributions.transactionId, id));
+        tx.delete(upcomingPaymentContributions)
+          .where(eq(upcomingPaymentContributions.transactionId, id))
+          .run();
       }
       if (newInstanceId != null) {
-        await tx.insert(upcomingPaymentContributions).values({
-          instanceId: newInstanceId,
-          transactionId: id,
-        });
+        tx.insert(upcomingPaymentContributions)
+          .values({ instanceId: newInstanceId, transactionId: id })
+          .run();
       }
     }
 
@@ -277,7 +272,7 @@ export const editTransaction = async (
     if (newInstanceId != null) toRecompute.add(newInstanceId);
     const collected: RecomputeStaleSignal[] = [];
     for (const iid of toRecompute) {
-      const s = await recomputeInstanceStatus(iid, tx);
+      const s = recomputeInstanceStatus(iid, tx);
       if (s) collected.push(s);
     }
 

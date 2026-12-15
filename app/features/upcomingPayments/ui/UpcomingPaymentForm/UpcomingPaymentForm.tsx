@@ -1,4 +1,4 @@
-import { Alert, Keyboard, Pressable, StyleSheet, View } from "react-native";
+import { Keyboard, Pressable, StyleSheet, View } from "react-native";
 import { pressableOpacityStyle } from "modules/pressable";
 import React, { useState } from "react";
 import { useMountTime } from "modules/useMountTime";
@@ -100,15 +100,10 @@ const UpcomingPaymentForm: React.FC<Props> = ({ navigation, route }) => {
         values.recurrence === "custom" ? values.customIntervalUnit : null,
     };
 
-    const onError = (err: unknown) => {
-      const message = err instanceof Error ? err.message : String(err);
-      Alert.alert("Could not save", message);
-    };
-
     if (isEditMode) {
       updateUpcomingPayment(
         { id: editId as number, values: payload },
-        { onSuccess: () => navigation.goBack(), onError }
+        { onSuccess: () => navigation.goBack() }
       );
     } else {
       addUpcomingPayment(payload, {
@@ -116,7 +111,6 @@ const UpcomingPaymentForm: React.FC<Props> = ({ navigation, route }) => {
           route.params?.fromManage
             ? navigation.popTo("ManageUpcomingPayments", { tab: "active" })
             : navigation.goBack(),
-        onError,
       });
     }
   };

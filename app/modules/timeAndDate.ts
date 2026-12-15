@@ -1,5 +1,5 @@
 import { dateAndTimeStrings } from "constants/strings";
-import { format, formatISO, isToday, isYesterday, parseISO } from "date-fns";
+import { addMonths, format, formatISO, isToday, isYesterday, parse, parseISO } from "date-fns";
 
 export const dateIsoFormat = "yyyy-MM-dd";
 export const dayAndMonthFormat = "dd MMM";
@@ -10,7 +10,13 @@ export const dueDateFormat = "E, d MMM";
 // Format used on the Drizzle SQLite db
 export const apiIsoFormat = "yyyy-MM-dd'T'HH:mm:ssXXX";
 
-export const getMonthAndYear = (date: Date | string) => format(new Date(date), "MMMM y");
+// new Date("2026-03") is UTC midnight, which is still February west of UTC
+export const parseMonth = (month: string) => parse(month, monthYearFormat, new Date());
+
+export const shiftMonth = (month: string, amount: number) =>
+  format(addMonths(parseMonth(month), amount), monthYearFormat);
+
+export const getMonthAndYear = (month: string) => format(parseMonth(month), "MMMM y");
 
 export const getMonth = (date: Date) => format(date, "MMMM");
 

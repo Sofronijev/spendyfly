@@ -37,7 +37,9 @@ import { IconSheetIcons } from "components/ActionSheet/IconSheet/icons";
 import HeaderIcon from "components/Header/HeaderIcon";
 import colors from "constants/colors";
 import AlertPrompt from "components/AlertPrompt";
-import { showDeleteCategoryAlert } from "../../modules";
+import { showDeleteCategoryAlert, showRemoveSubcategoryAlert } from "../../modules";
+import { hasRecords } from "../../modules/categoryDeletion";
+import { getCategoryDeletionImpact, getTypeDeletionImpact } from "app/services/categoryQueries";
 import { categorySchema, CategorySchema } from "../../modules/categoryFormValidation";
 import { addColorOpacity } from "modules/colorHelper";
 
@@ -65,6 +67,7 @@ const CategoryForm: React.FC<Props> = ({ navigation, route }) => {
 
   const categoryToEdit = editCategoryId ? categoriesById[editCategoryId] : null;
   const [hasSubmittedForm, setHasSubmittedForm] = useState(false);
+  const [deleteRecordsOfTypeIds, setDeleteRecordsOfTypeIds] = useState<number[]>([]);
   const styles = useThemedStyles(themedStyles);
   const { bottom } = useSafeAreaInsets();
   const { openSheet } = useActionSheet();
@@ -81,9 +84,10 @@ const CategoryForm: React.FC<Props> = ({ navigation, route }) => {
   useEffect(() => {
     if (!categoryToEdit || !editCategoryId) return;
 
-    const onDeleteCategory = () => {
+    const onDeleteCategory = async () => {
       Keyboard.dismiss();
-      showDeleteCategoryAlert(() => {
+      const impact = await getCategoryDeletionImpact(editCategoryId);
+      showDeleteCategoryAlert(categoryToEdit.name, impact, () => {
         deleteCategory(editCategoryId);
         navigation.goBack();
       });
@@ -112,6 +116,7 @@ const CategoryForm: React.FC<Props> = ({ navigation, route }) => {
       editCategory({
         ...requestData,
         id: editCategoryId,
+        deleteRecordsOfTypeIds,
       });
     } else {
       addCategory(requestData);
@@ -199,8 +204,7 @@ const CategoryForm: React.FC<Props> = ({ navigation, route }) => {
     });
   };
 
-  const onDeleteType = (id: number) => {
-    Keyboard.dismiss();
+  const removeType = (id: number) =>
     setFieldValue(
       "types",
       (values.types ?? []).filter((type) => {
@@ -209,6 +213,28 @@ const CategoryForm: React.FC<Props> = ({ navigation, route }) => {
         return typeId !== id;
       })
     );
+
+  const onDeleteType = async (id: number) => {
+    Keyboard.dismiss();
+    const savedType = values.types?.find((type) => type.id === id);
+    if (!savedType) {
+      removeType(id);
+      return;
+    }
+
+    const impact = await getTypeDeletionImpact(id);
+    if (!hasRecords(impact)) {
+      removeType(id);
+      return;
+    }
+
+    showRemoveSubcategoryAlert(savedType.name, impact, {
+      onKeep: () => removeType(id),
+      onDelete: () => {
+        setDeleteRecordsOfTypeIds((ids) => [...ids, id]);
+        removeType(id);
+      },
+    });
   };
 
   const onNewTypeName = (name: string) => {
