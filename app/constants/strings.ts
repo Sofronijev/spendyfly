@@ -15,7 +15,6 @@ export const alertButtonStrings = {
   cancel: "Cancel",
   delete: "Delete",
   confirm: "Confirm",
-  keep: "Keep",
 };
 
 export const dateAndTimeStrings = {

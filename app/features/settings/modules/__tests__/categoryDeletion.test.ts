@@ -1,6 +1,7 @@
 import {
   categoryDeletionMessage,
   hasRecords,
+  subcategoryRemovalButtons,
   subcategoryRemovalMessage,
 } from "app/features/settings/modules/categoryDeletion";
 
@@ -65,5 +66,36 @@ describe("subcategoryRemovalMessage", () => {
     expect(subcategoryRemovalMessage(impact(2, 0, 1))).toBe(
       "2 transactions use this subcategory. Keep them without a subcategory, or delete them? Deleting them marks 1 paid upcoming payment as unpaid again.",
     );
+  });
+});
+
+describe("subcategoryRemovalButtons", () => {
+  it("names the transactions when there are only transactions", () => {
+    expect(subcategoryRemovalButtons(impact(3, 0))).toEqual({
+      keep: "Keep transactions",
+      delete: "Delete transactions",
+    });
+    expect(subcategoryRemovalButtons(impact(1, 0))).toEqual({
+      keep: "Keep transaction",
+      delete: "Delete transaction",
+    });
+  });
+
+  it("names the payments when there are only upcoming payments", () => {
+    expect(subcategoryRemovalButtons(impact(0, 2))).toEqual({
+      keep: "Keep payments",
+      delete: "Delete payments",
+    });
+    expect(subcategoryRemovalButtons(impact(0, 1))).toEqual({
+      keep: "Keep payment",
+      delete: "Delete payment",
+    });
+  });
+
+  it("says all when there are both", () => {
+    expect(subcategoryRemovalButtons(impact(1, 1))).toEqual({
+      keep: "Keep all",
+      delete: "Delete all",
+    });
   });
 });

@@ -26,7 +26,18 @@ export const categoryDeletionMessage = (impact: DeletionImpact) => {
   return `${recordsLabel(impact)} will be permanently deleted.${balance}${unpaid} ${undo}`;
 };
 
-export const subcategoryRemovalMessage = (impact: DeletionImpact) => {
+const recordsNoun = ({ transactions, upcomingPayments }: DeletionImpact) => {
+  if (transactions && upcomingPayments) return "all";
+  const [count, noun] = transactions ? [transactions, "transaction"] : [upcomingPayments, "payment"];
+  return count === 1 ? noun : `${noun}s`;
+};
+
+export const subcategoryRemovalButtons = (impact: DeletionImpact) => {
+  const noun = recordsNoun(impact);
+  return { keep: `Keep ${noun}`, delete: `Delete ${noun}` };
+};
+
+export const subcategoryRemovalMessage =(impact: DeletionImpact) => {
   const isSingle = impact.transactions + impact.upcomingPayments === 1;
   const them = isSingle ? "it" : "them";
   const unpaid = impact.unpaidInstances

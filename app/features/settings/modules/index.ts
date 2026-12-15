@@ -1,7 +1,11 @@
 import { alertButtonStrings, deleteUserDataStrings, logoutAlertStrings } from "constants/strings";
 import { Alert } from "react-native";
 import type { DeletionImpact } from "app/services/categoryQueries";
-import { categoryDeletionMessage, subcategoryRemovalMessage } from "./categoryDeletion";
+import {
+  categoryDeletionMessage,
+  subcategoryRemovalButtons,
+  subcategoryRemovalMessage,
+} from "./categoryDeletion";
 
 export const showLogoutAlert = (onLogout: () => void) => {
   Alert.alert(
@@ -63,13 +67,14 @@ export const showRemoveSubcategoryAlert = (
   impact: DeletionImpact,
   { onKeep, onDelete }: { onKeep: () => void; onDelete: () => void },
 ) => {
+  const buttons = subcategoryRemovalButtons(impact);
   Alert.alert(
     `Remove "${name}"?`,
     subcategoryRemovalMessage(impact),
     [
       { text: alertButtonStrings.cancel, style: "cancel" },
-      { onPress: onKeep, text: alertButtonStrings.keep },
-      { onPress: onDelete, text: alertButtonStrings.delete, style: "destructive" },
+      { onPress: onKeep, text: buttons.keep },
+      { onPress: onDelete, text: buttons.delete, style: "destructive" },
     ],
     { cancelable: true },
   );
