@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { eq, getTableName, type Table } from "drizzle-orm";
 import { db, NewTransaction, NewUpcomingPayment } from "db";
 import {
   transactions,
@@ -61,3 +61,21 @@ export const instanceStatus = (instanceId: number) =>
     .from(upcomingPaymentInstances)
     .where(eq(upcomingPaymentInstances.id, instanceId))
     .get()?.status;
+
+export const insertPendingInstance = (upcomingPaymentId: number) =>
+  idOf(
+    db
+      .insert(upcomingPaymentInstances)
+      .values({ upcomingPaymentId, dueDate: "2026-12-20T00:00:00+01:00" })
+      .returning({ id: upcomingPaymentInstances.id })
+      .get(),
+  );
+
+/** Makes every write of this kind to the table fail, to check that a multi-step write rolls back. */
+export const failWrites = (table: Table, write: "INSERT" | "UPDATE" | "DELETE") => {
+  const name = getTableName(table);
+  db.$client.execSync(
+    `CREATE TRIGGER "fail_${write}_${name}" BEFORE ${write} ON "${name}"
+     BEGIN SELECT RAISE(ABORT, 'Write failed in test'); END;`,
+  );
+};

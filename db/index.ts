@@ -28,6 +28,8 @@ export { expoDb, initError, db };
 
 // Accepts the top-level `db` or a transaction `tx`, so helpers can run inside
 // or outside an existing db.transaction(...) block.
+// Transaction callbacks must be synchronous (.run(), .get(), .all(), .sync()): the expo
+// driver commits as soon as the callback returns, so awaited queries run outside it.
 export type DbExecutor = Parameters<Parameters<typeof db.transaction>[0]>[0] | typeof db;
 
 export type User = InferSelectModel<typeof schema.users>;

@@ -1,13 +1,21 @@
 import { asc, eq } from "drizzle-orm";
 import { db } from "db";
-import { categories, transactions, types, upcomingPayments } from "db/schema";
 import {
+  categories,
+  transactions,
+  types,
+  upcomingPaymentInstances,
+  upcomingPayments,
+} from "db/schema";
+import {
+  addCategory,
   deleteCategory,
   editCategory,
   getCategoryDeletionImpact,
   getTypeDeletionImpact,
 } from "app/services/categoryQueries";
 import {
+  failWrites,
   insertPaidInstance,
   insertTransaction,
   insertUpcomingPayment,
@@ -189,5 +197,62 @@ describe("deletion impact", () => {
       upcomingPayments: 1,
       unpaidInstances: 1,
     });
+  });
+});
+
+describe("a failed category write", () => {
+  useTestDb();
+
+  const categoryNames = () =>
+    db.select({ name: categories.name }).from(categories).orderBy(asc(categories.id)).all();
+
+  it("adds no category when its subcategories can't be saved", async () => {
+    const before = categoryNames();
+    failWrites(types, "INSERT");
+
+    await expect(
+      addCategory({
+        name: "Pets",
+        iconFamily: "Ionicons",
+        iconName: "paw",
+        iconColor: "#000000",
+        types: [{ name: "Food", type: "custom" }],
+      }),
+    ).rejects.toThrow();
+
+    expect(categoryNames()).toEqual(before);
+  });
+
+  it("changes nothing when editing a category fails", async () => {
+    insertTransaction({ amount: 1000, categoryId: EARNINGS, type_id: WAGE });
+    failWrites(types, "INSERT");
+
+    await expect(
+      editCategory({
+        id: EARNINGS,
+        name: "Income",
+        types: [
+          ...earningsTypes().filter((type) => type.id !== WAGE),
+          { name: "Bonus", type: "custom" },
+        ],
+      }),
+    ).rejects.toThrow();
+
+    expect(db.select().from(categories).where(eq(categories.id, EARNINGS)).get()?.name).toBe(
+      "Earnings",
+    );
+    expect(earningsTypes().map((type) => type.id)).toContain(WAGE);
+    expect(allTransactions()).toMatchObject([{ type_id: WAGE }]);
+  });
+
+  it("keeps the category when marking a payment unpaid fails", async () => {
+    const paymentId = insertUpcomingPayment({ categoryId: HOUSING });
+    insertPaidInstance(paymentId, insertTransaction({ categoryId: EARNINGS }));
+    failWrites(upcomingPaymentInstances, "UPDATE");
+
+    await expect(deleteCategory(EARNINGS)).rejects.toThrow();
+
+    expect(db.select().from(categories).where(eq(categories.id, EARNINGS)).all()).toHaveLength(1);
+    expect(allTransactions()).toHaveLength(1);
   });
 });

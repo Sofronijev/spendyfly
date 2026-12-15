@@ -1,8 +1,13 @@
 import { eq } from "drizzle-orm";
 import { db } from "db";
-import { transactions, wallet } from "db/schema";
-import { changeCurrentBalance, setWalletStartingBalance } from "app/services/walletQueries";
+import { transactions, users, wallet } from "db/schema";
+import {
+  changeCurrentBalance,
+  deleteWallet,
+  setWalletStartingBalance,
+} from "app/services/walletQueries";
 import { MAX_AMOUNT } from "modules/numbers";
+import { failWrites } from "tests/shared/dbSeed";
 import { useTestDb } from "tests/shared/testDb";
 
 jest.mock("expo-sqlite", () => jest.requireActual("tests/shared/nodeSqliteClient").expoSqliteMock);
@@ -50,4 +55,25 @@ describe("changeCurrentBalance", () => {
       expect(walletTransactions(1)).toEqual([]);
     },
   );
+});
+
+describe("deleteWallet", () => {
+  useTestDb();
+
+  const selectedWalletId = () => db.select().from(users).get()?.selectedWalletId;
+
+  it("selects another wallet when the selected one is deleted", async () => {
+    await deleteWallet(1);
+
+    expect(db.select().from(wallet).all()).toMatchObject([{ walletId: 2 }]);
+    expect(selectedWalletId()).toBe(2);
+  });
+
+  it("keeps the wallet when selecting another one fails", async () => {
+    failWrites(users, "UPDATE");
+
+    await expect(deleteWallet(1)).rejects.toThrow();
+
+    expect(db.select().from(wallet).all()).toHaveLength(2);
+  });
 });

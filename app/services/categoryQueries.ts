@@ -32,7 +32,7 @@ const getDeletionImpact = async (scope: DeletionScope): Promise<DeletionImpact> 
     .select({ count: count() })
     .from(upcomingPayments)
     .where(scope.upcomingPayments);
-  const { unpaidCount } = await findInstancesLosingPayment(db, scope);
+  const { unpaidCount } = findInstancesLosingPayment(db, scope);
 
   return {
     transactions: transactionCount?.count ?? 0,
@@ -54,11 +54,11 @@ export const getAllCategoriesWithTypes = () => {
 };
 
 export const deleteCategory = async (id: number) => {
-  await db.transaction(async (tx) => {
-    const { instanceIds } = await findInstancesLosingPayment(tx, categoryScope(id));
-    await tx.delete(categories).where(eq(categories.id, id));
+  db.transaction((tx) => {
+    const { instanceIds } = findInstancesLosingPayment(tx, categoryScope(id));
+    tx.delete(categories).where(eq(categories.id, id)).run();
     for (const instanceId of instanceIds) {
-      await recomputeInstanceStatus(instanceId, tx);
+      recomputeInstanceStatus(instanceId, tx);
     }
   });
 };
@@ -66,22 +66,24 @@ export const deleteCategory = async (id: number) => {
 export const addCategory = async (data: NewCategory) => {
   const { types: newTypes, ...category } = data;
 
-  await db.transaction(async (tx) => {
-    const [lastOrder] = await tx
+  db.transaction((tx) => {
+    const lastOrder = tx
       .select({
         max: sql<number>`max(${categories.sortOrder})`,
       })
-      .from(categories);
+      .from(categories)
+      .get();
 
     const nextSortOrder = (lastOrder?.max ?? 0) + 10;
 
-    const [insertedCategory] = await tx
+    const insertedCategory = tx
       .insert(categories)
       .values({
         ...category,
         sortOrder: nextSortOrder,
       })
-      .returning({ id: categories.id });
+      .returning({ id: categories.id })
+      .get();
 
     const categoryId = insertedCategory.id;
 
@@ -98,38 +100,38 @@ export const addCategory = async (data: NewCategory) => {
       };
     });
 
-    await tx.insert(types).values(formattedTypes);
+    tx.insert(types).values(formattedTypes).run();
   });
 };
 
 export const editCategory = async (data: EditCategory) => {
   const { id, types: editedTypes, deleteRecordsOfTypeIds = [], ...rest } = data;
 
-  await db.transaction(async (tx) => {
-    await tx.update(categories).set(rest).where(eq(categories.id, id));
+  db.transaction((tx) => {
+    tx.update(categories).set(rest).where(eq(categories.id, id)).run();
 
     const existingTypes = editedTypes.filter(
       (t): t is EditType & { id: number } => t.id != null
     );
     const newTypes = editedTypes.filter((t) => t.id == null);
 
-    await Promise.all(
-      existingTypes.map((t) => tx.update(types).set({ name: t.name }).where(eq(types.id, t.id)))
-    );
+    for (const t of existingTypes) {
+      tx.update(types).set({ name: t.name }).where(eq(types.id, t.id)).run();
+    }
 
     const incomingIds = existingTypes.map((t) => t.id);
 
-    const removedTypeIds = (
-      await tx
-        .select({ id: types.id })
-        .from(types)
-        .where(
-          and(
-            eq(types.categoryId, id),
-            incomingIds.length ? notInArray(types.id, incomingIds) : sql`true`
-          )
+    const removedTypeIds = tx
+      .select({ id: types.id })
+      .from(types)
+      .where(
+        and(
+          eq(types.categoryId, id),
+          incomingIds.length ? notInArray(types.id, incomingIds) : sql`true`
         )
-    ).map((t) => t.id);
+      )
+      .all()
+      .map((t) => t.id);
 
     const typeIdsToDelete = removedTypeIds.filter((typeId) =>
       deleteRecordsOfTypeIds.includes(typeId)
@@ -140,40 +142,42 @@ export const editCategory = async (data: EditCategory) => {
 
     if (typeIdsToKeep.length) {
       // The foreign keys cascade, so without this removing a subcategory deletes its records
-      await tx
-        .update(transactions)
+      tx.update(transactions)
         .set({ type_id: null })
-        .where(inArray(transactions.type_id, typeIdsToKeep));
-      await tx
-        .update(upcomingPayments)
+        .where(inArray(transactions.type_id, typeIdsToKeep))
+        .run();
+      tx.update(upcomingPayments)
         .set({ typeId: null })
-        .where(inArray(upcomingPayments.typeId, typeIdsToKeep));
+        .where(inArray(upcomingPayments.typeId, typeIdsToKeep))
+        .run();
     }
 
     let instanceIds: number[] = [];
     if (typeIdsToDelete.length) {
       const scope = typesScope(typeIdsToDelete);
-      ({ instanceIds } = await findInstancesLosingPayment(tx, scope));
-      await tx.delete(transactions).where(scope.transactions);
-      await tx.delete(upcomingPayments).where(scope.upcomingPayments);
+      ({ instanceIds } = findInstancesLosingPayment(tx, scope));
+      tx.delete(transactions).where(scope.transactions).run();
+      tx.delete(upcomingPayments).where(scope.upcomingPayments).run();
     }
 
     if (removedTypeIds.length) {
-      await tx.delete(types).where(inArray(types.id, removedTypeIds));
+      tx.delete(types).where(inArray(types.id, removedTypeIds)).run();
     }
 
     for (const instanceId of instanceIds) {
-      await recomputeInstanceStatus(instanceId, tx);
+      recomputeInstanceStatus(instanceId, tx);
     }
 
     if (newTypes.length) {
-      await tx.insert(types).values(
-        newTypes.map((t) => ({
-          categoryId: id,
-          name: t.name,
-          type: t.type,
-        }))
-      );
+      tx.insert(types)
+        .values(
+          newTypes.map((t) => ({
+            categoryId: id,
+            name: t.name,
+            type: t.type,
+          }))
+        )
+        .run();
     }
   });
 };

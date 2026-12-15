@@ -3,19 +3,22 @@ import { types } from "db/schema";
 import { eq, sql } from "drizzle-orm";
 
 export const addType = async (data: NewType) => {
-  await db.transaction(async (tx) => {
-    const [lastOrder] = await tx
+  db.transaction((tx) => {
+    const lastOrder = tx
       .select({ max: sql<number>`max(${types.sortOrder})` })
       .from(types)
-      .where(eq(types.categoryId, data.categoryId));
+      .where(eq(types.categoryId, data.categoryId))
+      .get();
 
     const nextSortOrder = (lastOrder?.max ?? 0) + 10;
 
-    await tx.insert(types).values({
-      ...data,
-      type: "custom",
-      sortOrder: nextSortOrder,
-    });
+    tx.insert(types)
+      .values({
+        ...data,
+        type: "custom",
+        sortOrder: nextSortOrder,
+      })
+      .run();
   });
 };
 

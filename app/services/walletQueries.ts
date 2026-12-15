@@ -1,11 +1,10 @@
 import { db } from "db";
-import { transactions, wallet } from "db/schema";
+import { transactions, users, wallet } from "db/schema";
 import { eq, getTableColumns, sql, and, gte, lt } from "drizzle-orm";
 import { addTransaction } from "./transactionQueries";
 import { formatIsoDate } from "modules/timeAndDate";
 import { CategoryNumber, typeIds } from "modules/categories";
 import { MAX_AMOUNT } from "modules/numbers";
-import { getSelectedWalletInfo, setSelectedWallet } from "./userQueries";
 import { addDays, format } from "date-fns";
 import { getBalanceHistoryRange } from "app/features/balance/modules/balanceHistory";
 
@@ -75,15 +74,15 @@ export const setWalletName = (walletId: number, walletName: string) =>
   db.update(wallet).set({ walletName }).where(eq(wallet.walletId, walletId));
 
 export const deleteWallet = async (walletId: number) => {
-  await db.transaction(async (trx) => {
-    await trx.delete(wallet).where(eq(wallet.walletId, walletId));
-    const selectedWallet = await getSelectedWalletInfo();
+  db.transaction((trx) => {
+    trx.delete(wallet).where(eq(wallet.walletId, walletId)).run();
+    const user = trx.select({ selectedWalletId: users.selectedWalletId }).from(users).get();
 
     // if selected wallet is deleted, need to set new selected wallet from the ones in the db
-    if (selectedWallet?.selectedWalletId === walletId) {
-      const wallet = await trx.query.wallet.findFirst();
-      if (wallet) {
-        await setSelectedWallet(wallet.walletId);
+    if (user?.selectedWalletId === walletId) {
+      const nextWallet = trx.select({ walletId: wallet.walletId }).from(wallet).get();
+      if (nextWallet) {
+        trx.update(users).set({ selectedWalletId: nextWallet.walletId }).run();
       }
     }
   });
