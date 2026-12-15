@@ -24,14 +24,9 @@ export const storeUserData = async (userData: User) => {
   }
 };
 
-export const getUserData = (): User => {
-  return getFromLocalStorage(USER_KEY);
-};
+export const getUserData = () => getFromLocalStorage<User>(USER_KEY);
 
-export const getUserId = () => {
-  const userData = getUserData();
-  return userData.id;
-};
+export const getUserId = () => getUserData()?.id;
 
 export const removeUserData = async () => {
   try {

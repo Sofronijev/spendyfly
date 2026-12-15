@@ -8,9 +8,14 @@ export const storeToLocalStorage = async <T>(key: string, data: T) => {
   }
 };
 
-export const getFromLocalStorage = <T>(key: string): T => {
-  const data = SecureStore.getItem(key);
-  return data && JSON.parse(data);
+// Read while rendering providers above the recovery screen, so it must never throw
+export const getFromLocalStorage = <T>(key: string): T | null => {
+  try {
+    const data = SecureStore.getItem(key);
+    return data ? JSON.parse(data) : null;
+  } catch {
+    return null;
+  }
 };
 
 export const removeFromLocalStorage = async (key: string) => {

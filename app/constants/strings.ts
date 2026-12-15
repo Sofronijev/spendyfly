@@ -2,6 +2,7 @@ export const errorStrings = {
   unknown: "Unknown error occurred",
   general: "An error occurred while getting data",
   tryAgain: "Please try again",
+  saveFailed: "Your change could not be saved",
   problem: "There was a problem with fulfilling request",
 };
 
@@ -26,11 +27,9 @@ export const transactionStrings = {
   available: "Available:",
   income: "Income:",
   expenses: "Spending:",
-  noTransaction: "Transaction does not exist",
   deleteTransaction: "Are you sure you want to delete this transaction?",
   deletePayingTransaction:
     "This transaction paid an upcoming payment, which will show as unpaid again.",
-  errorAdding: "An error occurred while adding transaction",
   editTransaction: "Edit transaction",
   addTransaction: "Add transaction",
   transactionSearch: "All transactions",

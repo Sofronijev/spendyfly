@@ -9,10 +9,5 @@ export type SimpleResponse = {
   message: string;
 };
 
-export type ResponseError = {
-  data: { message: string };
-  status: number;
-};
-
 export type Decimal = "." | ",";
 export type Delimiter = "." | "," | "";

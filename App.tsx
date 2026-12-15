@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect } from "react";
-import { AppState, View } from "react-native";
+import { Alert, AppState, View } from "react-native";
 import { NavigationContainer } from "@react-navigation/native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import * as SplashScreen from "expo-splash-screen";
 import { useMigrations } from "drizzle-orm/expo-sqlite/migrator";
 import AlertPromptProvider from "components/AlertPrompt/AlertPrompt";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MutationCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import ActionSheetProvider from "components/ActionSheet";
 import { PinCodeStatusProvider } from "app/features/pinCode/ui/PinCodeStatusProvider";
 import { db, initError } from "db";
@@ -20,8 +20,17 @@ import { queryKeys } from "app/queries";
 import InitializationRecoveryScreen from "app/features/startup/ui/InitializationRecoveryScreen";
 import { restartApp } from "modules/restartApp";
 import { runAutoBackupIfDue } from "app/features/settings/modules/autoBackup";
+import { errorStrings } from "constants/strings";
 
-const queryClient = new QueryClient();
+// Forms close before the mutation settles, so a failed save would otherwise go unnoticed
+const queryClient = new QueryClient({
+  mutationCache: new MutationCache({
+    onError: (error) => {
+      console.error(error);
+      Alert.alert(errorStrings.saveFailed, errorStrings.tryAgain);
+    },
+  }),
+});
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 const AppContent = () => {
