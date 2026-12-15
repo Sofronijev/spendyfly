@@ -1,4 +1,4 @@
-import { addMonths, format } from "date-fns";
+import { shiftMonth } from "modules/timeAndDate";
 import { db, DbExecutor, NewTransaction, TransactionType } from "db";
 import {
   categories,
@@ -132,7 +132,7 @@ export const getInfiniteTransactions = async (
 
 export const getMonthlyBalance = async (walletId: number, date: string) => {
   const monthStart = `${date}-01`;
-  const nextMonthStart = format(addMonths(new Date(`${date}-01`), 1), "yyyy-MM-01");
+  const nextMonthStart = `${shiftMonth(date, 1)}-01`;
   return await db
     .select({
       expense:
@@ -160,7 +160,7 @@ export type GetMonthlyAmountsType = Awaited<ReturnType<typeof getMonthlyAmountsB
 
 export const getMonthlyAmountsByCategory = async (walletId: number, monthYear: string) => {
   const monthStart = `${monthYear}-01`;
-  const nextMonthStart = format(addMonths(new Date(monthStart), 1), "yyyy-MM-01");
+  const nextMonthStart = `${shiftMonth(monthYear, 1)}-01`;
 
   return await db
     .select({
