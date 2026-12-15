@@ -4,10 +4,18 @@ import { transactions, users, wallet } from "db/schema";
 import {
   changeCurrentBalance,
   deleteWallet,
+  getWalletDeletionImpact,
   setWalletStartingBalance,
 } from "app/services/walletQueries";
+import { addTransferTransactions } from "app/services/transferQueries";
 import { MAX_AMOUNT } from "modules/numbers";
-import { failWrites } from "tests/shared/dbSeed";
+import {
+  failWrites,
+  insertPaidInstance,
+  insertTransaction,
+  insertUpcomingPayment,
+  instanceStatus,
+} from "tests/shared/dbSeed";
 import { useTestDb } from "tests/shared/testDb";
 
 jest.mock("expo-sqlite", () => jest.requireActual("tests/shared/nodeSqliteClient").expoSqliteMock);
@@ -75,5 +83,71 @@ describe("deleteWallet", () => {
     await expect(deleteWallet(1)).rejects.toThrow();
 
     expect(db.select().from(wallet).all()).toHaveLength(2);
+  });
+
+  it("marks a payment unpaid when its paying transaction is deleted", async () => {
+    const instanceId = insertPaidInstance(
+      insertUpcomingPayment(),
+      insertTransaction({ wallet_id: 1 }),
+    );
+
+    await deleteWallet(1);
+
+    expect(instanceStatus(instanceId)).toBe("pending");
+  });
+
+  it("keeps a payment paid from another wallet", async () => {
+    const instanceId = insertPaidInstance(
+      insertUpcomingPayment(),
+      insertTransaction({ wallet_id: 2 }),
+    );
+
+    await deleteWallet(1);
+
+    expect(instanceStatus(instanceId)).toBe("paid");
+  });
+
+  it("keeps the other wallet's side of a transfer", async () => {
+    await addTransferTransactions(transferFrom1To2);
+
+    await deleteWallet(1);
+
+    expect(walletTransactions(2)).toMatchObject([{ amount: 100, transfer_id: null }]);
+  });
+});
+
+const transferFrom1To2 = {
+  date: "2026-12-10T12:00:00+01:00",
+  amountFrom: 100,
+  amountTo: 100,
+  walletIdFrom: 1,
+  walletIdTo: 2,
+};
+
+describe("getWalletDeletionImpact", () => {
+  useTestDb();
+
+  it("is empty for a wallet without transactions", async () => {
+    insertTransaction({ wallet_id: 2 });
+
+    await expect(getWalletDeletionImpact(1)).resolves.toEqual({
+      transactions: 0,
+      transfers: 0,
+      unpaidInstances: 0,
+    });
+  });
+
+  it("counts its transactions, transfers and the payments it marks unpaid", async () => {
+    insertTransaction({ wallet_id: 1 });
+    insertTransaction({ wallet_id: 2 });
+    await addTransferTransactions(transferFrom1To2);
+    insertPaidInstance(insertUpcomingPayment(), insertTransaction({ wallet_id: 1 }));
+    insertPaidInstance(insertUpcomingPayment(), insertTransaction({ wallet_id: 2 }));
+
+    await expect(getWalletDeletionImpact(1)).resolves.toEqual({
+      transactions: 3,
+      transfers: 1,
+      unpaidInstances: 1,
+    });
   });
 });

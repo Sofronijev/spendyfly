@@ -1,6 +1,7 @@
 import type { DeletionImpact } from "app/services/categoryQueries";
 
-const countLabel = (count: number, noun: string) => `${count} ${noun}${count === 1 ? "" : "s"}`;
+export const countLabel = (count: number, noun: string) =>
+  `${count} ${noun}${count === 1 ? "" : "s"}`;
 
 const recordsLabel = ({ transactions, upcomingPayments }: DeletionImpact) =>
   [
@@ -10,7 +11,7 @@ const recordsLabel = ({ transactions, upcomingPayments }: DeletionImpact) =>
     .filter(Boolean)
     .join(" and ");
 
-const paidPaymentsLabel = (count: number) => countLabel(count, "paid upcoming payment");
+export const paidPaymentsLabel = (count: number) => countLabel(count, "paid upcoming payment");
 
 export const hasRecords = (impact: DeletionImpact) =>
   impact.transactions > 0 || impact.upcomingPayments > 0;

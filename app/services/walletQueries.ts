@@ -1,7 +1,12 @@
 import { db } from "db";
-import { transactions, users, wallet } from "db/schema";
-import { eq, getTableColumns, sql, and, gte, lt } from "drizzle-orm";
+import { transactions, transfer, users, wallet } from "db/schema";
+import { eq, getTableColumns, sql, and, gte, lt, count, or, ne } from "drizzle-orm";
 import { addTransaction } from "./transactionQueries";
+import {
+  DeletionScope,
+  findInstancesLosingPayment,
+  recomputeInstanceStatus,
+} from "./upcomingPaymentQueries";
 import { formatIsoDate } from "modules/timeAndDate";
 import { CategoryNumber, typeIds } from "modules/categories";
 import { MAX_AMOUNT } from "modules/numbers";
@@ -73,9 +78,48 @@ export const createNewWallet = (walletName: string) => db.insert(wallet).values(
 export const setWalletName = (walletId: number, walletName: string) =>
   db.update(wallet).set({ walletName }).where(eq(wallet.walletId, walletId));
 
+// Upcoming payments don't belong to a wallet, so deleting one never deletes a payment
+const walletScope = (walletId: number): DeletionScope => ({
+  transactions: eq(transactions.wallet_id, walletId),
+  upcomingPayments: sql`false`,
+});
+
+export type WalletDeletionImpact = {
+  transactions: number;
+  transfers: number;
+  unpaidInstances: number;
+};
+
+export const getWalletDeletionImpact = async (walletId: number): Promise<WalletDeletionImpact> => {
+  const [transactionCount] = await db
+    .select({ count: count() })
+    .from(transactions)
+    .where(eq(transactions.wallet_id, walletId));
+  const [transferCount] = await db
+    .select({ count: count() })
+    .from(transfer)
+    .where(
+      and(
+        or(eq(transfer.fromWalletId, walletId), eq(transfer.toWalletId, walletId)),
+        ne(transfer.fromWalletId, transfer.toWalletId)
+      )
+    );
+  const { unpaidCount } = findInstancesLosingPayment(db, walletScope(walletId));
+
+  return {
+    transactions: transactionCount?.count ?? 0,
+    transfers: transferCount?.count ?? 0,
+    unpaidInstances: unpaidCount,
+  };
+};
+
 export const deleteWallet = async (walletId: number) => {
   db.transaction((trx) => {
+    const { instanceIds } = findInstancesLosingPayment(trx, walletScope(walletId));
     trx.delete(wallet).where(eq(wallet.walletId, walletId)).run();
+    for (const instanceId of instanceIds) {
+      recomputeInstanceStatus(instanceId, trx);
+    }
     const user = trx.select({ selectedWalletId: users.selectedWalletId }).from(users).get();
 
     // if selected wallet is deleted, need to set new selected wallet from the ones in the db
