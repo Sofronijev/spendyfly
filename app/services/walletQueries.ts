@@ -4,6 +4,7 @@ import { eq, getTableColumns, sql, and, gte, lt } from "drizzle-orm";
 import { addTransaction } from "./transactionQueries";
 import { formatIsoDate } from "modules/timeAndDate";
 import { CategoryNumber, typeIds } from "modules/categories";
+import { MAX_AMOUNT } from "modules/numbers";
 import { getSelectedWalletInfo, setSelectedWallet } from "./userQueries";
 import { addDays, format } from "date-fns";
 import { getBalanceHistoryRange } from "app/features/balance/modules/balanceHistory";
@@ -27,15 +28,22 @@ export const getAllWalletsWithBalance = () =>
       wallet.currencySymbol
     );
 
-export const setWalletStartingBalance = (walletId: number, amount: number) =>
-  db.update(wallet).set({ startingBalance: amount }).where(eq(wallet.walletId, walletId));
+const isValidAmount = (amount: number) => Math.abs(amount) <= MAX_AMOUNT;
 
-export const changeCurrentBalance = (
+export const setWalletStartingBalance = async (walletId: number, amount: number) => {
+  if (!isValidAmount(amount)) throw new Error(`Invalid starting balance: ${amount}`);
+  await db.update(wallet).set({ startingBalance: amount }).where(eq(wallet.walletId, walletId));
+};
+
+export const changeCurrentBalance = async (
   wallet_id: number,
   currentBalance: number,
   newBalance: number
 ) => {
   const balanceDifference = Number((newBalance - currentBalance).toFixed(2));
+  if (!isValidAmount(newBalance) || !Number.isFinite(balanceDifference)) {
+    throw new Error(`Invalid balance: ${newBalance}`);
+  }
   const isPositive = balanceDifference >= 0;
   const type = isPositive ? typeIds.transfer_received : typeIds.transfer_send;
 

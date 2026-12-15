@@ -60,6 +60,9 @@ export const numericKeyboardStrings = {
   setAmount: "Set amount",
   confirm: "Confirm",
   amount: "Amount",
+  invalid: "Please enter a valid amount",
+  divideByZero: "Dividing by zero? Even your wallet can't do that.",
+  tooLarge: "Amount is too large",
 };
 
 export const changeBalanceStrings = {

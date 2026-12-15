@@ -34,6 +34,12 @@ describe("upcomingPaymentValidationSchema", () => {
     expect(errors({ amount: -1 })).toEqual({ amount: "Amount cannot be negative" });
   });
 
+  it("allows amounts up to 999 999 999 999,99", () => {
+    expect(errors({ amount: 999999999999.99 })).toEqual({});
+    expect(errors({ amount: 1000000000000 })).toEqual({ amount: "Amount is too large" });
+    expect(errors({ amount: Infinity })).toEqual({ amount: "Amount is too large" });
+  });
+
   it("requires a whole interval above zero and a unit for custom recurrence", () => {
     const custom = (value: unknown, unit: unknown) =>
       errors({ recurrence: "custom", customIntervalValue: value, customIntervalUnit: unit });

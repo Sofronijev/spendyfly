@@ -35,6 +35,14 @@ describe("transfer validation", () => {
     });
   });
 
+  it("allows amounts up to 999 999 999 999,99", () => {
+    expect(errors({ amountFrom: 999999999999.99, amountTo: 999999999999.99 })).toEqual({});
+    expect(errors({ amountFrom: 1000000000000, amountTo: Infinity })).toEqual({
+      amountFrom: "Amount is too large",
+      amountTo: "Amount is too large",
+    });
+  });
+
   it("requires both wallets", () => {
     expect(errors({ walletIdFrom: "", walletIdTo: "" })).toEqual(
       expect.objectContaining({ walletIdTo: expect.any(String) }),

@@ -29,6 +29,12 @@ describe("transactionValidationSchema", () => {
     expect(errors({ amount: 0.01 })).toEqual({});
   });
 
+  it("allows amounts up to 999 999 999 999,99", () => {
+    expect(errors({ amount: 999999999999.99 })).toEqual({});
+    expect(errors({ amount: 1000000000000 })).toEqual({ amount: "Amount is too large" });
+    expect(errors({ amount: Infinity })).toEqual({ amount: "Amount is too large" });
+  });
+
   it("requires a category", () => {
     expect(errors({ category: null })).toEqual({ category: "Please choose a category" });
   });

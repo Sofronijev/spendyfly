@@ -1,7 +1,9 @@
+export const MAX_AMOUNT = 999_999_999_999.99;
+
 export const formatDecimalDigits = (
   number: number,
   thousandsSeparator: string,
-  decimal: string
+  decimal: string,
 ) => {
   if (typeof number !== "number") return "0,00";
   const parts = (Math.round(number * 100) / 100).toFixed(2).split(".");
