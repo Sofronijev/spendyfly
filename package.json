@@ -19,6 +19,7 @@
     "db:customMigrate": "npx drizzle-kit generate --custom",
     "test": "cross-env TZ=Europe/Belgrade jest",
     "test:watch": "cross-env TZ=Europe/Belgrade jest --watchAll",
+    "test:tz": "cross-env TZ=America/New_York jest --passWithNoTests --testPathPatterns .tz.test.ts",
     "lint": "eslint ."
   },
   "dependencies": {

@@ -40,6 +40,7 @@ Then open the installed **SpendyFly** debug build on the device. The first time,
 | `yarn db:customMigrate` | Generate an empty custom migration file you can fill in manually. |
 | `yarn test` | Run the Jest unit tests once. Always use this (or `yarn test:watch`), not `jest` directly: the script sets `TZ=Europe/Belgrade`, which the date tests need. |
 | `yarn test:watch` | Run the Jest unit tests in watch mode. |
+| `yarn test:tz` | Run only the `*.tz.test.ts` tests, in `America/New_York` (see [Testing](#testing)). |
 
 ## Build Variants
 
@@ -87,6 +88,54 @@ Docs: [EAS Update](https://docs.expo.dev/eas-update/introduction/) · [Runtime v
 4. Run `yarn apk`.
 
 If you have multiple targets attached, add `--device` to the script to get an interactive picker, or pass `--device <serial>`.
+
+## Testing
+
+| Kind | File | Run by |
+|---|---|---|
+| Unit | `__tests__/*.test.ts` next to the code | `yarn test` |
+| Database | `__tests__/*.db.test.ts` | `yarn test` |
+| Time zone | `__tests__/*.tz.test.ts` (can also be `*.db.tz.test.ts`) | `yarn test` (Belgrade) and `yarn test:tz` (New York) |
+
+Shared helpers live in `tests/shared/`: typed row factories (`fixtures.ts`), Yup error helper (`validationErrors.ts`) and the test database (`testDb.ts`, `nodeSqliteClient.ts`). CI runs both scripts on every pull request.
+
+### Database tests
+
+```ts
+import { db } from "db";
+import { wallet } from "db/schema";
+import { deleteWallet } from "app/services/walletQueries";
+import { useTestDb } from "tests/shared/testDb";
+
+jest.mock("expo-sqlite", () => jest.requireActual("tests/shared/nodeSqliteClient").expoSqliteMock);
+
+describe("deleteWallet", () => {
+  useTestDb();
+
+  it("removes the wallet", async () => {
+    await deleteWallet(2);
+    expect(db.select().from(wallet).all()).toHaveLength(1);
+  });
+});
+```
+
+- `useTestDb()` gives every test a fresh in-memory database with all migrations applied, so the seed data is there: user 1, wallets 1 "Personal" and 2 "Savings", the default categories and types.
+- The `jest.mock` line has to be in the test file itself: Jest hoists it above the imports.
+- Call the real services. For setup and assertions, query with Drizzle's sync API (`.all()`, `.get()`, `.run()`).
+
+How it works: `nodeSqliteClient.ts` implements the part of expo-sqlite's `SQLiteDatabase` that Drizzle's expo driver calls (`prepareSync`, `executeSync`, `execSync`, ...) on Node's built-in `node:sqlite`. The real `db/index.ts` and the real driver run on top of it, so transactions, foreign keys and cascades behave like on the device. The adapter matches expo-sqlite where they differ: foreign keys are turned on by `PRAGMA`, double-quoted strings are accepted (the seed migrations use them), and errors and rows are copied into Jest's sandbox so `instanceof Error` works in app code.
+
+Limits:
+
+- Node's SQLite is not the exact version expo-sqlite bundles (3.54 on Node 24 vs 3.53 in expo-sqlite at the time of writing). Use `ORDER BY` whenever row order matters, don't use SQL features newer than expo-sqlite's version, and confirm on the device that a bug a database test shows is real.
+- Only the sync API Drizzle uses is implemented. Backup and restore code that calls the async expo-sqlite API (`execAsync`, `serializeAsync`, ...) can't run on it and fails with "is not a function".
+- Needs Node 24, the same version CI uses.
+
+### Time zone tests
+
+`yarn test` pins `TZ=Europe/Belgrade`, and many tests use Belgrade offsets (`+01:00`) in their data on purpose, so the whole suite can't run in another zone. Code that has to work in any zone (parsing months, day boundaries) gets its tests in a `*.tz.test.ts` file: `yarn test` runs it in Belgrade and `yarn test:tz` runs it again in New York, west of UTC, where a date parsed as UTC falls on the previous day. Build expected values with local date functions there, never with a hard-coded offset.
+
+Setting `process.env.TZ` inside a test doesn't change the zone in Jest, which is why this is a separate script.
 
 ## Architecture
 

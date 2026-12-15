@@ -59,7 +59,7 @@
 | Forms | Formik + Yup |
 | Navigation | React Navigation v7 (stack, bottom tabs with a custom floating tab bar, modal screens) |
 | UI | Reanimated, Gesture Handler, Bottom Sheet, react-native-gifted-charts |
-| Testing | Jest (jest-expo), typed test data factories |
+| Testing | Jest (jest-expo), in-memory SQLite for database tests, typed test data factories |
 | Code quality | ESLint (Expo config, React Hooks, TanStack Query rules) |
 | CI | GitHub Actions on every push and pull request |
 | Delivery | EAS Build, EAS Update (OTA), app variants for side-by-side installs |
@@ -80,10 +80,13 @@ UI → Formik → React Query hooks (app/queries) → services (app/services) �
 ## Testing
 
 ```bash
-yarn test
+yarn test      # all tests, in the Europe/Belgrade time zone
+yarn test:tz   # time zone sensitive tests again, in America/New_York
 ```
 
-140+ unit tests cover the logic that is easy to get wrong in a finance app:
+170+ tests in two layers:
+
+**Unit tests** cover the logic that is easy to get wrong in a finance app:
 
 - Recurring payment dates: month-end anchoring (Jan 31 → Feb 28 → Mar 31), Feb 29 in leap years, daylight saving changes, end dates, payment counts
 - Balance history and chart data, including transactions late in the evening near day boundaries
@@ -91,7 +94,9 @@ yarn test
 - Number parsing and formatting, currency and date helpers
 - Backup import: rejecting backups from a newer app version or with a different migration history
 
-Bug fixes start with a failing test that reproduces the bug. The test script pins `TZ` so date tests give the same result on every machine.
+**Database tests** run the real services, Drizzle queries and app migrations against an in-memory SQLite database, with no mocked queries. A small adapter puts Node's built-in `node:sqlite` in place of expo-sqlite, so foreign keys, cascades and transactions behave as they do on the device.
+
+Bug fixes start with a failing test that reproduces the bug. The test script pins `TZ` so date tests give the same result on every machine, and tests that must work in any time zone run a second time west of UTC, where a date parsed as UTC falls on the previous day. Details: [Testing in DEVELOPMENT.md](docs/DEVELOPMENT.md#testing).
 
 ### Continuous integration
 
@@ -100,7 +105,8 @@ A [GitHub Actions workflow](.github/workflows/ci.yml) runs on every push to `mas
 - **Install** with `--frozen-lockfile`, so a `package.json` change without an updated `yarn.lock` fails
 - **Typecheck** with `tsc --noEmit`
 - **Lint** with ESLint: Expo config (including React Hooks rules) plus TanStack Query rules. Every `@ts-expect-error` is a warning, so suppressed type errors stay visible on the pull request
-- **Unit tests** with `yarn test`
+- **Tests** with `yarn test`
+- **Time zone tests** with `yarn test:tz`, in America/New_York
 - **Migrations in sync:** regenerates Drizzle migrations and fails if `db/schema.ts` changed without a committed migration, which would otherwise break the database on users' devices after an update
 
 ## Getting Started
