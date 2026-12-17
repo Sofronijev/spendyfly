@@ -15,6 +15,8 @@ const input = (
   endDate,
   customIntervalValue: null,
   customIntervalUnit: null,
+  instanceCount: 0,
+  lastDueDate: null,
   ...extra,
 });
 
@@ -79,6 +81,41 @@ describe("computeTotalCount", () => {
 
   it("custom without a valid interval returns null", () => {
     expect(computeTotalCount(input("custom", "2026-01-15", "2026-12-31"))).toBeNull();
+  });
+
+  describe("with instances", () => {
+    it("adds the rest of the current schedule to the instances that exist", () => {
+      // 11 monthly and 8 weekly instances, then weekly from Feb 1 to Mar 29
+      const row = input("weekly", "2026-01-12", "2027-03-31", {
+        instanceCount: 19,
+        lastDueDate: "2027-01-25",
+      });
+      expect(computeTotalCount(row)).toBe(28);
+    });
+
+    it("counts only the instances when the schedule has no dates left", () => {
+      const row = input("monthly", "2026-01-15", "2026-03-15", {
+        instanceCount: 3,
+        lastDueDate: "2026-03-15",
+      });
+      expect(computeTotalCount(row)).toBe(3);
+    });
+
+    it("counts the instances when the end date moved before the last one", () => {
+      const row = input("monthly", "2026-01-15", "2026-02-20", {
+        instanceCount: 4,
+        lastDueDate: "2026-04-15",
+      });
+      expect(computeTotalCount(row)).toBe(4);
+    });
+
+    it("one-time payment counts its instance", () => {
+      const row = input("none", "2026-01-15", "2026-12-31", {
+        instanceCount: 1,
+        lastDueDate: "2026-01-15",
+      });
+      expect(computeTotalCount(row)).toBe(1);
+    });
   });
 
   it("always matches the number of instances the app creates", () => {

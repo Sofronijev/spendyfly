@@ -741,6 +741,8 @@ export const getAllUpcomingPayments = async () => {
         sql<number>`COUNT(CASE WHEN ${upcomingPaymentInstances.status} = 'pending' THEN 1 END)`.mapWith(
           Number,
         ),
+      instanceCount: sql<number>`COUNT(${upcomingPaymentInstances.id})`.mapWith(Number),
+      lastDueDate: sql<string | null>`MAX(${upcomingPaymentInstances.dueDate})`,
     })
     .from(upcomingPayments)
     .innerJoin(categories, eq(categories.id, upcomingPayments.categoryId))

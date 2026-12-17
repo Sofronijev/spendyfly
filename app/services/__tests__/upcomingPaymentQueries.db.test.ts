@@ -536,3 +536,26 @@ describe("paid outside the app", () => {
     expect((await getAllUpcomingPayments()).find((row) => row.id === paymentId)?.paidCount).toBe(1);
   });
 });
+
+describe("getAllUpcomingPayments", () => {
+  useTestDb();
+
+  it("returns how many instances exist and the last due date", async () => {
+    const paymentId = insertUpcomingPayment({ recurrence: "monthly", firstDueDate: day(2026, 10, 5) });
+    insertPaidInstance(paymentId, insertTransaction(), day(2026, 10, 5));
+    insertPendingInstance(paymentId, day(2026, 12, 5));
+    insertPendingInstance(paymentId, day(2026, 11, 5));
+    const emptyId = insertUpcomingPayment();
+
+    const rows = await getAllUpcomingPayments();
+
+    expect(rows.find((row) => row.id === paymentId)).toMatchObject({
+      instanceCount: 3,
+      lastDueDate: day(2026, 12, 5),
+    });
+    expect(rows.find((row) => row.id === emptyId)).toMatchObject({
+      instanceCount: 0,
+      lastDueDate: null,
+    });
+  });
+});
