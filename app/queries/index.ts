@@ -15,7 +15,7 @@ export const queryKeys = {
   upcomingPayments: "upcomingPayments",
   upcomingPaymentById: "upcomingPaymentById",
   upcomingPaymentInstances: "upcomingPaymentInstances",
-  upcomingInstancesForSection: "upcomingInstancesForSection",
+  upcomingMonthInstances: "upcomingMonthInstances",
   linkablePendingInstances: "linkablePendingInstances",
   upcomingPaymentInstanceContext: "upcomingPaymentInstanceContext",
 } as const;

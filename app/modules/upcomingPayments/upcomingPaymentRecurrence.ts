@@ -76,7 +76,23 @@ export const getNextDueDate = (rule: RecurrenceRule, afterDate: string): string 
   return formatIsoDate(next);
 };
 
-export const countOccurrences = (rule: RecurrenceRule, endDate: string): number | null => {
+export const getFirstDueDateOnOrAfter = (rule: RecurrenceRule, fromDate: string): string | null => {
+  const first = parseISO(rule.firstDueDate);
+  const from = parseISO(fromDate);
+  if (first >= from) return rule.firstDueDate;
+
+  const step = getStep(rule);
+  if (!step) return null;
+
+  let index = indexOnOrBefore(first, step, from);
+  while (getOccurrence(first, step, index) < from) index++;
+
+  const next = getOccurrence(first, step, index);
+  if (rule.endDate && next > parseEndDate(rule.endDate)) return null;
+  return formatIsoDate(next);
+};
+
+export const countOccurrences =(rule: RecurrenceRule, endDate: string): number | null => {
   const step = getStep(rule);
   if (!step) return null;
 

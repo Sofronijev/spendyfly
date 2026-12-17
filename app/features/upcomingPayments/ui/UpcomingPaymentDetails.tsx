@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { Alert, FlatList, StyleSheet, View } from "react-native";
 import Ionicons from "@react-native-vector-icons/ionicons/static";
 import MaterialCommunityIcons from "@react-native-vector-icons/material-design-icons/static";
@@ -12,7 +12,9 @@ import HeaderIcon from "components/Header/HeaderIcon";
 import { getCategoryIcon } from "components/CategoryIcon";
 import AppActivityIndicator from "components/AppActivityIndicator";
 import CustomButton from "components/CustomButton";
+import ButtonText from "components/ButtonText";
 import colors from "constants/colors";
+import { upcomingPaymentStrings } from "constants/strings";
 import {
   calendarDateFormat,
   dueDateFormat,
@@ -21,10 +23,10 @@ import {
 } from "modules/timeAndDate";
 import { useGetNumberSeparatorQuery } from "app/queries/user";
 import {
-  useCancelUpcomingPaymentInstanceMutation,
   useClearStaleFlagMutation,
   useDeleteUpcomingPaymentMutation,
   useGetUpcomingPaymentById,
+  UpcomingPaymentInstanceRow,
   useGetUpcomingPaymentInstances,
   useHardDeleteUpcomingPaymentMutation,
   useRestoreUpcomingPaymentInstanceMutation,
@@ -33,9 +35,13 @@ import {
 import { AppTheme, useColors, useThemedStyles } from "app/theme/useThemedStyles";
 import { isInstanceMissed } from "../modules/upcomingPaymentStatus";
 import { getRecurrenceLabel } from "../modules/recurrenceLabel";
+import { splitDetailInstances } from "../modules/splitDetailInstances";
 import { formatExpectedAmount } from "../modules/formatPaymentAmount";
 import StatusBadge from "components/StatusBadge";
-import HistoryRow from "./details/HistoryRow";
+import InstanceRow from "./details/InstanceRow";
+import { useSkipInstanceSheet } from "./useSkipInstanceSheet";
+
+const UPCOMING_PREVIEW_COUNT = 5;
 
 type Props = {
   navigation: StackNavigationProp<AppStackParamList>;
@@ -54,17 +60,22 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
     useRestoreUpcomingPaymentMutation();
   const { hardDeleteUpcomingPayment, isLoading: isHardDeleting } =
     useHardDeleteUpcomingPaymentMutation();
-  const { cancelInstance, isLoading: isCanceling } = useCancelUpcomingPaymentInstanceMutation(id);
+  const { openSkipSheet, isLoading: isSkipping } = useSkipInstanceSheet(id);
   const { restoreInstance, isLoading: isRestoring } = useRestoreUpcomingPaymentInstanceMutation(id);
   const { clearStaleFlag, isLoading: isClearingStale } = useClearStaleFlagMutation();
 
-  const nextPending = instances
-    .filter((row) => row.status === "pending" && !isInstanceMissed(row))
-    .sort((a, b) => a.dueDate.localeCompare(b.dueDate))[0];
-
-  const historyRows = instances.filter(
-    (row) => row.status !== "pending" || isInstanceMissed(row),
-  );
+  const isArchived = payment ? !payment.isActive : false;
+  const {
+    next: nextPending,
+    upcoming: upcomingRows,
+    history: historyRows,
+  } = splitDetailInstances(instances, { isArchived });
+  const [showAllUpcoming, setShowAllUpcoming] = useState(false);
+  const visibleUpcoming = showAllUpcoming
+    ? upcomingRows
+    : upcomingRows.slice(0, UPCOMING_PREVIEW_COUNT);
+  const hiddenUpcomingCount = upcomingRows.length - visibleUpcoming.length;
+  const isNextMissed = nextPending ? isInstanceMissed(nextPending) : false;
 
   const onEdit = useCallback(() => navigation.navigate("UpcomingPayment", { id }), [navigation, id]);
 
@@ -75,17 +86,6 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
 
   const onPayInstance = (instanceId: number) => {
     navigation.navigate("Transaction", { upcomingPaymentInstanceId: instanceId });
-  };
-
-  const onCancelInstance = (instanceId: number) => {
-    Alert.alert("Cancel this payment?", "It will move to history as canceled.", [
-      { text: "Keep" },
-      {
-        text: "Cancel payment",
-        style: "destructive",
-        onPress: () => cancelInstance(instanceId),
-      },
-    ]);
   };
 
   const onRestoreInstance = (instanceId: number) => {
@@ -139,8 +139,6 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
     );
   }, [payment, hardDeleteUpcomingPayment, id, navigation]);
 
-  const isArchived = payment ? !payment.isActive : false;
-
   useEffect(() => {
     navigation.setOptions({
       headerRight: () =>
@@ -184,6 +182,21 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
     payment.endDate ? `until ${getFormattedDate(payment.endDate, calendarDateFormat)}` : null,
   ].filter(Boolean);
 
+  const renderInstance = (row: UpcomingPaymentInstanceRow) => (
+    <ShadowBoxView key={row.id}>
+      <InstanceRow
+        row={row}
+        isMissed={isInstanceMissed(row)}
+        paymentCurrency={currency}
+        decimal={decimal}
+        delimiter={delimiter}
+        onPay={onPayInstance}
+        onSkip={openSkipSheet}
+        onRestore={onRestoreInstance}
+      />
+    </ShadowBoxView>
+  );
+
   const header = (
     <>
       <ShadowBoxView style={styles.headerCard}>
@@ -197,7 +210,7 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
               {isArchived ? (
                 <StatusBadge label='Archived' tone='muted' />
               ) : payment.staleSince ? (
-                <StatusBadge label='Stale' tone='danger' />
+                <StatusBadge label={upcomingPaymentStrings.needsReview} tone='danger' />
               ) : null}
             </View>
             <Label style={styles.category}>{payment.categoryName}</Label>
@@ -252,10 +265,15 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
               <>
                 <View style={styles.nextRow}>
                   <View style={styles.nextText}>
-                    <Label style={styles.nextDate}>
-                      {getFormattedDate(nextPending.dueDate, dueDateFormat)}
+                    <View style={styles.nextDateRow}>
+                      <Label style={styles.nextDate}>
+                        {getFormattedDate(nextPending.dueDate, dueDateFormat)}
+                      </Label>
+                      {isNextMissed ? <StatusBadge label='Missed' tone='danger' /> : null}
+                    </View>
+                    <Label style={[styles.nextSub, isNextMissed && styles.nextSubMissed]}>
+                      {relativeDaysLabel(nextPending.dueDate)}
                     </Label>
-                    <Label style={styles.nextSub}>{relativeDaysLabel(nextPending.dueDate)}</Label>
                   </View>
                   <Label style={styles.nextAmount}>
                     {formatExpectedAmount(nextPending.expectedAmount, {
@@ -273,12 +291,12 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
                     onPress={onPay}
                   />
                   <CustomButton
-                    title='Cancel'
+                    title={upcomingPaymentStrings.skip}
                     size='small'
-                    type='danger'
+                    type='muted'
                     outline
                     style={styles.actionButton}
-                    onPress={() => onCancelInstance(nextPending.id)}
+                    onPress={() => openSkipSheet(nextPending.id)}
                   />
                 </View>
               </>
@@ -288,6 +306,21 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
           </ShadowBoxView>
         </>
       )}
+
+      {!isArchived && upcomingRows.length > 0 ? (
+        <>
+          <Label style={styles.sectionHeader}>{upcomingPaymentStrings.upcomingInstances}</Label>
+          <View style={styles.instanceList}>
+            {visibleUpcoming.map(renderInstance)}
+            {hiddenUpcomingCount > 0 ? (
+              <ButtonText
+                title={upcomingPaymentStrings.showMore(hiddenUpcomingCount)}
+                onPress={() => setShowAllUpcoming(true)}
+              />
+            ) : null}
+          </View>
+        </>
+      ) : null}
 
       <Label style={styles.sectionHeader}>Schedule</Label>
       <ShadowBoxView style={styles.section}>
@@ -324,20 +357,7 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
         contentContainerStyle={styles.content}
         data={historyRows}
         keyExtractor={(row) => row.id.toString()}
-        renderItem={({ item }) => (
-          <ShadowBoxView>
-            <HistoryRow
-              row={item}
-              isMissed={isInstanceMissed(item)}
-              paymentCurrency={currency}
-              decimal={decimal}
-              delimiter={delimiter}
-              onPay={onPayInstance}
-              onCancel={onCancelInstance}
-              onRestore={onRestoreInstance}
-            />
-          </ShadowBoxView>
-        )}
+        renderItem={({ item }) => renderInstance(item)}
         ListHeaderComponent={header}
         ListEmptyComponent={empty}
       />
@@ -347,7 +367,7 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
           isDeleting ||
           isHardDeleting ||
           isRestoringPayment ||
-          isCanceling ||
+          isSkipping ||
           isRestoring ||
           isClearingStale ||
           instancesLoading
@@ -458,6 +478,11 @@ const themeStyles = (theme: AppTheme) =>
     nextText: {
       flex: 1,
     },
+    nextDateRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+    },
     nextDate: {
       fontSize: 16,
       fontWeight: "600",
@@ -466,6 +491,9 @@ const themeStyles = (theme: AppTheme) =>
       fontSize: 13,
       color: theme.colors.muted,
       marginTop: 2,
+    },
+    nextSubMissed: {
+      color: theme.colors.redDark,
     },
     nextAmount: {
       fontSize: 16,
@@ -478,6 +506,9 @@ const themeStyles = (theme: AppTheme) =>
     },
     actionButton: {
       flex: 1,
+    },
+    instanceList: {
+      gap: 8,
     },
     mutedText: {
       color: theme.colors.muted,

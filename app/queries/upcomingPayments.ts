@@ -5,13 +5,15 @@ import {
   cancelUpcomingPaymentInstance,
   clearStaleFlag,
   getAllUpcomingPayments,
+  getLaterInstances,
   getLinkablePendingInstances,
-  getNextUpcomingInstances,
-  getUpcomingInstancesForSection,
+  getNextMonthInstances,
+  getThisMonthInstances,
   getUpcomingPaymentById,
   getUpcomingPaymentInstancesWithContributions,
   getUpcomingPaymentInstanceWithContext,
   hardDeleteUpcomingPayment,
+  markInstancePaidOther,
   restoreUpcomingPayment,
   restoreUpcomingPaymentInstance,
   softDeleteUpcomingPayment,
@@ -57,37 +59,42 @@ export type UpcomingPaymentInstanceRow = ReturnType<
   typeof useGetUpcomingPaymentInstances
 >["data"][number];
 
-export const useGetUpcomingInstancesForSection = () => {
+export const useGetThisMonthInstances = () => {
   const { data, isLoading, isError } = useQuery({
-    queryKey: [queryKeys.upcomingInstancesForSection],
-    queryFn: getUpcomingInstancesForSection,
+    queryKey: [queryKeys.upcomingMonthInstances],
+    queryFn: getThisMonthInstances,
   });
 
   return { data: data ?? [], isLoading, isError };
 };
-const NEXT_UP_LIMIT = 3;
-
-// Key shares the section prefix, so existing section invalidations refresh it too
-export const useGetNextUpcomingInstances = (enabled: boolean) => {
+// Next month and later share the this-month key prefix, so its invalidations refresh them too
+export const useGetNextMonthInstances = () => {
   const { data, isLoading, isError } = useQuery({
-    queryKey: [queryKeys.upcomingInstancesForSection, "next"],
-    queryFn: () => getNextUpcomingInstances(NEXT_UP_LIMIT),
-    enabled,
+    queryKey: [queryKeys.upcomingMonthInstances, "next"],
+    queryFn: getNextMonthInstances,
   });
 
   return { data: data ?? [], isLoading, isError };
 };
 
-export type UpcomingInstanceSectionRow = ReturnType<
-  typeof useGetUpcomingInstancesForSection
->["data"][number];
+export const useGetLaterInstances = () => {
+  const { data, isLoading, isError } = useQuery({
+    queryKey: [queryKeys.upcomingMonthInstances, "later"],
+    queryFn: getLaterInstances,
+  });
+
+  return { data: data ?? [], isLoading, isError };
+};
+
+export type UpcomingMonthRow = ReturnType<typeof useGetThisMonthInstances>["data"][number];
+export type UpcomingLaterRow = ReturnType<typeof useGetLaterInstances>["data"][number];
 
 export const invalidateUpcomingPayments = (
   clientQuery: ReturnType<typeof useQueryClient>,
   id?: number,
 ) => {
   clientQuery.invalidateQueries({ queryKey: [queryKeys.upcomingPayments] });
-  clientQuery.invalidateQueries({ queryKey: [queryKeys.upcomingInstancesForSection] });
+  clientQuery.invalidateQueries({ queryKey: [queryKeys.upcomingMonthInstances] });
   clientQuery.invalidateQueries({ queryKey: [queryKeys.linkablePendingInstances] });
   if (typeof id === "number") {
     clientQuery.invalidateQueries({ queryKey: [queryKeys.upcomingPaymentById, id] });
@@ -173,6 +180,20 @@ export const useCancelUpcomingPaymentInstanceMutation = (upcomingPaymentId: numb
 
   return {
     cancelInstance: mutate,
+    isLoading: isPending,
+    isError,
+  };
+};
+
+export const useMarkInstancePaidOtherMutation = (upcomingPaymentId: number) => {
+  const clientQuery = useQueryClient();
+  const { mutate, isPending, isError } = useMutation({
+    mutationFn: (instanceId: number) => markInstancePaidOther(instanceId),
+    onSuccess: () => invalidateUpcomingPayments(clientQuery, upcomingPaymentId),
+  });
+
+  return {
+    markPaidOther: mutate,
     isLoading: isPending,
     isError,
   };

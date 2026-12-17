@@ -1,4 +1,10 @@
-import { db, DbExecutor, EditUpcomingPayment, NewUpcomingPayment } from "db";
+import {
+  db,
+  DbExecutor,
+  EditUpcomingPayment,
+  NewUpcomingPayment,
+  UpcomingPayment,
+} from "db";
 import {
   categories,
   transactions,
@@ -28,20 +34,21 @@ import {
   isCompleted,
 } from "app/features/upcomingPayments/modules/upcomingPaymentStatus";
 import { computeVariableEstimates } from "app/features/upcomingPayments/modules/estimateVariableAmounts";
-import { getNextDueDate } from "app/modules/upcomingPayments/upcomingPaymentRecurrence";
+import { pickLinkableInstances } from "app/features/upcomingPayments/modules/pickLinkableInstances";
+import { groupInstancesByPayment } from "app/features/upcomingPayments/modules/groupInstancesByPayment";
+import { hasScheduleChanged } from "app/features/upcomingPayments/modules/scheduleChange";
+import {
+  getFirstDueDateOnOrAfter,
+  getNextDueDate,
+} from "app/modules/upcomingPayments/upcomingPaymentRecurrence";
 import { Recurrence } from "app/features/upcomingPayments/modules/types";
 
-// How many future pending instances we keep materialized per recurrence. The
-// dashboard surfaces these forward in the section list — daily users see the
-// next 5 days at a glance, weekly users see the next 2 weeks, etc.
-const WINDOW_SIZE: Record<Recurrence, number> = {
-  none: 1,
-  daily: 5,
-  weekly: 2,
-  monthly: 1,
-  yearly: 1,
-  custom: 1,
-};
+// Date only, so it compares as text with due dates in any offset
+const getMonthStartIso = (monthsAhead: number) =>
+  format(addMonths(startOfMonth(new Date()), monthsAhead), "yyyy-MM-dd");
+
+// Enough steps to reach the end of next month for a daily payment (at most 62 days ahead).
+const MAX_FORWARD_STEPS = 70;
 
 // How many past instances we backfill before giving up and flagging the payment
 // stale. Daily gets more head-room because a long weekend shouldn't trigger
@@ -79,6 +86,13 @@ const getLatestDueDate = (upcomingPaymentId: number, executor: DbExecutor) =>
     .limit(1)
     .get()?.dueDate;
 
+const insertInstance = (payment: UpcomingPayment, dueDate: string, executor: DbExecutor) =>
+  executor
+    .insert(upcomingPaymentInstances)
+    .values({ upcomingPaymentId: payment.id, dueDate, expectedAmount: payment.amount ?? null })
+    .onConflictDoNothing()
+    .run();
+
 const insertNextInstance = (
   upcomingPaymentId: number,
   executor: DbExecutor,
@@ -96,48 +110,41 @@ const insertNextInstance = (
   const nextDueDate = getNextDueDate(payment, latestDueDate);
   if (!nextDueDate) return null;
 
-  executor
-    .insert(upcomingPaymentInstances)
-    .values({
-      upcomingPaymentId,
-      dueDate: nextDueDate,
-      expectedAmount: payment.amount ?? null,
-    })
-    .onConflictDoNothing()
-    .run();
-
+  insertInstance(payment, nextDueDate, executor);
   return { dueDate: nextDueDate };
 };
 
-// Generates instances forward until we have WINDOW_SIZE pending future instances
-// or hit endDate. If we're catching up from far in the past, stops at BACKFILL_CAP
-// past iterations and sets staleSince. Safe to call repeatedly — no-op once full.
-export const ensureWindow = (upcomingPaymentId: number, executor: DbExecutor = db): void => {
+// Generates instances through the end of next month, and always at least one future
+// pending instance (a yearly payment gets its next one). Stops at endDate. If we're
+// catching up from far in the past, stops after BACKFILL_CAP past instances and sets
+// staleSince. Safe to call repeatedly: a no-op once full.
+// fromDate overrides the latest instance as the anchor: after a schedule change, an
+// instance paid ahead on the old schedule must not leave a gap in the new one.
+export const ensureWindow = (
+  upcomingPaymentId: number,
+  executor: DbExecutor = db,
+  fromDate?: string,
+): void => {
   const payment = executor
-    .select({
-      id: upcomingPayments.id,
-      isActive: upcomingPayments.isActive,
-      staleSince: upcomingPayments.staleSince,
-      recurrence: upcomingPayments.recurrence,
-    })
+    .select()
     .from(upcomingPayments)
     .where(eq(upcomingPayments.id, upcomingPaymentId))
     .get();
   if (!payment || !payment.isActive || payment.staleSince != null) return;
 
+  let latestDueDate = fromDate ?? getLatestDueDate(upcomingPaymentId, executor);
+  if (!latestDueDate) return;
+
   const todayIso = getTodayIsoThreshold();
-  const windowSize = WINDOW_SIZE[payment.recurrence];
+  const horizonIso = getMonthStartIso(2);
   const backfillCap = BACKFILL_CAP[payment.recurrence];
-
+  let hasFuturePending = countFuturePending(upcomingPaymentId, todayIso, executor) > 0;
   let backfillSteps = 0;
-  const maxIterations = windowSize + backfillCap + 1;
 
-  for (let i = 0; i < maxIterations; i++) {
-    const count = countFuturePending(upcomingPaymentId, todayIso, executor);
-    if (count >= windowSize) return;
-
-    const latestDueDate = getLatestDueDate(upcomingPaymentId, executor);
-    if (!latestDueDate) return;
+  for (let i = 0; i < backfillCap + MAX_FORWARD_STEPS; i++) {
+    const nextDueDate = getNextDueDate(payment, latestDueDate);
+    if (!nextDueDate) return;
+    if (hasFuturePending && nextDueDate >= horizonIso) return;
 
     if (latestDueDate < todayIso) {
       if (backfillSteps >= backfillCap) {
@@ -151,8 +158,9 @@ export const ensureWindow = (upcomingPaymentId: number, executor: DbExecutor = d
       backfillSteps++;
     }
 
-    const inserted = insertNextInstance(upcomingPaymentId, executor);
-    if (!inserted) return;
+    insertInstance(payment, nextDueDate, executor);
+    latestDueDate = nextDueDate;
+    if (nextDueDate >= todayIso) hasFuturePending = true;
   }
 };
 
@@ -176,6 +184,14 @@ export const addUpcomingPayment = async (payment: NewUpcomingPayment): Promise<v
   });
 };
 
+const paidCountSql = sql<number>`COUNT(CASE WHEN ${upcomingPaymentInstances.status} IN ('paid', 'paidOther') THEN 1 END)`.mapWith(
+  Number,
+);
+
+const canceledCountSql = sql<number>`COUNT(CASE WHEN ${upcomingPaymentInstances.status} = 'canceled' THEN 1 END)`.mapWith(
+  Number,
+);
+
 export const getUpcomingPaymentById = async (id: number) => {
   const todayIso = getTodayIsoThreshold();
   const [row] = await db
@@ -185,18 +201,12 @@ export const getUpcomingPaymentById = async (id: number) => {
       iconName: categories.iconName,
       iconColor: categories.iconColor,
       categoryName: categories.name,
-      paidCount:
-        sql<number>`COUNT(CASE WHEN ${upcomingPaymentInstances.status} = 'paid' THEN 1 END)`.mapWith(
-          Number,
-        ),
+      paidCount: paidCountSql,
       missedCount:
         sql<number>`COUNT(CASE WHEN ${upcomingPaymentInstances.status} = 'pending' AND ${upcomingPaymentInstances.dueDate} < ${todayIso} THEN 1 END)`.mapWith(
           Number,
         ),
-      canceledCount:
-        sql<number>`COUNT(CASE WHEN ${upcomingPaymentInstances.status} = 'canceled' THEN 1 END)`.mapWith(
-          Number,
-        ),
+      canceledCount: canceledCountSql,
       pendingCount:
         sql<number>`COUNT(CASE WHEN ${upcomingPaymentInstances.status} = 'pending' AND ${upcomingPaymentInstances.dueDate} >= ${todayIso} THEN 1 END)`.mapWith(
           Number,
@@ -216,14 +226,6 @@ export const getUpcomingPaymentById = async (id: number) => {
   return { ...row, historyCount };
 };
 
-const REBUILD_TRIGGER_FIELDS = [
-  "recurrence",
-  "endDate",
-  "firstDueDate",
-  "customIntervalValue",
-  "customIntervalUnit",
-] as const;
-
 export const updateUpcomingPayment = async (
   id: number,
   values: EditUpcomingPayment,
@@ -238,16 +240,29 @@ export const updateUpcomingPayment = async (
     delete safeValues.firstDueDate;
   }
 
-  const needsRebuild = REBUILD_TRIGGER_FIELDS.some((field) => {
-    const incoming = safeValues[field];
-    if (incoming === undefined) return false;
-    return incoming !== existing[field];
-  });
+  const needsRebuild = hasScheduleChanged(existing, safeValues);
+
+  const newAmount = safeValues.amount;
 
   db.transaction((tx) => {
     tx.update(upcomingPayments).set(safeValues).where(eq(upcomingPayments.id, id)).run();
 
-    if (!needsRebuild) return;
+    if (!needsRebuild) {
+      // Missed, paid and canceled instances keep the amount they were due with.
+      if (newAmount !== undefined && newAmount !== existing.amount) {
+        tx.update(upcomingPaymentInstances)
+          .set({ expectedAmount: newAmount })
+          .where(
+            and(
+              eq(upcomingPaymentInstances.upcomingPaymentId, id),
+              eq(upcomingPaymentInstances.status, "pending"),
+              gte(upcomingPaymentInstances.dueDate, getTodayIsoThreshold()),
+            ),
+          )
+          .run();
+      }
+      return;
+    }
 
     // User is actively editing the schedule, so the "abandoned?" flag no longer
     // applies. Clear it before rebuild, otherwise ensureWindow would no-op and
@@ -261,35 +276,33 @@ export const updateUpcomingPayment = async (
       .get();
     if (!updatedPayment) return;
 
-    // Drop all pending instances so they get regenerated under the new schedule.
-    // Paid/canceled instances are settled history and stay put.
+    // The new schedule applies from today. Missed, paid and canceled instances are history.
+    const todayIso = getTodayIsoThreshold();
     tx.delete(upcomingPaymentInstances)
       .where(
         and(
           eq(upcomingPaymentInstances.upcomingPaymentId, id),
           eq(upcomingPaymentInstances.status, "pending"),
+          gte(upcomingPaymentInstances.dueDate, todayIso),
         ),
       )
       .run();
 
-    // No settled history left → re-seed at firstDueDate so ensureWindow has an anchor.
-    const anchor = tx
+    const hasHistory = tx
       .select({ id: upcomingPaymentInstances.id })
       .from(upcomingPaymentInstances)
       .where(eq(upcomingPaymentInstances.upcomingPaymentId, id))
       .limit(1)
       .get();
-    if (!anchor) {
-      tx.insert(upcomingPaymentInstances)
-        .values({
-          upcomingPaymentId: id,
-          dueDate: updatedPayment.firstDueDate,
-          expectedAmount: updatedPayment.amount ?? null,
-        })
-        .run();
-    }
 
-    ensureWindow(id, tx);
+    // Without history, start at firstDueDate like a new payment, backfill included.
+    const startDate = hasHistory
+      ? getFirstDueDateOnOrAfter(updatedPayment, todayIso)
+      : updatedPayment.firstDueDate;
+    if (!startDate) return;
+
+    insertInstance(updatedPayment, startDate, tx);
+    ensureWindow(id, tx, startDate);
   });
 };
 
@@ -394,11 +407,49 @@ export const clearStaleFlag = async (upcomingPaymentId: number) => {
   });
 };
 
+// A paid instance is restored by unlinking its transaction, not here.
 export const restoreUpcomingPaymentInstance = async (instanceId: number) => {
   await db
     .update(upcomingPaymentInstances)
-    .set({ status: "pending", canceledAt: null })
-    .where(eq(upcomingPaymentInstances.id, instanceId));
+    .set({ status: "pending", canceledAt: null, paidAt: null })
+    .where(
+      and(
+        eq(upcomingPaymentInstances.id, instanceId),
+        inArray(upcomingPaymentInstances.status, ["canceled", "paidOther"]),
+      ),
+    );
+};
+
+export const markInstancePaidOther = async (instanceId: number) => {
+  const instance = db
+    .select({
+      upcomingPaymentId: upcomingPaymentInstances.upcomingPaymentId,
+      staleSince: upcomingPayments.staleSince,
+    })
+    .from(upcomingPaymentInstances)
+    .innerJoin(
+      upcomingPayments,
+      eq(upcomingPayments.id, upcomingPaymentInstances.upcomingPaymentId),
+    )
+    .where(
+      and(
+        eq(upcomingPaymentInstances.id, instanceId),
+        eq(upcomingPaymentInstances.status, "pending"),
+      ),
+    )
+    .get();
+  if (!instance) return;
+
+  db.transaction((tx) => {
+    tx.update(upcomingPaymentInstances)
+      .set({ status: "paidOther", paidAt: new Date().toISOString() })
+      .where(eq(upcomingPaymentInstances.id, instanceId))
+      .run();
+    ensureWindow(instance.upcomingPaymentId, tx);
+  });
+
+  // Same as paying a stale payment: clearStaleFlag catches up and fills the window
+  if (instance.staleSince != null) await clearStaleFlag(instance.upcomingPaymentId);
 };
 
 // Signal returned to the caller when a stale flag needs clearing. The catch-up
@@ -579,7 +630,7 @@ export const getLinkablePendingInstances = async (
       ? or(activePendingInCategory, eq(upcomingPaymentInstances.id, includeInstanceId))
       : activePendingInCategory;
 
-  return db
+  const rows = await db
     .select({
       instanceId: upcomingPaymentInstances.id,
       upcomingPaymentId: upcomingPayments.id,
@@ -600,29 +651,39 @@ export const getLinkablePendingInstances = async (
     .innerJoin(categories, eq(categories.id, upcomingPayments.categoryId))
     .where(whereClause)
     .orderBy(asc(upcomingPaymentInstances.dueDate));
+
+  return pickLinkableInstances(rows, getTodayIsoThreshold(), includeInstanceId);
 };
 
-const getNextMonthIso = () => format(addMonths(startOfMonth(new Date()), 1), "yyyy-MM-dd");
+export const getThisMonthInstances = () =>
+  getPendingInstances(lt(upcomingPaymentInstances.dueDate, getMonthStartIso(1)));
 
-export const getUpcomingInstancesForSection = () =>
-  getPendingInstances(lt(upcomingPaymentInstances.dueDate, getNextMonthIso()));
-
-// Shown when this month is empty, so the tab doesn't look like nothing exists.
-// Only the earliest instance per payment, so a weekly/daily one doesn't fill the list.
-export const getNextUpcomingInstances = async (limit: number) => {
-  const rows = await getPendingInstances(
-    gte(upcomingPaymentInstances.dueDate, getNextMonthIso()),
+export const getNextMonthInstances = () =>
+  getPendingInstances(
+    gte(upcomingPaymentInstances.dueDate, getMonthStartIso(1)),
+    lt(upcomingPaymentInstances.dueDate, getMonthStartIso(2)),
   );
-  const seen = new Set<number>();
-  const firstPerPayment = rows.filter((row) => {
-    if (seen.has(row.upcomingPaymentId)) return false;
-    seen.add(row.upcomingPaymentId);
-    return true;
-  });
-  return firstPerPayment.slice(0, limit);
+
+// So a yearly or quarterly payment still shows when nothing of it is due this month or next.
+export const getLaterInstances = async () => {
+  const horizonIso = getMonthStartIso(2);
+  const paymentsDueSooner = db
+    .select({ id: upcomingPaymentInstances.upcomingPaymentId })
+    .from(upcomingPaymentInstances)
+    .where(
+      and(
+        eq(upcomingPaymentInstances.status, "pending"),
+        lt(upcomingPaymentInstances.dueDate, horizonIso),
+      ),
+    );
+  const rows = await getPendingInstances(
+    gte(upcomingPaymentInstances.dueDate, horizonIso),
+    notInArray(upcomingPaymentInstances.upcomingPaymentId, paymentsDueSooner),
+  );
+  return groupInstancesByPayment(rows);
 };
 
-const getPendingInstances = async (dueDateFilter: SQL) => {
+const getPendingInstances = async (...filters: SQL[]) => {
   const rows = await db
     .select({
       id: upcomingPaymentInstances.id,
@@ -650,7 +711,7 @@ const getPendingInstances = async (dueDateFilter: SQL) => {
       and(
         eq(upcomingPayments.isActive, true),
         eq(upcomingPaymentInstances.status, "pending"),
-        dueDateFilter,
+        ...filters,
       ),
     )
     .orderBy(asc(upcomingPaymentInstances.dueDate));
@@ -697,10 +758,7 @@ export const getAllUpcomingPayments = async () => {
       iconFamily: categories.iconFamily,
       iconName: categories.iconName,
       iconColor: categories.iconColor,
-      paidCount:
-        sql<number>`COUNT(CASE WHEN ${upcomingPaymentInstances.status} = 'paid' THEN 1 END)`.mapWith(
-          Number,
-        ),
+      paidCount: paidCountSql,
       missedCount:
         sql<number>`COUNT(CASE WHEN ${upcomingPaymentInstances.status} = 'pending' AND ${upcomingPaymentInstances.dueDate} < ${todayIso} THEN 1 END)`.mapWith(
           Number,
@@ -709,6 +767,9 @@ export const getAllUpcomingPayments = async () => {
         sql<number>`COUNT(CASE WHEN ${upcomingPaymentInstances.status} = 'pending' THEN 1 END)`.mapWith(
           Number,
         ),
+      canceledCount: canceledCountSql,
+      instanceCount: sql<number>`COUNT(${upcomingPaymentInstances.id})`.mapWith(Number),
+      lastDueDate: sql<string | null>`MAX(${upcomingPaymentInstances.dueDate})`,
     })
     .from(upcomingPayments)
     .innerJoin(categories, eq(categories.id, upcomingPayments.categoryId))

@@ -143,9 +143,7 @@ const LinkedPaymentSection: React.FC<Props> = ({
         <View style={styles.list}>
           {grouped.map(([paymentId, group]) => (
             <View key={paymentId}>
-              {group.rows.length > 1 && (
-                <Label style={styles.groupHeader}>{group.name}</Label>
-              )}
+              <Label style={styles.groupHeader}>{group.name}</Label>
               {group.rows.map(renderInstanceRow)}
             </View>
           ))}

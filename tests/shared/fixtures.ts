@@ -6,8 +6,11 @@ import type {
   Wallet,
 } from "db";
 import type {
+  LinkableInstanceRow,
+  UpcomingMonthRow,
   UpcomingPaymentDetailRow,
   UpcomingPaymentInstanceContext,
+  UpcomingPaymentInstanceRow,
 } from "app/queries/upcomingPayments";
 
 // Full rows with neutral defaults: tests override only what matters,
@@ -94,6 +97,60 @@ export const makePayContext = (
   paymentDescription: null,
   categoryId: 1,
   typeId: null,
+  currencyCode: "",
+  currencySymbol: "",
+  ...extra,
+});
+
+export const makeUpcomingMonthRow = (
+  extra: Partial<UpcomingMonthRow> = {},
+): UpcomingMonthRow => ({
+  id: 1,
+  upcomingPaymentId: 1,
+  dueDate: "2026-01-01T12:00:00+01:00",
+  expectedAmount: null,
+  estimatedAmount: null,
+  status: "pending",
+  name: "Payment",
+  staleSince: null,
+  recurrence: "monthly",
+  endDate: null,
+  currencyCode: "",
+  currencySymbol: "",
+  iconFamily: "FontAwesome",
+  iconName: "question",
+  iconColor: "#000000",
+  ...extra,
+});
+
+export const makeUpcomingInstanceRow = (
+  extra: Partial<UpcomingPaymentInstanceRow> = {},
+): UpcomingPaymentInstanceRow => ({
+  id: 1,
+  upcomingPaymentId: 1,
+  dueDate: "2026-01-01T12:00:00+01:00",
+  expectedAmount: null,
+  status: "pending",
+  paidAt: null,
+  canceledAt: null,
+  transactionAmount: null,
+  contributionCount: 0,
+  paidCurrencyCode: null,
+  paidCurrencySymbol: null,
+  ...extra,
+});
+
+export const makeLinkableInstanceRow = (
+  extra: Partial<LinkableInstanceRow> = {},
+): LinkableInstanceRow => ({
+  instanceId: 1,
+  upcomingPaymentId: 1,
+  paymentName: "Payment",
+  dueDate: "2026-01-01T12:00:00+01:00",
+  expectedAmount: null,
+  iconFamily: "FontAwesome",
+  iconName: "question",
+  iconColor: "#000000",
   currencyCode: "",
   currencySymbol: "",
   ...extra,

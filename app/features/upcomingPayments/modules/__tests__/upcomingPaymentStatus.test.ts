@@ -1,6 +1,7 @@
 import {
   getTodayIsoThreshold,
   isCompleted,
+  isInstanceDueToday,
   isInstanceMissed,
 } from "app/features/upcomingPayments/modules/upcomingPaymentStatus";
 
@@ -33,6 +34,21 @@ describe("isInstanceMissed", () => {
     expect(isInstanceMissed({ status: "pending", dueDate: "2026-10-24T22:30:00+02:00" })).toBe(true);
     at("2026-10-24T10:00:00");
     expect(isInstanceMissed({ status: "pending", dueDate: "2026-11-02T00:00:00+01:00" })).toBe(false);
+  });
+});
+
+describe("isInstanceDueToday", () => {
+  it("is due today whatever the time of day it was created with", () => {
+    at("2026-12-07T10:00:00");
+    expect(isInstanceDueToday({ status: "pending", dueDate: "2026-12-07T00:00:00+01:00" })).toBe(true);
+    expect(isInstanceDueToday({ status: "pending", dueDate: "2026-12-07T19:55:46+01:00" })).toBe(true);
+  });
+
+  it("is not due today on another day or once settled", () => {
+    at("2026-12-07T10:00:00");
+    expect(isInstanceDueToday({ status: "pending", dueDate: "2026-12-06T19:55:46+01:00" })).toBe(false);
+    expect(isInstanceDueToday({ status: "pending", dueDate: "2026-12-08T00:00:00+01:00" })).toBe(false);
+    expect(isInstanceDueToday({ status: "paid", dueDate: "2026-12-07T00:00:00+01:00" })).toBe(false);
   });
 });
 

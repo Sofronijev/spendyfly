@@ -1,4 +1,7 @@
-import { getNextDueDate } from "modules/upcomingPayments/upcomingPaymentRecurrence";
+import {
+  getFirstDueDateOnOrAfter,
+  getNextDueDate,
+} from "modules/upcomingPayments/upcomingPaymentRecurrence";
 
 type Rule = Parameters<typeof getNextDueDate>[0];
 
@@ -129,5 +132,36 @@ describe("getNextDueDate", () => {
         "2026-01-15",
       ),
     ).toBeNull();
+  });
+});
+
+describe("getFirstDueDateOnOrAfter", () => {
+  const firstFrom = (r: Rule, fromDate: string) =>
+    getFirstDueDateOnOrAfter(r, fromDate)?.slice(0, 10) ?? null;
+
+  it("takes the next date on the schedule, even when the day before it is closer", () => {
+    // Weekly on Mondays, from a Sunday
+    expect(firstFrom(rule("weekly", "2026-01-12"), "2026-12-06")).toBe("2026-12-07");
+  });
+
+  it("takes a date that falls exactly on the given day", () => {
+    expect(firstFrom(rule("weekly", "2026-01-12"), "2026-12-07")).toBe("2026-12-07");
+  });
+
+  it("keeps the original day of a monthly schedule", () => {
+    expect(firstFrom(rule("monthly", "2026-01-31"), "2026-04-01")).toBe("2026-04-30");
+  });
+
+  it("takes the first date when the schedule starts later", () => {
+    expect(firstFrom(rule("weekly", "2027-01-12"), "2026-12-04")).toBe("2027-01-12");
+  });
+
+  it("has no date after the end date", () => {
+    const r = rule("weekly", "2026-01-12", { endDate: "2026-12-01" });
+    expect(firstFrom(r, "2026-12-04")).toBeNull();
+  });
+
+  it("one-time payment in the past has no date", () => {
+    expect(firstFrom(rule("none", "2026-01-12"), "2026-12-04")).toBeNull();
   });
 });

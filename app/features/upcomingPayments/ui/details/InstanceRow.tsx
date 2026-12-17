@@ -7,6 +7,7 @@ import { calendarDateFormat, getFormattedDate } from "modules/timeAndDate";
 import { AppTheme, useThemedStyles } from "app/theme/useThemedStyles";
 import { UpcomingPaymentInstanceRow } from "app/queries/upcomingPayments";
 import { formatPaymentAmount } from "../../modules/formatPaymentAmount";
+import { upcomingPaymentStrings } from "constants/strings";
 
 type Props = {
   row: UpcomingPaymentInstanceRow;
@@ -15,37 +16,37 @@ type Props = {
   decimal: string;
   delimiter: string;
   onPay: (instanceId: number) => void;
-  onCancel: (instanceId: number) => void;
+  onSkip: (instanceId: number) => void;
   onRestore: (instanceId: number) => void;
 };
 
+// Not yet due instances get no badge
 const statusMeta: Record<
-  "paid" | "missed" | "canceled" | "pending",
-  { label: string; tone: "success" | "danger" | "muted" }
+  UpcomingPaymentInstanceRow["status"] | "missed",
+  { label: string; tone: "success" | "danger" | "muted" } | null
 > = {
   paid: { label: "Paid", tone: "success" },
+  paidOther: { label: upcomingPaymentStrings.paidElsewhere, tone: "success" },
   missed: { label: "Missed", tone: "danger" },
   canceled: { label: "Canceled", tone: "muted" },
-  pending: { label: "Pending", tone: "muted" },
+  pending: null,
 };
 
-type StatusKey = keyof typeof statusMeta;
-
-const HistoryRow: React.FC<Props> = ({
+const InstanceRow: React.FC<Props> = ({
   row,
   isMissed,
   paymentCurrency,
   decimal,
   delimiter,
   onPay,
-  onCancel,
+  onSkip,
   onRestore,
 }) => {
   const styles = useThemedStyles(themeStyles);
-  const meta = isMissed ? statusMeta.missed : statusMeta[row.status as StatusKey];
+  const meta = isMissed ? statusMeta.missed : statusMeta[row.status];
   const paidAmount =
     row.transactionAmount != null ? Math.abs(row.transactionAmount) : row.expectedAmount ?? null;
-  const isCanceled = row.status === "canceled";
+  const canRestore = row.status === "canceled" || row.status === "paidOther";
   // When paid, show the wallet's currency (the actual money that moved).
   // When unpaid, fall back to the payment's own currency (the expected amount).
   const currency =
@@ -58,13 +59,13 @@ const HistoryRow: React.FC<Props> = ({
       <View style={styles.topRow}>
         <View style={styles.left}>
           <Label style={styles.date}>{getFormattedDate(row.dueDate, calendarDateFormat)}</Label>
-          <StatusBadge label={meta.label} tone={meta.tone} />
+          {meta ? <StatusBadge label={meta.label} tone={meta.tone} /> : null}
         </View>
         <Label style={styles.amount}>
           {formatPaymentAmount(paidAmount, { delimiter, decimal, currency })}
         </Label>
       </View>
-      {isMissed && (
+      {row.status === "pending" && (
         <View style={styles.actionRow}>
           <ButtonText
             title='Pay'
@@ -72,14 +73,14 @@ const HistoryRow: React.FC<Props> = ({
             buttonStyle={styles.actionText}
           />
           <ButtonText
-            title='Cancel'
-            type='danger'
-            onPress={() => onCancel(row.id)}
+            title={upcomingPaymentStrings.skip}
+            type='muted'
+            onPress={() => onSkip(row.id)}
             buttonStyle={styles.actionText}
           />
         </View>
       )}
-      {isCanceled && (
+      {canRestore && (
         <View style={styles.actionRow}>
           <ButtonText
             title='Restore'
@@ -92,7 +93,7 @@ const HistoryRow: React.FC<Props> = ({
   );
 };
 
-export default HistoryRow;
+export default InstanceRow;
 
 const themeStyles = (theme: AppTheme) =>
   StyleSheet.create({

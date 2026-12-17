@@ -1,19 +1,20 @@
-import { useGetUpcomingInstancesForSection } from "app/queries/upcomingPayments";
-import { getTodayIsoThreshold, isInstanceMissed } from "./upcomingPaymentStatus";
+import { useGetThisMonthInstances } from "app/queries/upcomingPayments";
+import { isInstanceDueToday, isInstanceMissed } from "./upcomingPaymentStatus";
 
 export const useUpcomingAlertSummary = () => {
-  const { data: instances } = useGetUpcomingInstancesForSection();
+  const { data: instances } = useGetThisMonthInstances();
 
-  const todayIso = getTodayIsoThreshold();
   let missed = 0;
   let dueToday = 0;
   let dueTodayName: string | null = null;
   for (const row of instances) {
+    // A payment that needs review is shown on the Upcoming tab, not alerted about
+    if (row.staleSince != null) continue;
     if (isInstanceMissed(row)) {
       missed++;
       continue;
     }
-    if (row.dueDate === todayIso) {
+    if (isInstanceDueToday(row)) {
       dueToday++;
       dueTodayName = row.name;
     }

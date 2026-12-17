@@ -48,7 +48,7 @@ const AppContent = () => {
     const handle = setTimeout(() => {
       catchUpUpcomingPaymentInstances()
         .then(() => {
-          queryClient.invalidateQueries({ queryKey: [queryKeys.upcomingInstancesForSection] });
+          queryClient.invalidateQueries({ queryKey: [queryKeys.upcomingMonthInstances] });
           queryClient.invalidateQueries({ queryKey: [queryKeys.upcomingPayments] });
         })
         .catch(() => {});
