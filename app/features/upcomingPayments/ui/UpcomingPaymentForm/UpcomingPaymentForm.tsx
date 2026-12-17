@@ -373,14 +373,6 @@ const UpcomingPaymentForm: React.FC<Props> = ({ navigation, route }) => {
             <InlineNoticeBox text='Start date is locked because this payment has recorded history. It anchors the recurrence — changing it would invalidate past due dates.' />
           )}
         </View>
-        {isEditMode && !isLocked && values.recurrence !== "none" && (
-          <View style={styles.input}>
-            <InlineNoticeBox
-              text='Changes to repetition or interval apply to future instances only. Past paid instances are unchanged.'
-              tone='info'
-            />
-          </View>
-        )}
         {values.recurrence !== "none" && (
           <View style={styles.input}>
             <EndDatePicker
