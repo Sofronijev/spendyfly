@@ -35,7 +35,11 @@ import {
 } from "app/features/upcomingPayments/modules/upcomingPaymentStatus";
 import { computeVariableEstimates } from "app/features/upcomingPayments/modules/estimateVariableAmounts";
 import { pickLinkableInstances } from "app/features/upcomingPayments/modules/pickLinkableInstances";
-import { getNextDueDate } from "app/modules/upcomingPayments/upcomingPaymentRecurrence";
+import { hasScheduleChanged } from "app/features/upcomingPayments/modules/scheduleChange";
+import {
+  getFirstDueDateOnOrAfter,
+  getNextDueDate,
+} from "app/modules/upcomingPayments/upcomingPaymentRecurrence";
 import { Recurrence } from "app/features/upcomingPayments/modules/types";
 
 // Date only, so it compares as text with due dates in any offset
@@ -213,14 +217,6 @@ export const getUpcomingPaymentById = async (id: number) => {
   return { ...row, historyCount };
 };
 
-const REBUILD_TRIGGER_FIELDS = [
-  "recurrence",
-  "endDate",
-  "firstDueDate",
-  "customIntervalValue",
-  "customIntervalUnit",
-] as const;
-
 export const updateUpcomingPayment = async (
   id: number,
   values: EditUpcomingPayment,
@@ -235,11 +231,7 @@ export const updateUpcomingPayment = async (
     delete safeValues.firstDueDate;
   }
 
-  const needsRebuild = REBUILD_TRIGGER_FIELDS.some((field) => {
-    const incoming = safeValues[field];
-    if (incoming === undefined) return false;
-    return incoming !== existing[field];
-  });
+  const needsRebuild = hasScheduleChanged(existing, safeValues);
 
   const newAmount = safeValues.amount;
 
@@ -275,34 +267,33 @@ export const updateUpcomingPayment = async (
       .get();
     if (!updatedPayment) return;
 
-    // Drop all pending instances so they get regenerated under the new schedule.
-    // Paid/canceled instances are settled history and stay put.
+    // The new schedule applies from today. Missed, paid and canceled instances are history.
+    const todayIso = getTodayIsoThreshold();
     tx.delete(upcomingPaymentInstances)
       .where(
         and(
           eq(upcomingPaymentInstances.upcomingPaymentId, id),
           eq(upcomingPaymentInstances.status, "pending"),
+          gte(upcomingPaymentInstances.dueDate, todayIso),
         ),
       )
       .run();
 
-    // No settled history left → re-seed at firstDueDate so ensureWindow has an anchor.
-    const anchor = tx
+    const hasHistory = tx
       .select({ id: upcomingPaymentInstances.id })
       .from(upcomingPaymentInstances)
       .where(eq(upcomingPaymentInstances.upcomingPaymentId, id))
       .limit(1)
       .get();
-    if (!anchor) {
-      tx.insert(upcomingPaymentInstances)
-        .values({
-          upcomingPaymentId: id,
-          dueDate: updatedPayment.firstDueDate,
-          expectedAmount: updatedPayment.amount ?? null,
-        })
-        .run();
-    }
 
+    // ensureWindow continues from the latest instance, so it needs one on the new schedule.
+    // Without history, start at firstDueDate like a new payment, backfill included.
+    const startDate = hasHistory
+      ? getFirstDueDateOnOrAfter(updatedPayment, todayIso)
+      : updatedPayment.firstDueDate;
+    if (!startDate) return;
+
+    insertInstance(updatedPayment, startDate, tx);
     ensureWindow(id, tx);
   });
 };

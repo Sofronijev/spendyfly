@@ -1,4 +1,4 @@
-import { Keyboard, Pressable, StyleSheet, View } from "react-native";
+import { Alert, Keyboard, Pressable, StyleSheet, View } from "react-native";
 import { pressableOpacityStyle } from "modules/pressable";
 import React, { useState } from "react";
 import { useMountTime } from "modules/useMountTime";
@@ -28,6 +28,9 @@ import {
   useUpdateUpcomingPaymentMutation,
 } from "app/queries/upcomingPayments";
 import { deriveEditInitialValues } from "../../modules/deriveEditInitialValues";
+import { scheduleChangeMessage } from "../../modules/scheduleChange";
+import { getTodayIsoThreshold } from "../../modules/upcomingPaymentStatus";
+import { alertButtonStrings, upcomingPaymentStrings } from "constants/strings";
 import { CurrencyType } from "app/currencies/currencies";
 import { ScrollView } from "react-native-gesture-handler";
 import Label from "components/Label";
@@ -101,10 +104,22 @@ const UpcomingPaymentForm: React.FC<Props> = ({ navigation, route }) => {
     };
 
     if (isEditMode) {
-      updateUpcomingPayment(
-        { id: editId as number, values: payload },
-        { onSuccess: () => navigation.goBack() }
-      );
+      const save = () =>
+        updateUpcomingPayment(
+          { id: editId as number, values: payload },
+          { onSuccess: () => navigation.goBack() }
+        );
+      const message = editPayment
+        ? scheduleChangeMessage(editPayment, payload, getTodayIsoThreshold())
+        : null;
+      if (!message) {
+        save();
+        return;
+      }
+      Alert.alert(upcomingPaymentStrings.scheduleChangeTitle, message, [
+        { text: alertButtonStrings.cancel, style: "cancel" },
+        { text: upcomingPaymentStrings.save, onPress: save },
+      ]);
     } else {
       addUpcomingPayment(payload, {
         onSuccess: () =>

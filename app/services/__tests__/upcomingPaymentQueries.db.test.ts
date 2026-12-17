@@ -69,6 +69,16 @@ describe("updateUpcomingPayment", () => {
       .orderBy(asc(upcomingPaymentInstances.dueDate))
       .all();
 
+  const insertInstance = (
+    paymentId: number,
+    dueDate: string,
+    values: Partial<Pick<UpcomingPaymentInstance, "status" | "expectedAmount">> = {},
+  ) =>
+    db
+      .insert(upcomingPaymentInstances)
+      .values({ upcomingPaymentId: paymentId, dueDate, expectedAmount: 1000, ...values })
+      .run();
+
   it("keeps the due dates when only the name changes", async () => {
     // Paid 4 months ago, missed every month since, next one due next month
     const paymentId = insertUpcomingPayment({
@@ -96,16 +106,6 @@ describe("updateUpcomingPayment", () => {
     afterEach(() => {
       jest.useRealTimers();
     });
-
-    const insertInstance = (
-      paymentId: number,
-      dueDate: string,
-      values: Partial<Pick<UpcomingPaymentInstance, "status" | "expectedAmount">> = {},
-    ) =>
-      db
-        .insert(upcomingPaymentInstances)
-        .values({ upcomingPaymentId: paymentId, dueDate, expectedAmount: 1000, ...values })
-        .run();
 
     const amountsOf = (paymentId: number) =>
       db
@@ -167,6 +167,59 @@ describe("updateUpcomingPayment", () => {
       await updateUpcomingPayment(paymentId, { name: "Gym", amount: 1000 });
 
       expect(amountsOf(paymentId)[0].expectedAmount).toBe(900);
+    });
+  });
+
+  describe("schedule change", () => {
+    beforeEach(() => {
+      jest.useFakeTimers({ now: new Date(2026, 11, 4, 12) });
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    const scheduleOf = (paymentId: number) =>
+      db
+        .select({ dueDate: upcomingPaymentInstances.dueDate, status: upcomingPaymentInstances.status })
+        .from(upcomingPaymentInstances)
+        .where(eq(upcomingPaymentInstances.upcomingPaymentId, paymentId))
+        .orderBy(asc(upcomingPaymentInstances.dueDate))
+        .all();
+
+    it("keeps past dues and follows the new schedule from today", async () => {
+      // Monday Jan 12 start; the next Monday on or after today (Fri Dec 4) is Dec 7
+      const paymentId = insertUpcomingPayment({
+        recurrence: "monthly",
+        firstDueDate: day(2026, 1, 12),
+      });
+      insertInstance(paymentId, day(2026, 9, 12), { status: "paid" });
+      insertInstance(paymentId, day(2026, 10, 12));
+      insertInstance(paymentId, day(2026, 11, 12));
+      insertInstance(paymentId, day(2026, 12, 12));
+      insertInstance(paymentId, day(2027, 1, 12));
+
+      await updateUpcomingPayment(paymentId, { recurrence: "weekly" });
+
+      expect(scheduleOf(paymentId)).toEqual([
+        { dueDate: day(2026, 9, 12), status: "paid" },
+        { dueDate: day(2026, 10, 12), status: "pending" },
+        { dueDate: day(2026, 11, 12), status: "pending" },
+        ...[
+          day(2026, 12, 7),
+          day(2026, 12, 14),
+          day(2026, 12, 21),
+          day(2026, 12, 28),
+          day(2027, 1, 4),
+          day(2027, 1, 11),
+          day(2027, 1, 18),
+          day(2027, 1, 25),
+        ].map((dueDate) => ({ dueDate, status: "pending" })),
+      ]);
+      expect(
+        db.select().from(upcomingPayments).where(eq(upcomingPayments.id, paymentId)).get()
+          ?.staleSince,
+      ).toBeNull();
     });
   });
 });

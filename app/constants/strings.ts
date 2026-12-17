@@ -138,6 +138,12 @@ export const upcomingPaymentStrings = {
   moreNextMonth: (count: number) => `+${count} next month`,
   upcomingInstances: "Upcoming",
   showMore: (count: number) => `Show ${count} more`,
+  scheduleChangeTitle: "Change the schedule?",
+  nextPayment: (date: string) => `Next payment: ${date}.`,
+  noMorePayments: "No more payments on the new schedule.",
+  missedStay: (count: number) =>
+    `${count} missed payment${pluralS(count)} ${count === 1 ? "stays" : "stay"} as ${count === 1 ? "it is" : "they are"}.`,
+  save: "Save",
 };
 
 export const floatingButtonStrings = {
