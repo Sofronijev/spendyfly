@@ -29,8 +29,6 @@ const statusMeta: Record<
   pending: { label: "Pending", tone: "muted" },
 };
 
-type StatusKey = keyof typeof statusMeta;
-
 const HistoryRow: React.FC<Props> = ({
   row,
   isMissed,
@@ -42,7 +40,7 @@ const HistoryRow: React.FC<Props> = ({
   onRestore,
 }) => {
   const styles = useThemedStyles(themeStyles);
-  const meta = isMissed ? statusMeta.missed : statusMeta[row.status as StatusKey];
+  const meta = isMissed ? statusMeta.missed : statusMeta[row.status];
   const paidAmount =
     row.transactionAmount != null ? Math.abs(row.transactionAmount) : row.expectedAmount ?? null;
   const isCanceled = row.status === "canceled";

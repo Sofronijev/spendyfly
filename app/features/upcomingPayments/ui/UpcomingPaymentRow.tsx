@@ -3,6 +3,7 @@ import React from "react";
 import Label from "components/Label";
 import CategoryIcon from "components/CategoryIcon";
 import ButtonText from "components/ButtonText";
+import StatusBadge from "components/StatusBadge";
 import { pressableOpacityStyle } from "modules/pressable";
 import { dueDateShortLabel } from "modules/timeAndDate";
 import { useGetNumberSeparatorQuery } from "app/queries/user";
@@ -57,16 +58,8 @@ const UpcomingPaymentRow: React.FC<Props> = ({ row }) => {
           <Label style={styles.dueDate} numberOfLines={1}>
             {`Due ${dueDateShortLabel(dueDate)}`}
           </Label>
-          {isStale && (
-            <View style={styles.missedBadge}>
-              <Label style={styles.missedBadgeText}>Needs review</Label>
-            </View>
-          )}
-          {isMissed && (
-            <View style={styles.missedBadge}>
-              <Label style={styles.missedBadgeText}>Missed</Label>
-            </View>
-          )}
+          {isStale && <StatusBadge label='Needs review' tone='danger' />}
+          {isMissed && <StatusBadge label='Missed' tone='danger' />}
         </View>
       </View>
       <View style={styles.rightColumn}>
@@ -108,23 +101,11 @@ const themedStyles = (theme: AppTheme) =>
       alignItems: "center",
       marginTop: 2,
       flexWrap: "wrap",
+      gap: 8,
     },
     dueDate: {
       fontSize: 13,
       color: theme.colors.muted,
-    },
-    missedBadge: {
-      marginLeft: 8,
-      paddingHorizontal: 6,
-      paddingVertical: 2,
-      borderRadius: 4,
-      borderWidth: 1,
-      borderColor: theme.colors.redDark,
-    },
-    missedBadgeText: {
-      color: theme.colors.redDark,
-      fontSize: 11,
-      fontWeight: "600",
     },
     rightColumn: {
       alignItems: "flex-end",

@@ -33,6 +33,7 @@ import {
 import { AppTheme, useColors, useThemedStyles } from "app/theme/useThemedStyles";
 import { isInstanceMissed } from "../modules/upcomingPaymentStatus";
 import { getRecurrenceLabel } from "../modules/recurrenceLabel";
+import { splitDetailInstances } from "../modules/splitDetailInstances";
 import { formatExpectedAmount } from "../modules/formatPaymentAmount";
 import StatusBadge from "components/StatusBadge";
 import HistoryRow from "./details/HistoryRow";
@@ -58,13 +59,8 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
   const { restoreInstance, isLoading: isRestoring } = useRestoreUpcomingPaymentInstanceMutation(id);
   const { clearStaleFlag, isLoading: isClearingStale } = useClearStaleFlagMutation();
 
-  const nextPending = instances
-    .filter((row) => row.status === "pending" && !isInstanceMissed(row))
-    .sort((a, b) => a.dueDate.localeCompare(b.dueDate))[0];
-
-  const historyRows = instances.filter(
-    (row) => row.status !== "pending" || isInstanceMissed(row),
-  );
+  const { next: nextPending, history: historyRows } = splitDetailInstances(instances);
+  const isNextMissed = nextPending ? isInstanceMissed(nextPending) : false;
 
   const onEdit = useCallback(() => navigation.navigate("UpcomingPayment", { id }), [navigation, id]);
 
@@ -252,10 +248,15 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
               <>
                 <View style={styles.nextRow}>
                   <View style={styles.nextText}>
-                    <Label style={styles.nextDate}>
-                      {getFormattedDate(nextPending.dueDate, dueDateFormat)}
+                    <View style={styles.nextDateRow}>
+                      <Label style={styles.nextDate}>
+                        {getFormattedDate(nextPending.dueDate, dueDateFormat)}
+                      </Label>
+                      {isNextMissed ? <StatusBadge label='Missed' tone='danger' /> : null}
+                    </View>
+                    <Label style={[styles.nextSub, isNextMissed && styles.nextSubMissed]}>
+                      {relativeDaysLabel(nextPending.dueDate)}
                     </Label>
-                    <Label style={styles.nextSub}>{relativeDaysLabel(nextPending.dueDate)}</Label>
                   </View>
                   <Label style={styles.nextAmount}>
                     {formatExpectedAmount(nextPending.expectedAmount, {
@@ -458,6 +459,11 @@ const themeStyles = (theme: AppTheme) =>
     nextText: {
       flex: 1,
     },
+    nextDateRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+    },
     nextDate: {
       fontSize: 16,
       fontWeight: "600",
@@ -466,6 +472,9 @@ const themeStyles = (theme: AppTheme) =>
       fontSize: 13,
       color: theme.colors.muted,
       marginTop: 2,
+    },
+    nextSubMissed: {
+      color: theme.colors.redDark,
     },
     nextAmount: {
       fontSize: 16,

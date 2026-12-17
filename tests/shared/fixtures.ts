@@ -9,6 +9,7 @@ import type {
   UpcomingInstanceSectionRow,
   UpcomingPaymentDetailRow,
   UpcomingPaymentInstanceContext,
+  UpcomingPaymentInstanceRow,
 } from "app/queries/upcomingPayments";
 
 // Full rows with neutral defaults: tests override only what matters,
@@ -118,6 +119,23 @@ export const makeUpcomingSectionRow = (
   iconFamily: "FontAwesome",
   iconName: "question",
   iconColor: "#000000",
+  ...extra,
+});
+
+export const makeUpcomingInstanceRow = (
+  extra: Partial<UpcomingPaymentInstanceRow> = {},
+): UpcomingPaymentInstanceRow => ({
+  id: 1,
+  upcomingPaymentId: 1,
+  dueDate: "2026-01-01T12:00:00+01:00",
+  expectedAmount: null,
+  status: "pending",
+  paidAt: null,
+  canceledAt: null,
+  transactionAmount: null,
+  contributionCount: 0,
+  paidCurrencyCode: null,
+  paidCurrencySymbol: null,
   ...extra,
 });
 
