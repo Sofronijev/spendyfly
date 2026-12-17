@@ -4,6 +4,7 @@ import { db } from "db";
 import { transactions, upcomingPaymentInstances, upcomingPayments } from "db/schema";
 import {
   addUpcomingPayment,
+  ensureWindow,
   hardDeleteUpcomingPayment,
   updateUpcomingPayment,
 } from "app/services/upcomingPaymentQueries";
@@ -79,5 +80,138 @@ describe("updateUpcomingPayment", () => {
     expect(
       db.select().from(upcomingPayments).where(eq(upcomingPayments.id, paymentId)).get(),
     ).toMatchObject({ name: "Apartment rent", staleSince: null });
+  });
+});
+
+describe("ensureWindow", () => {
+  useTestDb();
+
+  beforeEach(() => {
+    jest.useFakeTimers({ now: new Date(2026, 11, 10, 12) });
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  const day = (year: number, month: number, date: number) =>
+    formatIsoDate(new Date(year, month - 1, date));
+
+  const addPayment = (values: Parameters<typeof insertUpcomingPayment>[0]) => {
+    const paymentId = insertUpcomingPayment(values);
+    insertPendingInstance(paymentId, values?.firstDueDate);
+    return paymentId;
+  };
+
+  const dueDatesOf = (paymentId: number) =>
+    db
+      .select({ dueDate: upcomingPaymentInstances.dueDate })
+      .from(upcomingPaymentInstances)
+      .where(eq(upcomingPaymentInstances.upcomingPaymentId, paymentId))
+      .orderBy(asc(upcomingPaymentInstances.dueDate))
+      .all()
+      .map((row) => row.dueDate);
+
+  it("adds next month's instance to a monthly payment due later this month", () => {
+    const paymentId = addPayment({ recurrence: "monthly", firstDueDate: day(2026, 12, 20) });
+
+    ensureWindow(paymentId);
+
+    expect(dueDatesOf(paymentId)).toEqual([day(2026, 12, 20), day(2027, 1, 20)]);
+  });
+
+  it("adds every weekly instance until the end of next month", () => {
+    const paymentId = addPayment({ recurrence: "weekly", firstDueDate: day(2026, 12, 3) });
+
+    ensureWindow(paymentId);
+
+    expect(dueDatesOf(paymentId)).toEqual([
+      day(2026, 12, 3),
+      day(2026, 12, 10),
+      day(2026, 12, 17),
+      day(2026, 12, 24),
+      day(2026, 12, 31),
+      day(2027, 1, 7),
+      day(2027, 1, 14),
+      day(2027, 1, 21),
+      day(2027, 1, 28),
+    ]);
+  });
+
+  it("adds daily instances up to the last day of next month", () => {
+    const paymentId = addPayment({ recurrence: "daily", firstDueDate: day(2026, 12, 10) });
+
+    ensureWindow(paymentId);
+
+    const dueDates = dueDatesOf(paymentId);
+    expect(dueDates).toHaveLength(22 + 31);
+    expect(dueDates.at(-1)).toBe(day(2027, 1, 31));
+  });
+
+  it("keeps one future instance of a yearly payment", () => {
+    const upcoming = addPayment({ recurrence: "yearly", firstDueDate: day(2026, 12, 20) });
+    const passed = addPayment({ recurrence: "yearly", firstDueDate: day(2026, 12, 1) });
+
+    ensureWindow(upcoming);
+    ensureWindow(passed);
+
+    expect(dueDatesOf(upcoming)).toEqual([day(2026, 12, 20)]);
+    expect(dueDatesOf(passed)).toEqual([day(2026, 12, 1), day(2027, 12, 1)]);
+  });
+
+  it("adds nothing after the end date", () => {
+    const paymentId = addPayment({
+      recurrence: "weekly",
+      firstDueDate: day(2026, 12, 3),
+      endDate: day(2026, 12, 25),
+    });
+
+    ensureWindow(paymentId);
+
+    expect(dueDatesOf(paymentId)).toEqual([
+      day(2026, 12, 3),
+      day(2026, 12, 10),
+      day(2026, 12, 17),
+      day(2026, 12, 24),
+    ]);
+  });
+
+  it("adds a pending instance after a paid future one", () => {
+    const paymentId = insertUpcomingPayment({
+      recurrence: "monthly",
+      firstDueDate: day(2026, 12, 20),
+    });
+    insertPaidInstance(paymentId, insertTransaction(), day(2026, 12, 20));
+
+    ensureWindow(paymentId);
+
+    expect(dueDatesOf(paymentId)).toEqual([day(2026, 12, 20), day(2027, 1, 20)]);
+  });
+
+  it("changes nothing when called again", () => {
+    const paymentId = addPayment({ recurrence: "weekly", firstDueDate: day(2026, 12, 3) });
+    ensureWindow(paymentId);
+    const before = dueDatesOf(paymentId);
+
+    ensureWindow(paymentId);
+
+    expect(dueDatesOf(paymentId)).toEqual(before);
+  });
+
+  it("marks a payment stale after backfilling three missed months", () => {
+    const paymentId = addPayment({ recurrence: "monthly", firstDueDate: day(2026, 6, 20) });
+
+    ensureWindow(paymentId);
+
+    expect(dueDatesOf(paymentId)).toEqual([
+      day(2026, 6, 20),
+      day(2026, 7, 20),
+      day(2026, 8, 20),
+      day(2026, 9, 20),
+    ]);
+    expect(
+      db.select().from(upcomingPayments).where(eq(upcomingPayments.id, paymentId)).get()
+        ?.staleSince,
+    ).not.toBeNull();
   });
 });

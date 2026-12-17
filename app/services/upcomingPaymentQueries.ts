@@ -1,4 +1,10 @@
-import { db, DbExecutor, EditUpcomingPayment, NewUpcomingPayment } from "db";
+import {
+  db,
+  DbExecutor,
+  EditUpcomingPayment,
+  NewUpcomingPayment,
+  UpcomingPayment,
+} from "db";
 import {
   categories,
   transactions,
@@ -31,17 +37,12 @@ import { computeVariableEstimates } from "app/features/upcomingPayments/modules/
 import { getNextDueDate } from "app/modules/upcomingPayments/upcomingPaymentRecurrence";
 import { Recurrence } from "app/features/upcomingPayments/modules/types";
 
-// How many future pending instances we keep materialized per recurrence. The
-// dashboard surfaces these forward in the section list — daily users see the
-// next 5 days at a glance, weekly users see the next 2 weeks, etc.
-const WINDOW_SIZE: Record<Recurrence, number> = {
-  none: 1,
-  daily: 5,
-  weekly: 2,
-  monthly: 1,
-  yearly: 1,
-  custom: 1,
-};
+// Date only, so it compares as text with due dates in any offset
+const getMonthStartIso = (monthsAhead: number) =>
+  format(addMonths(startOfMonth(new Date()), monthsAhead), "yyyy-MM-dd");
+
+// Enough steps to reach the end of next month for a daily payment (at most 62 days ahead).
+const MAX_FORWARD_STEPS = 70;
 
 // How many past instances we backfill before giving up and flagging the payment
 // stale. Daily gets more head-room because a long weekend shouldn't trigger
@@ -79,6 +80,13 @@ const getLatestDueDate = (upcomingPaymentId: number, executor: DbExecutor) =>
     .limit(1)
     .get()?.dueDate;
 
+const insertInstance = (payment: UpcomingPayment, dueDate: string, executor: DbExecutor) =>
+  executor
+    .insert(upcomingPaymentInstances)
+    .values({ upcomingPaymentId: payment.id, dueDate, expectedAmount: payment.amount ?? null })
+    .onConflictDoNothing()
+    .run();
+
 const insertNextInstance = (
   upcomingPaymentId: number,
   executor: DbExecutor,
@@ -96,48 +104,35 @@ const insertNextInstance = (
   const nextDueDate = getNextDueDate(payment, latestDueDate);
   if (!nextDueDate) return null;
 
-  executor
-    .insert(upcomingPaymentInstances)
-    .values({
-      upcomingPaymentId,
-      dueDate: nextDueDate,
-      expectedAmount: payment.amount ?? null,
-    })
-    .onConflictDoNothing()
-    .run();
-
+  insertInstance(payment, nextDueDate, executor);
   return { dueDate: nextDueDate };
 };
 
-// Generates instances forward until we have WINDOW_SIZE pending future instances
-// or hit endDate. If we're catching up from far in the past, stops at BACKFILL_CAP
-// past iterations and sets staleSince. Safe to call repeatedly — no-op once full.
+// Generates instances through the end of next month, and always at least one future
+// pending instance (a yearly payment gets its next one). Stops at endDate. If we're
+// catching up from far in the past, stops after BACKFILL_CAP past instances and sets
+// staleSince. Safe to call repeatedly: a no-op once full.
 export const ensureWindow = (upcomingPaymentId: number, executor: DbExecutor = db): void => {
   const payment = executor
-    .select({
-      id: upcomingPayments.id,
-      isActive: upcomingPayments.isActive,
-      staleSince: upcomingPayments.staleSince,
-      recurrence: upcomingPayments.recurrence,
-    })
+    .select()
     .from(upcomingPayments)
     .where(eq(upcomingPayments.id, upcomingPaymentId))
     .get();
   if (!payment || !payment.isActive || payment.staleSince != null) return;
 
+  let latestDueDate = getLatestDueDate(upcomingPaymentId, executor);
+  if (!latestDueDate) return;
+
   const todayIso = getTodayIsoThreshold();
-  const windowSize = WINDOW_SIZE[payment.recurrence];
+  const horizonIso = getMonthStartIso(2);
   const backfillCap = BACKFILL_CAP[payment.recurrence];
-
+  let hasFuturePending = countFuturePending(upcomingPaymentId, todayIso, executor) > 0;
   let backfillSteps = 0;
-  const maxIterations = windowSize + backfillCap + 1;
 
-  for (let i = 0; i < maxIterations; i++) {
-    const count = countFuturePending(upcomingPaymentId, todayIso, executor);
-    if (count >= windowSize) return;
-
-    const latestDueDate = getLatestDueDate(upcomingPaymentId, executor);
-    if (!latestDueDate) return;
+  for (let i = 0; i < backfillCap + MAX_FORWARD_STEPS; i++) {
+    const nextDueDate = getNextDueDate(payment, latestDueDate);
+    if (!nextDueDate) return;
+    if (hasFuturePending && nextDueDate >= horizonIso) return;
 
     if (latestDueDate < todayIso) {
       if (backfillSteps >= backfillCap) {
@@ -151,8 +146,9 @@ export const ensureWindow = (upcomingPaymentId: number, executor: DbExecutor = d
       backfillSteps++;
     }
 
-    const inserted = insertNextInstance(upcomingPaymentId, executor);
-    if (!inserted) return;
+    insertInstance(payment, nextDueDate, executor);
+    latestDueDate = nextDueDate;
+    if (nextDueDate >= todayIso) hasFuturePending = true;
   }
 };
 
@@ -602,16 +598,14 @@ export const getLinkablePendingInstances = async (
     .orderBy(asc(upcomingPaymentInstances.dueDate));
 };
 
-const getNextMonthIso = () => format(addMonths(startOfMonth(new Date()), 1), "yyyy-MM-dd");
-
 export const getUpcomingInstancesForSection = () =>
-  getPendingInstances(lt(upcomingPaymentInstances.dueDate, getNextMonthIso()));
+  getPendingInstances(lt(upcomingPaymentInstances.dueDate, getMonthStartIso(1)));
 
 // Shown when this month is empty, so the tab doesn't look like nothing exists.
 // Only the earliest instance per payment, so a weekly/daily one doesn't fill the list.
 export const getNextUpcomingInstances = async (limit: number) => {
   const rows = await getPendingInstances(
-    gte(upcomingPaymentInstances.dueDate, getNextMonthIso()),
+    gte(upcomingPaymentInstances.dueDate, getMonthStartIso(1)),
   );
   const seen = new Set<number>();
   const firstPerPayment = rows.filter((row) => {
