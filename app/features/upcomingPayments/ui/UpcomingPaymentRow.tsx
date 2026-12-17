@@ -9,15 +9,18 @@ import { dueDateShortLabel } from "modules/timeAndDate";
 import { useGetNumberSeparatorQuery } from "app/queries/user";
 import { useAppNavigation } from "navigation/routes";
 import { AppTheme, useThemedStyles } from "app/theme/useThemedStyles";
-import { UpcomingInstanceSectionRow } from "app/queries/upcomingPayments";
+import { UpcomingMonthRow } from "app/queries/upcomingPayments";
 import { isInstanceMissed } from "../modules/upcomingPaymentStatus";
 import { formatExpectedAmount } from "../modules/formatPaymentAmount";
+import { GroupedInstance } from "../modules/groupInstancesByPayment";
+import { upcomingPaymentStrings } from "constants/strings";
 
 type Props = {
-  row: UpcomingInstanceSectionRow;
+  row: GroupedInstance<UpcomingMonthRow>;
+  month: "this" | "next";
 };
 
-const UpcomingPaymentRow: React.FC<Props> = ({ row }) => {
+const UpcomingPaymentRow: React.FC<Props> = ({ row, month }) => {
   const styles = useThemedStyles(themedStyles);
   const { decimal, delimiter } = useGetNumberSeparatorQuery();
   const navigation = useAppNavigation();
@@ -32,10 +35,16 @@ const UpcomingPaymentRow: React.FC<Props> = ({ row }) => {
     iconName,
     iconColor,
     staleSince,
+    instanceCount,
   } = row;
   const isVariable = expectedAmount == null;
   const isStale = staleSince != null;
   const isMissed = !isStale && isInstanceMissed(row);
+  const moreCount = instanceCount - 1;
+  const moreLabel =
+    month === "this"
+      ? upcomingPaymentStrings.moreThisMonth(moreCount)
+      : upcomingPaymentStrings.moreNextMonth(moreCount);
 
   const openDetail = () => {
     navigation.navigate("UpcomingPaymentDetails", { id: upcomingPaymentId });
@@ -58,6 +67,7 @@ const UpcomingPaymentRow: React.FC<Props> = ({ row }) => {
           <Label style={styles.dueDate} numberOfLines={1}>
             {`Due ${dueDateShortLabel(dueDate)}`}
           </Label>
+          {moreCount > 0 && <Label style={styles.dueDate}>{moreLabel}</Label>}
           {isStale && <StatusBadge label='Needs review' tone='danger' />}
           {isMissed && <StatusBadge label='Missed' tone='danger' />}
         </View>

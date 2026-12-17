@@ -1,12 +1,12 @@
 import { formatDecimalDigits } from "modules/numbers";
 import { upcomingPaymentStrings } from "constants/strings";
-import type { UpcomingInstanceSectionRow } from "app/queries/upcomingPayments";
+import type { UpcomingMonthRow } from "app/queries/upcomingPayments";
 import { isInstanceMissed } from "./upcomingPaymentStatus";
 
-type CountRow = Pick<UpcomingInstanceSectionRow, "status" | "dueDate">;
+type CountRow = Pick<UpcomingMonthRow, "status" | "dueDate">;
 
 type ForecastRow = Pick<
-  UpcomingInstanceSectionRow,
+  UpcomingMonthRow,
   "expectedAmount" | "estimatedAmount" | "currencyCode" | "currencySymbol"
 >;
 

@@ -6,8 +6,8 @@ import {
   clearStaleFlag,
   getAllUpcomingPayments,
   getLinkablePendingInstances,
-  getNextUpcomingInstances,
-  getUpcomingInstancesForSection,
+  getNextMonthInstances,
+  getThisMonthInstances,
   getUpcomingPaymentById,
   getUpcomingPaymentInstancesWithContributions,
   getUpcomingPaymentInstanceWithContext,
@@ -57,37 +57,32 @@ export type UpcomingPaymentInstanceRow = ReturnType<
   typeof useGetUpcomingPaymentInstances
 >["data"][number];
 
-export const useGetUpcomingInstancesForSection = () => {
+export const useGetThisMonthInstances = () => {
   const { data, isLoading, isError } = useQuery({
-    queryKey: [queryKeys.upcomingInstancesForSection],
-    queryFn: getUpcomingInstancesForSection,
+    queryKey: [queryKeys.upcomingMonthInstances],
+    queryFn: getThisMonthInstances,
   });
 
   return { data: data ?? [], isLoading, isError };
 };
-const NEXT_UP_LIMIT = 3;
-
-// Key shares the section prefix, so existing section invalidations refresh it too
-export const useGetNextUpcomingInstances = (enabled: boolean) => {
+// Shares the this-month key prefix, so its invalidations refresh this query too
+export const useGetNextMonthInstances = () => {
   const { data, isLoading, isError } = useQuery({
-    queryKey: [queryKeys.upcomingInstancesForSection, "next"],
-    queryFn: () => getNextUpcomingInstances(NEXT_UP_LIMIT),
-    enabled,
+    queryKey: [queryKeys.upcomingMonthInstances, "next"],
+    queryFn: getNextMonthInstances,
   });
 
   return { data: data ?? [], isLoading, isError };
 };
 
-export type UpcomingInstanceSectionRow = ReturnType<
-  typeof useGetUpcomingInstancesForSection
->["data"][number];
+export type UpcomingMonthRow = ReturnType<typeof useGetThisMonthInstances>["data"][number];
 
 export const invalidateUpcomingPayments = (
   clientQuery: ReturnType<typeof useQueryClient>,
   id?: number,
 ) => {
   clientQuery.invalidateQueries({ queryKey: [queryKeys.upcomingPayments] });
-  clientQuery.invalidateQueries({ queryKey: [queryKeys.upcomingInstancesForSection] });
+  clientQuery.invalidateQueries({ queryKey: [queryKeys.upcomingMonthInstances] });
   clientQuery.invalidateQueries({ queryKey: [queryKeys.linkablePendingInstances] });
   if (typeof id === "number") {
     clientQuery.invalidateQueries({ queryKey: [queryKeys.upcomingPaymentById, id] });

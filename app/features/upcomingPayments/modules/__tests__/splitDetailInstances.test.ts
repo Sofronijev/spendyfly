@@ -38,6 +38,18 @@ describe("splitDetailInstances", () => {
     expect(history.map((row) => row.id)).toEqual([paid.id]);
   });
 
+  it("lists later instances not yet due as upcoming, earliest first", () => {
+    const { next, upcoming } = splitDetailInstances([later, paid, future, missed]);
+    expect(next?.id).toBe(missed.id);
+    expect(upcoming.map((row) => row.id)).toEqual([future.id, later.id]);
+  });
+
+  it("keeps the next due instance out of upcoming", () => {
+    const { next, upcoming } = splitDetailInstances([later, future]);
+    expect(next?.id).toBe(future.id);
+    expect(upcoming.map((row) => row.id)).toEqual([later.id]);
+  });
+
   it("has no next due when nothing is pending", () => {
     const canceled = makeUpcomingInstanceRow({ id: 6, status: "canceled" });
     const { next, history } = splitDetailInstances([paid, canceled]);

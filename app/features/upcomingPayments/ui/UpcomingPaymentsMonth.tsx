@@ -1,24 +1,21 @@
 import React from "react";
-import { FlatList, ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 import NullScreen from "components/NullScreen";
-import Label from "components/Label";
 import { AppTheme, useThemedStyles } from "app/theme/useThemedStyles";
 import { useAppNavigation } from "navigation/routes";
-import {
-  useGetNextUpcomingInstances,
-  useGetUpcomingInstancesForSection,
-} from "app/queries/upcomingPayments";
-import UpcomingPaymentRow from "./UpcomingPaymentRow";
-import UpcomingSummary from "./UpcomingSummary";
+import { useGetNextMonthInstances, useGetThisMonthInstances } from "app/queries/upcomingPayments";
+import { upcomingPaymentStrings } from "constants/strings";
 import { useFloatingTabBarSpace } from "app/navigation/useFloatingTabBarSpace";
+import UpcomingMonthCard from "./UpcomingMonthCard";
 
 const UpcomingPaymentsMonth: React.FC = () => {
   const styles = useThemedStyles(themedStyles);
   const navigation = useAppNavigation();
   const bottomPadding = useFloatingTabBarSpace();
-  const contentStyle = [styles.content, { paddingBottom: bottomPadding }];
-  const { data: rows, isLoading } = useGetUpcomingInstancesForSection();
-  const { data: nextRows } = useGetNextUpcomingInstances(!isLoading && rows.length === 0);
+  const { data: rows, isLoading } = useGetThisMonthInstances();
+  const { data: nextRows, isLoading: isNextLoading } = useGetNextMonthInstances();
+
+  if (isLoading || isNextLoading) return <View style={styles.container} />;
 
   if (rows.length === 0 && nextRows.length === 0) {
     return (
@@ -34,35 +31,20 @@ const UpcomingPaymentsMonth: React.FC = () => {
     );
   }
 
-  if (rows.length === 0) {
-    return (
-      <View style={styles.container}>
-        <View style={styles.half}>
-          <NullScreen
-            icon='celebrate'
-            title="You're all caught up!"
-            subtitle='No upcoming payments for this month.'
-          />
-        </View>
-        <ScrollView style={styles.half} contentContainerStyle={contentStyle}>
-          <Label style={styles.sectionTitle}>Next up</Label>
-          {nextRows.map((row) => (
-            <UpcomingPaymentRow key={row.id} row={row} />
-          ))}
-        </ScrollView>
-      </View>
-    );
-  }
-
   return (
-    <FlatList
+    <ScrollView
       style={styles.container}
-      contentContainerStyle={contentStyle}
-      data={rows}
-      keyExtractor={(row) => row.id.toString()}
-      ListHeaderComponent={<UpcomingSummary rows={rows} />}
-      renderItem={({ item }) => <UpcomingPaymentRow row={item} />}
-    />
+      contentContainerStyle={[styles.content, { paddingBottom: bottomPadding }]}
+    >
+      <UpcomingMonthCard title={upcomingPaymentStrings.thisMonth} month='this' instances={rows} />
+      {nextRows.length > 0 ? (
+        <UpcomingMonthCard
+          title={upcomingPaymentStrings.upNext}
+          month='next'
+          instances={nextRows}
+        />
+      ) : null}
+    </ScrollView>
   );
 };
 
@@ -72,21 +54,10 @@ const themedStyles = (theme: AppTheme) =>
   StyleSheet.create({
     container: {
       flex: 1,
-      backgroundColor: theme.colors.backgroundPlain,
+      backgroundColor: theme.colors.background,
     },
     content: {
       padding: 16,
-      gap: 8,
-    },
-    half: {
-      flex: 1,
-    },
-    sectionTitle: {
-      fontSize: 12,
-      fontWeight: "600",
-      textTransform: "uppercase",
-      letterSpacing: 0.6,
-      color: theme.colors.muted,
-      paddingHorizontal: 4,
+      gap: 16,
     },
   });

@@ -6,6 +6,8 @@ import {
   addUpcomingPayment,
   ensureWindow,
   getLinkablePendingInstances,
+  getNextMonthInstances,
+  getThisMonthInstances,
   hardDeleteUpcomingPayment,
   updateUpcomingPayment,
 } from "app/services/upcomingPaymentQueries";
@@ -261,5 +263,35 @@ describe("getLinkablePendingInstances", () => {
     const rows = await getLinkablePendingInstances(3, linked?.id);
 
     expect(rows.map((row) => row.dueDate)).toEqual([day(2026, 12, 10), day(2026, 12, 20)]);
+  });
+});
+
+describe("Upcoming tab queries", () => {
+  useTestDb();
+
+  beforeEach(() => {
+    jest.useFakeTimers({ now: new Date(2026, 11, 10, 12) });
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it("splits instances into this month and next month at the month boundary", async () => {
+    const paymentId = insertUpcomingPayment({
+      recurrence: "daily",
+      firstDueDate: day(2026, 12, 30),
+    });
+    insertPendingInstance(paymentId, day(2026, 12, 30));
+    ensureWindow(paymentId);
+    insertPendingInstance(paymentId, day(2027, 2, 1));
+
+    const thisMonth = await getThisMonthInstances();
+    const nextMonth = await getNextMonthInstances();
+
+    expect(thisMonth.map((row) => row.dueDate)).toEqual([day(2026, 12, 30), day(2026, 12, 31)]);
+    expect(nextMonth).toHaveLength(31);
+    expect(nextMonth[0].dueDate).toBe(day(2027, 1, 1));
+    expect(nextMonth.at(-1)?.dueDate).toBe(day(2027, 1, 31));
   });
 });

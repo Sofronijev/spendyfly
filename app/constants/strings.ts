@@ -131,7 +131,13 @@ export const upcomingPaymentStrings = {
   missedCount: (count: number) => `${count} missed`,
   dueCount: (count: number) => `${count} due`,
   variableCount: (count: number) => `${count} variable`,
-  expected: (amount: string) => `Expected: ${amount}`,
+  thisMonth: "This month",
+  upNext: "Up next",
+  allCaughtUp: "You're all caught up!",
+  moreThisMonth: (count: number) => `+${count} this month`,
+  moreNextMonth: (count: number) => `+${count} next month`,
+  upcomingInstances: "Upcoming",
+  showMore: (count: number) => `Show ${count} more`,
 };
 
 export const floatingButtonStrings = {

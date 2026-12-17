@@ -1,3 +1,5 @@
+import { groupInstancesByPayment } from "./groupInstancesByPayment";
+
 type LinkableRow = { instanceId: number; upcomingPaymentId: number; dueDate: string };
 
 // Per payment: every missed instance plus the next one, so a daily payment doesn't list two months.
@@ -6,18 +8,13 @@ export const pickLinkableInstances = <T extends LinkableRow>(
   todayIso: string,
   includeInstanceId?: number | null,
 ) => {
-  const nextDueByPayment = new Map<number, string>();
-  for (const row of rows) {
-    if (row.dueDate < todayIso) continue;
-    const current = nextDueByPayment.get(row.upcomingPaymentId);
-    if (current === undefined || row.dueDate < current) {
-      nextDueByPayment.set(row.upcomingPaymentId, row.dueDate);
-    }
-  }
+  const nextIds = new Set(
+    groupInstancesByPayment(rows.filter((row) => row.dueDate >= todayIso)).map(
+      (row) => row.instanceId,
+    ),
+  );
   return rows.filter(
     (row) =>
-      row.instanceId === includeInstanceId ||
-      row.dueDate < todayIso ||
-      row.dueDate === nextDueByPayment.get(row.upcomingPaymentId),
+      row.instanceId === includeInstanceId || row.dueDate < todayIso || nextIds.has(row.instanceId),
   );
 };

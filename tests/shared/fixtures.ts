@@ -7,7 +7,7 @@ import type {
 } from "db";
 import type {
   LinkableInstanceRow,
-  UpcomingInstanceSectionRow,
+  UpcomingMonthRow,
   UpcomingPaymentDetailRow,
   UpcomingPaymentInstanceContext,
   UpcomingPaymentInstanceRow,
@@ -102,9 +102,9 @@ export const makePayContext = (
   ...extra,
 });
 
-export const makeUpcomingSectionRow = (
-  extra: Partial<UpcomingInstanceSectionRow> = {},
-): UpcomingInstanceSectionRow => ({
+export const makeUpcomingMonthRow = (
+  extra: Partial<UpcomingMonthRow> = {},
+): UpcomingMonthRow => ({
   id: 1,
   upcomingPaymentId: 1,
   dueDate: "2026-01-01T12:00:00+01:00",

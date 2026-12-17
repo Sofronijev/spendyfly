@@ -601,25 +601,16 @@ export const getLinkablePendingInstances = async (
   return pickLinkableInstances(rows, getTodayIsoThreshold(), includeInstanceId);
 };
 
-export const getUpcomingInstancesForSection = () =>
+export const getThisMonthInstances = () =>
   getPendingInstances(lt(upcomingPaymentInstances.dueDate, getMonthStartIso(1)));
 
-// Shown when this month is empty, so the tab doesn't look like nothing exists.
-// Only the earliest instance per payment, so a weekly/daily one doesn't fill the list.
-export const getNextUpcomingInstances = async (limit: number) => {
-  const rows = await getPendingInstances(
+export const getNextMonthInstances = () =>
+  getPendingInstances(
     gte(upcomingPaymentInstances.dueDate, getMonthStartIso(1)),
+    lt(upcomingPaymentInstances.dueDate, getMonthStartIso(2)),
   );
-  const seen = new Set<number>();
-  const firstPerPayment = rows.filter((row) => {
-    if (seen.has(row.upcomingPaymentId)) return false;
-    seen.add(row.upcomingPaymentId);
-    return true;
-  });
-  return firstPerPayment.slice(0, limit);
-};
 
-const getPendingInstances = async (dueDateFilter: SQL) => {
+const getPendingInstances = async (...dueDateFilters: SQL[]) => {
   const rows = await db
     .select({
       id: upcomingPaymentInstances.id,
@@ -647,7 +638,7 @@ const getPendingInstances = async (dueDateFilter: SQL) => {
       and(
         eq(upcomingPayments.isActive, true),
         eq(upcomingPaymentInstances.status, "pending"),
-        dueDateFilter,
+        ...dueDateFilters,
       ),
     )
     .orderBy(asc(upcomingPaymentInstances.dueDate));

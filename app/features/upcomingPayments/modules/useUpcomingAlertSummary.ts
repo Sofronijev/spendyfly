@@ -1,8 +1,8 @@
-import { useGetUpcomingInstancesForSection } from "app/queries/upcomingPayments";
+import { useGetThisMonthInstances } from "app/queries/upcomingPayments";
 import { getTodayIsoThreshold, isInstanceMissed } from "./upcomingPaymentStatus";
 
 export const useUpcomingAlertSummary = () => {
-  const { data: instances } = useGetUpcomingInstancesForSection();
+  const { data: instances } = useGetThisMonthInstances();
 
   const todayIso = getTodayIsoThreshold();
   let missed = 0;

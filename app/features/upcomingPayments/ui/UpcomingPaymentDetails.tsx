@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { Alert, FlatList, StyleSheet, View } from "react-native";
 import Ionicons from "@react-native-vector-icons/ionicons/static";
 import MaterialCommunityIcons from "@react-native-vector-icons/material-design-icons/static";
@@ -12,7 +12,9 @@ import HeaderIcon from "components/Header/HeaderIcon";
 import { getCategoryIcon } from "components/CategoryIcon";
 import AppActivityIndicator from "components/AppActivityIndicator";
 import CustomButton from "components/CustomButton";
+import ButtonText from "components/ButtonText";
 import colors from "constants/colors";
+import { upcomingPaymentStrings } from "constants/strings";
 import {
   calendarDateFormat,
   dueDateFormat,
@@ -25,6 +27,7 @@ import {
   useClearStaleFlagMutation,
   useDeleteUpcomingPaymentMutation,
   useGetUpcomingPaymentById,
+  UpcomingPaymentInstanceRow,
   useGetUpcomingPaymentInstances,
   useHardDeleteUpcomingPaymentMutation,
   useRestoreUpcomingPaymentInstanceMutation,
@@ -36,7 +39,9 @@ import { getRecurrenceLabel } from "../modules/recurrenceLabel";
 import { splitDetailInstances } from "../modules/splitDetailInstances";
 import { formatExpectedAmount } from "../modules/formatPaymentAmount";
 import StatusBadge from "components/StatusBadge";
-import HistoryRow from "./details/HistoryRow";
+import InstanceRow from "./details/InstanceRow";
+
+const UPCOMING_PREVIEW_COUNT = 5;
 
 type Props = {
   navigation: StackNavigationProp<AppStackParamList>;
@@ -59,7 +64,16 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
   const { restoreInstance, isLoading: isRestoring } = useRestoreUpcomingPaymentInstanceMutation(id);
   const { clearStaleFlag, isLoading: isClearingStale } = useClearStaleFlagMutation();
 
-  const { next: nextPending, history: historyRows } = splitDetailInstances(instances);
+  const {
+    next: nextPending,
+    upcoming: upcomingRows,
+    history: historyRows,
+  } = splitDetailInstances(instances);
+  const [showAllUpcoming, setShowAllUpcoming] = useState(false);
+  const visibleUpcoming = showAllUpcoming
+    ? upcomingRows
+    : upcomingRows.slice(0, UPCOMING_PREVIEW_COUNT);
+  const hiddenUpcomingCount = upcomingRows.length - visibleUpcoming.length;
   const isNextMissed = nextPending ? isInstanceMissed(nextPending) : false;
 
   const onEdit = useCallback(() => navigation.navigate("UpcomingPayment", { id }), [navigation, id]);
@@ -180,6 +194,21 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
     payment.endDate ? `until ${getFormattedDate(payment.endDate, calendarDateFormat)}` : null,
   ].filter(Boolean);
 
+  const renderInstance = (row: UpcomingPaymentInstanceRow) => (
+    <ShadowBoxView key={row.id}>
+      <InstanceRow
+        row={row}
+        isMissed={isInstanceMissed(row)}
+        paymentCurrency={currency}
+        decimal={decimal}
+        delimiter={delimiter}
+        onPay={onPayInstance}
+        onCancel={onCancelInstance}
+        onRestore={onRestoreInstance}
+      />
+    </ShadowBoxView>
+  );
+
   const header = (
     <>
       <ShadowBoxView style={styles.headerCard}>
@@ -290,6 +319,21 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
         </>
       )}
 
+      {!isArchived && upcomingRows.length > 0 ? (
+        <>
+          <Label style={styles.sectionHeader}>{upcomingPaymentStrings.upcomingInstances}</Label>
+          <View style={styles.instanceList}>
+            {visibleUpcoming.map(renderInstance)}
+            {hiddenUpcomingCount > 0 ? (
+              <ButtonText
+                title={upcomingPaymentStrings.showMore(hiddenUpcomingCount)}
+                onPress={() => setShowAllUpcoming(true)}
+              />
+            ) : null}
+          </View>
+        </>
+      ) : null}
+
       <Label style={styles.sectionHeader}>Schedule</Label>
       <ShadowBoxView style={styles.section}>
         <View style={styles.scheduleRow}>
@@ -325,20 +369,7 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
         contentContainerStyle={styles.content}
         data={historyRows}
         keyExtractor={(row) => row.id.toString()}
-        renderItem={({ item }) => (
-          <ShadowBoxView>
-            <HistoryRow
-              row={item}
-              isMissed={isInstanceMissed(item)}
-              paymentCurrency={currency}
-              decimal={decimal}
-              delimiter={delimiter}
-              onPay={onPayInstance}
-              onCancel={onCancelInstance}
-              onRestore={onRestoreInstance}
-            />
-          </ShadowBoxView>
-        )}
+        renderItem={({ item }) => renderInstance(item)}
         ListHeaderComponent={header}
         ListEmptyComponent={empty}
       />
@@ -487,6 +518,9 @@ const themeStyles = (theme: AppTheme) =>
     },
     actionButton: {
       flex: 1,
+    },
+    instanceList: {
+      gap: 8,
     },
     mutedText: {
       color: theme.colors.muted,
