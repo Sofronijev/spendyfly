@@ -128,6 +128,10 @@ export const upcomingPaymentStrings = {
   manage: "Manage",
   newPayment: "New payment",
   tabWithMissedPayments: "Upcoming, missed payments",
+  missedCount: (count: number) => `${count} missed`,
+  dueCount: (count: number) => `${count} due`,
+  variableCount: (count: number) => `${count} variable`,
+  expected: (amount: string) => `Expected: ${amount}`,
 };
 
 export const floatingButtonStrings = {

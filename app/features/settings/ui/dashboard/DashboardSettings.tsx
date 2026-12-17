@@ -28,8 +28,8 @@ const dashboardItems: {
     key: "showBalanceTrend",
   },
   {
-    title: "Upcoming payments",
-    description: "Shows bills and scheduled payments that are due soon.",
+    title: "Payment reminders",
+    description: "Shows a reminder when a payment is overdue or due today.",
     key: "showUpcomingPayments",
   },
   {

@@ -9,6 +9,7 @@ import {
   useGetUpcomingInstancesForSection,
 } from "app/queries/upcomingPayments";
 import UpcomingPaymentRow from "./UpcomingPaymentRow";
+import UpcomingSummary from "./UpcomingSummary";
 import { useFloatingTabBarSpace } from "app/navigation/useFloatingTabBarSpace";
 
 const UpcomingPaymentsMonth: React.FC = () => {
@@ -59,6 +60,7 @@ const UpcomingPaymentsMonth: React.FC = () => {
       contentContainerStyle={contentStyle}
       data={rows}
       keyExtractor={(row) => row.id.toString()}
+      ListHeaderComponent={<UpcomingSummary rows={rows} />}
       renderItem={({ item }) => <UpcomingPaymentRow row={item} />}
     />
   );

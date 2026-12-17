@@ -6,6 +6,7 @@ import type {
   Wallet,
 } from "db";
 import type {
+  UpcomingInstanceSectionRow,
   UpcomingPaymentDetailRow,
   UpcomingPaymentInstanceContext,
 } from "app/queries/upcomingPayments";
@@ -96,6 +97,27 @@ export const makePayContext = (
   typeId: null,
   currencyCode: "",
   currencySymbol: "",
+  ...extra,
+});
+
+export const makeUpcomingSectionRow = (
+  extra: Partial<UpcomingInstanceSectionRow> = {},
+): UpcomingInstanceSectionRow => ({
+  id: 1,
+  upcomingPaymentId: 1,
+  dueDate: "2026-01-01T12:00:00+01:00",
+  expectedAmount: null,
+  estimatedAmount: null,
+  status: "pending",
+  name: "Payment",
+  staleSince: null,
+  recurrence: "monthly",
+  endDate: null,
+  currencyCode: "",
+  currencySymbol: "",
+  iconFamily: "FontAwesome",
+  iconName: "question",
+  iconColor: "#000000",
   ...extra,
 });
 
