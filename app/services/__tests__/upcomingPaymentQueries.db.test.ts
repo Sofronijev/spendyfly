@@ -5,10 +5,15 @@ import { transactions, upcomingPaymentInstances, upcomingPayments } from "db/sch
 import {
   addUpcomingPayment,
   ensureWindow,
+  getAllUpcomingPayments,
   getLinkablePendingInstances,
   getNextMonthInstances,
   getThisMonthInstances,
+  getUpcomingPaymentById,
   hardDeleteUpcomingPayment,
+  markInstancePaidOther,
+  recomputeInstanceStatus,
+  restoreUpcomingPaymentInstance,
   updateUpcomingPayment,
 } from "app/services/upcomingPaymentQueries";
 import {
@@ -17,6 +22,7 @@ import {
   insertPendingInstance,
   insertTransaction,
   insertUpcomingPayment,
+  instanceStatus,
 } from "tests/shared/dbSeed";
 import { formatIsoDate } from "modules/timeAndDate";
 import { useTestDb } from "tests/shared/testDb";
@@ -428,5 +434,105 @@ describe("Upcoming tab queries", () => {
     expect(nextMonth).toHaveLength(31);
     expect(nextMonth[0].dueDate).toBe(day(2027, 1, 1));
     expect(nextMonth.at(-1)?.dueDate).toBe(day(2027, 1, 31));
+  });
+});
+
+describe("paid outside the app", () => {
+  useTestDb();
+
+  beforeEach(() => {
+    jest.useFakeTimers({ now: new Date(2026, 11, 10, 12) });
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  const instanceOf = (instanceId: number) =>
+    db
+      .select({ status: upcomingPaymentInstances.status, paidAt: upcomingPaymentInstances.paidAt })
+      .from(upcomingPaymentInstances)
+      .where(eq(upcomingPaymentInstances.id, instanceId))
+      .get();
+
+  const addMonthlyPayment = (values: Parameters<typeof insertUpcomingPayment>[0] = {}) => {
+    const paymentId = insertUpcomingPayment({
+      recurrence: "monthly",
+      firstDueDate: day(2026, 12, 20),
+      ...values,
+    });
+    return { paymentId, instanceId: insertPendingInstance(paymentId, day(2026, 12, 20)) };
+  };
+
+  it("marks the instance paid without a transaction and adds the next one", async () => {
+    const { paymentId, instanceId } = addMonthlyPayment();
+
+    await markInstancePaidOther(instanceId);
+
+    expect(instanceOf(instanceId)).toEqual({ status: "paidOther", paidAt: expect.any(String) });
+    expect(
+      db
+        .select({ dueDate: upcomingPaymentInstances.dueDate })
+        .from(upcomingPaymentInstances)
+        .where(eq(upcomingPaymentInstances.upcomingPaymentId, paymentId))
+        .orderBy(asc(upcomingPaymentInstances.dueDate))
+        .all(),
+    ).toEqual([{ dueDate: day(2026, 12, 20) }, { dueDate: day(2027, 1, 20) }]);
+    expect(db.select().from(transactions).all()).toEqual([]);
+  });
+
+  it("clears the stale flag of the payment", async () => {
+    const { paymentId, instanceId } = addMonthlyPayment({ staleSince: "2026-12-01T00:00:00.000Z" });
+
+    await markInstancePaidOther(instanceId);
+
+    expect(
+      db.select().from(upcomingPayments).where(eq(upcomingPayments.id, paymentId)).get()
+        ?.staleSince,
+    ).toBeNull();
+  });
+
+  it("changes only a pending instance", async () => {
+    const paymentId = insertUpcomingPayment();
+    const paidId = insertPaidInstance(paymentId, insertTransaction());
+
+    await markInstancePaidOther(paidId);
+
+    expect(instanceStatus(paidId)).toBe("paid");
+  });
+
+  it("stays paid when its status is recomputed", async () => {
+    const { instanceId } = addMonthlyPayment();
+    await markInstancePaidOther(instanceId);
+
+    recomputeInstanceStatus(instanceId, db);
+
+    expect(instanceStatus(instanceId)).toBe("paidOther");
+  });
+
+  it("goes back to pending on restore", async () => {
+    const { instanceId } = addMonthlyPayment();
+    await markInstancePaidOther(instanceId);
+
+    await restoreUpcomingPaymentInstance(instanceId);
+
+    expect(instanceOf(instanceId)).toEqual({ status: "pending", paidAt: null });
+  });
+
+  it("restore leaves an instance paid by a transaction as it is", async () => {
+    const paymentId = insertUpcomingPayment();
+    const paidId = insertPaidInstance(paymentId, insertTransaction());
+
+    await restoreUpcomingPaymentInstance(paidId);
+
+    expect(instanceStatus(paidId)).toBe("paid");
+  });
+
+  it("counts as paid", async () => {
+    const { paymentId, instanceId } = addMonthlyPayment();
+    await markInstancePaidOther(instanceId);
+
+    expect((await getUpcomingPaymentById(paymentId))?.paidCount).toBe(1);
+    expect((await getAllUpcomingPayments()).find((row) => row.id === paymentId)?.paidCount).toBe(1);
   });
 });

@@ -14,6 +14,7 @@ import { isInstanceMissed } from "../modules/upcomingPaymentStatus";
 import { formatExpectedAmount } from "../modules/formatPaymentAmount";
 import { GroupedInstance } from "../modules/groupInstancesByPayment";
 import { upcomingPaymentStrings } from "constants/strings";
+import { useSkipInstanceSheet } from "./useSkipInstanceSheet";
 
 type Props = {
   row: GroupedInstance<UpcomingMonthRow>;
@@ -24,6 +25,7 @@ const UpcomingPaymentRow: React.FC<Props> = ({ row, month }) => {
   const styles = useThemedStyles(themedStyles);
   const { decimal, delimiter } = useGetNumberSeparatorQuery();
   const navigation = useAppNavigation();
+  const { openSkipSheet } = useSkipInstanceSheet(row.upcomingPaymentId);
 
   const {
     id,
@@ -76,11 +78,15 @@ const UpcomingPaymentRow: React.FC<Props> = ({ row, month }) => {
         <Label style={[styles.amount, isVariable && styles.amountVariable]}>
           {formatExpectedAmount(expectedAmount, { delimiter, decimal })}
         </Label>
-        <ButtonText
-          title='Pay'
-          onPress={openPaySheet}
-          buttonStyle={styles.payButtonText}
-        />
+        <View style={styles.actions}>
+          <ButtonText title='Pay' onPress={openPaySheet} buttonStyle={styles.actionText} />
+          <ButtonText
+            title={upcomingPaymentStrings.skip}
+            type='muted'
+            onPress={() => openSkipSheet(id)}
+            buttonStyle={styles.actionText}
+          />
+        </View>
       </View>
     </Pressable>
   );
@@ -130,9 +136,13 @@ const themedStyles = (theme: AppTheme) =>
       fontStyle: "italic",
       paddingRight: 2,
     },
-    payButtonText: {
+    actions: {
+      flexDirection: "row",
+      gap: 16,
+      marginTop: 4,
+    },
+    actionText: {
       fontSize: 13,
       fontWeight: "600",
-      marginTop: 4,
     },
   });

@@ -144,6 +144,11 @@ export const upcomingPaymentStrings = {
   missedStay: (count: number) =>
     `${count} missed payment${pluralS(count)} ${count === 1 ? "stays" : "stay"} as ${count === 1 ? "it is" : "they are"}.`,
   save: "Save",
+  skip: "Skip",
+  skipTitle: "Skip this payment",
+  alreadyPaid: "Already paid (outside app)",
+  notNeeded: "Not needed this time",
+  paidElsewhere: "Paid elsewhere",
 };
 
 export const floatingButtonStrings = {

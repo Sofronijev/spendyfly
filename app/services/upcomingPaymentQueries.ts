@@ -177,6 +177,10 @@ export const addUpcomingPayment = async (payment: NewUpcomingPayment): Promise<v
   });
 };
 
+const paidCountSql = sql<number>`COUNT(CASE WHEN ${upcomingPaymentInstances.status} IN ('paid', 'paidOther') THEN 1 END)`.mapWith(
+  Number,
+);
+
 export const getUpcomingPaymentById = async (id: number) => {
   const todayIso = getTodayIsoThreshold();
   const [row] = await db
@@ -186,10 +190,7 @@ export const getUpcomingPaymentById = async (id: number) => {
       iconName: categories.iconName,
       iconColor: categories.iconColor,
       categoryName: categories.name,
-      paidCount:
-        sql<number>`COUNT(CASE WHEN ${upcomingPaymentInstances.status} = 'paid' THEN 1 END)`.mapWith(
-          Number,
-        ),
+      paidCount: paidCountSql,
       missedCount:
         sql<number>`COUNT(CASE WHEN ${upcomingPaymentInstances.status} = 'pending' AND ${upcomingPaymentInstances.dueDate} < ${todayIso} THEN 1 END)`.mapWith(
           Number,
@@ -399,11 +400,49 @@ export const clearStaleFlag = async (upcomingPaymentId: number) => {
   });
 };
 
+// A paid instance is restored by unlinking its transaction, not here.
 export const restoreUpcomingPaymentInstance = async (instanceId: number) => {
   await db
     .update(upcomingPaymentInstances)
-    .set({ status: "pending", canceledAt: null })
-    .where(eq(upcomingPaymentInstances.id, instanceId));
+    .set({ status: "pending", canceledAt: null, paidAt: null })
+    .where(
+      and(
+        eq(upcomingPaymentInstances.id, instanceId),
+        inArray(upcomingPaymentInstances.status, ["canceled", "paidOther"]),
+      ),
+    );
+};
+
+export const markInstancePaidOther = async (instanceId: number) => {
+  const instance = db
+    .select({
+      upcomingPaymentId: upcomingPaymentInstances.upcomingPaymentId,
+      staleSince: upcomingPayments.staleSince,
+    })
+    .from(upcomingPaymentInstances)
+    .innerJoin(
+      upcomingPayments,
+      eq(upcomingPayments.id, upcomingPaymentInstances.upcomingPaymentId),
+    )
+    .where(
+      and(
+        eq(upcomingPaymentInstances.id, instanceId),
+        eq(upcomingPaymentInstances.status, "pending"),
+      ),
+    )
+    .get();
+  if (!instance) return;
+
+  db.transaction((tx) => {
+    tx.update(upcomingPaymentInstances)
+      .set({ status: "paidOther", paidAt: new Date().toISOString() })
+      .where(eq(upcomingPaymentInstances.id, instanceId))
+      .run();
+    ensureWindow(instance.upcomingPaymentId, tx);
+  });
+
+  // Same as paying a stale payment: clearStaleFlag catches up and fills the window
+  if (instance.staleSince != null) await clearStaleFlag(instance.upcomingPaymentId);
 };
 
 // Signal returned to the caller when a stale flag needs clearing. The catch-up
@@ -693,10 +732,7 @@ export const getAllUpcomingPayments = async () => {
       iconFamily: categories.iconFamily,
       iconName: categories.iconName,
       iconColor: categories.iconColor,
-      paidCount:
-        sql<number>`COUNT(CASE WHEN ${upcomingPaymentInstances.status} = 'paid' THEN 1 END)`.mapWith(
-          Number,
-        ),
+      paidCount: paidCountSql,
       missedCount:
         sql<number>`COUNT(CASE WHEN ${upcomingPaymentInstances.status} = 'pending' AND ${upcomingPaymentInstances.dueDate} < ${todayIso} THEN 1 END)`.mapWith(
           Number,

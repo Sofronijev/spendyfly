@@ -12,6 +12,7 @@ import {
   getUpcomingPaymentInstancesWithContributions,
   getUpcomingPaymentInstanceWithContext,
   hardDeleteUpcomingPayment,
+  markInstancePaidOther,
   restoreUpcomingPayment,
   restoreUpcomingPaymentInstance,
   softDeleteUpcomingPayment,
@@ -168,6 +169,20 @@ export const useCancelUpcomingPaymentInstanceMutation = (upcomingPaymentId: numb
 
   return {
     cancelInstance: mutate,
+    isLoading: isPending,
+    isError,
+  };
+};
+
+export const useMarkInstancePaidOtherMutation = (upcomingPaymentId: number) => {
+  const clientQuery = useQueryClient();
+  const { mutate, isPending, isError } = useMutation({
+    mutationFn: (instanceId: number) => markInstancePaidOther(instanceId),
+    onSuccess: () => invalidateUpcomingPayments(clientQuery, upcomingPaymentId),
+  });
+
+  return {
+    markPaidOther: mutate,
     isLoading: isPending,
     isError,
   };

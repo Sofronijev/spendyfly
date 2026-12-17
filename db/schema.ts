@@ -222,7 +222,7 @@ export const upcomingPaymentInstances = sqliteTable(
     expectedAmount: real("expectedAmount"),
     status: text("status", {
       length: 10,
-      enum: ["pending", "paid", "canceled"],
+      enum: ["pending", "paid", "paidOther", "canceled"],
     })
       .default("pending")
       .notNull(),

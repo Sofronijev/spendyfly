@@ -23,7 +23,6 @@ import {
 } from "modules/timeAndDate";
 import { useGetNumberSeparatorQuery } from "app/queries/user";
 import {
-  useCancelUpcomingPaymentInstanceMutation,
   useClearStaleFlagMutation,
   useDeleteUpcomingPaymentMutation,
   useGetUpcomingPaymentById,
@@ -40,6 +39,7 @@ import { splitDetailInstances } from "../modules/splitDetailInstances";
 import { formatExpectedAmount } from "../modules/formatPaymentAmount";
 import StatusBadge from "components/StatusBadge";
 import InstanceRow from "./details/InstanceRow";
+import { useSkipInstanceSheet } from "./useSkipInstanceSheet";
 
 const UPCOMING_PREVIEW_COUNT = 5;
 
@@ -60,7 +60,7 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
     useRestoreUpcomingPaymentMutation();
   const { hardDeleteUpcomingPayment, isLoading: isHardDeleting } =
     useHardDeleteUpcomingPaymentMutation();
-  const { cancelInstance, isLoading: isCanceling } = useCancelUpcomingPaymentInstanceMutation(id);
+  const { openSkipSheet, isLoading: isSkipping } = useSkipInstanceSheet(id);
   const { restoreInstance, isLoading: isRestoring } = useRestoreUpcomingPaymentInstanceMutation(id);
   const { clearStaleFlag, isLoading: isClearingStale } = useClearStaleFlagMutation();
 
@@ -85,17 +85,6 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
 
   const onPayInstance = (instanceId: number) => {
     navigation.navigate("Transaction", { upcomingPaymentInstanceId: instanceId });
-  };
-
-  const onCancelInstance = (instanceId: number) => {
-    Alert.alert("Cancel this payment?", "It will move to history as canceled.", [
-      { text: "Keep" },
-      {
-        text: "Cancel payment",
-        style: "destructive",
-        onPress: () => cancelInstance(instanceId),
-      },
-    ]);
   };
 
   const onRestoreInstance = (instanceId: number) => {
@@ -203,7 +192,7 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
         decimal={decimal}
         delimiter={delimiter}
         onPay={onPayInstance}
-        onCancel={onCancelInstance}
+        onSkip={openSkipSheet}
         onRestore={onRestoreInstance}
       />
     </ShadowBoxView>
@@ -303,12 +292,12 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
                     onPress={onPay}
                   />
                   <CustomButton
-                    title='Cancel'
+                    title={upcomingPaymentStrings.skip}
                     size='small'
-                    type='danger'
+                    type='muted'
                     outline
                     style={styles.actionButton}
-                    onPress={() => onCancelInstance(nextPending.id)}
+                    onPress={() => openSkipSheet(nextPending.id)}
                   />
                 </View>
               </>
@@ -379,7 +368,7 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
           isDeleting ||
           isHardDeleting ||
           isRestoringPayment ||
-          isCanceling ||
+          isSkipping ||
           isRestoring ||
           isClearingStale ||
           instancesLoading
