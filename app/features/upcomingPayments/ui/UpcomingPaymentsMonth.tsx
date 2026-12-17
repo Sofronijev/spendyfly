@@ -3,10 +3,15 @@ import { ScrollView, StyleSheet, View } from "react-native";
 import NullScreen from "components/NullScreen";
 import { AppTheme, useThemedStyles } from "app/theme/useThemedStyles";
 import { useAppNavigation } from "navigation/routes";
-import { useGetNextMonthInstances, useGetThisMonthInstances } from "app/queries/upcomingPayments";
+import {
+  useGetLaterInstances,
+  useGetNextMonthInstances,
+  useGetThisMonthInstances,
+} from "app/queries/upcomingPayments";
 import { upcomingPaymentStrings } from "constants/strings";
 import { useFloatingTabBarSpace } from "app/navigation/useFloatingTabBarSpace";
 import UpcomingMonthCard from "./UpcomingMonthCard";
+import UpcomingLaterCard from "./UpcomingLaterCard";
 
 const UpcomingPaymentsMonth: React.FC = () => {
   const styles = useThemedStyles(themedStyles);
@@ -14,10 +19,11 @@ const UpcomingPaymentsMonth: React.FC = () => {
   const bottomPadding = useFloatingTabBarSpace();
   const { data: rows, isLoading } = useGetThisMonthInstances();
   const { data: nextRows, isLoading: isNextLoading } = useGetNextMonthInstances();
+  const { data: laterRows, isLoading: isLaterLoading } = useGetLaterInstances();
 
-  if (isLoading || isNextLoading) return <View style={styles.container} />;
+  if (isLoading || isNextLoading || isLaterLoading) return <View style={styles.container} />;
 
-  if (rows.length === 0 && nextRows.length === 0) {
+  if (rows.length === 0 && nextRows.length === 0 && laterRows.length === 0) {
     return (
       <View style={styles.container}>
         <NullScreen
@@ -39,11 +45,12 @@ const UpcomingPaymentsMonth: React.FC = () => {
       <UpcomingMonthCard title={upcomingPaymentStrings.thisMonth} month='this' instances={rows} />
       {nextRows.length > 0 ? (
         <UpcomingMonthCard
-          title={upcomingPaymentStrings.upNext}
+          title={upcomingPaymentStrings.nextMonth}
           month='next'
           instances={nextRows}
         />
       ) : null}
+      {laterRows.length > 0 ? <UpcomingLaterCard rows={laterRows} /> : null}
     </ScrollView>
   );
 };

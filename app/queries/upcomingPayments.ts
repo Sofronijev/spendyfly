@@ -5,6 +5,7 @@ import {
   cancelUpcomingPaymentInstance,
   clearStaleFlag,
   getAllUpcomingPayments,
+  getLaterInstances,
   getLinkablePendingInstances,
   getNextMonthInstances,
   getThisMonthInstances,
@@ -66,7 +67,7 @@ export const useGetThisMonthInstances = () => {
 
   return { data: data ?? [], isLoading, isError };
 };
-// Shares the this-month key prefix, so its invalidations refresh this query too
+// Next month and later share the this-month key prefix, so its invalidations refresh them too
 export const useGetNextMonthInstances = () => {
   const { data, isLoading, isError } = useQuery({
     queryKey: [queryKeys.upcomingMonthInstances, "next"],
@@ -76,7 +77,17 @@ export const useGetNextMonthInstances = () => {
   return { data: data ?? [], isLoading, isError };
 };
 
+export const useGetLaterInstances = () => {
+  const { data, isLoading, isError } = useQuery({
+    queryKey: [queryKeys.upcomingMonthInstances, "later"],
+    queryFn: getLaterInstances,
+  });
+
+  return { data: data ?? [], isLoading, isError };
+};
+
 export type UpcomingMonthRow = ReturnType<typeof useGetThisMonthInstances>["data"][number];
+export type UpcomingLaterRow = ReturnType<typeof useGetLaterInstances>["data"][number];
 
 export const invalidateUpcomingPayments = (
   clientQuery: ReturnType<typeof useQueryClient>,

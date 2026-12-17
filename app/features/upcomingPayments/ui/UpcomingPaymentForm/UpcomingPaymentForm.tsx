@@ -3,6 +3,7 @@ import { pressableOpacityStyle } from "modules/pressable";
 import React, { useState } from "react";
 import { useMountTime } from "modules/useMountTime";
 import { useFormik } from "formik";
+import { startOfDay } from "date-fns";
 import StyledLabelInput from "components/StyledLabelInput";
 import InputErrorLabel from "components/InputErrorLabel";
 import DatePickerInput from "app/features/balance/ui/TransactionForm/DatePickerInput";
@@ -134,7 +135,7 @@ const UpcomingPaymentForm: React.FC<Props> = ({ navigation, route }) => {
     isEditMode && editPayment
       ? deriveEditInitialValues(editPayment, categoriesById)
       : {
-          date: formatIsoDate(today),
+          date: formatIsoDate(startOfDay(today)),
           amount: 0,
           description: "",
           category: null,

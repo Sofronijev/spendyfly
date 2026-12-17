@@ -64,11 +64,12 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
   const { restoreInstance, isLoading: isRestoring } = useRestoreUpcomingPaymentInstanceMutation(id);
   const { clearStaleFlag, isLoading: isClearingStale } = useClearStaleFlagMutation();
 
+  const isArchived = payment ? !payment.isActive : false;
   const {
     next: nextPending,
     upcoming: upcomingRows,
     history: historyRows,
-  } = splitDetailInstances(instances);
+  } = splitDetailInstances(instances, { isArchived });
   const [showAllUpcoming, setShowAllUpcoming] = useState(false);
   const visibleUpcoming = showAllUpcoming
     ? upcomingRows
@@ -137,8 +138,6 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
       ],
     );
   }, [payment, hardDeleteUpcomingPayment, id, navigation]);
-
-  const isArchived = payment ? !payment.isActive : false;
 
   useEffect(() => {
     navigation.setOptions({
@@ -211,7 +210,7 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
               {isArchived ? (
                 <StatusBadge label='Archived' tone='muted' />
               ) : payment.staleSince ? (
-                <StatusBadge label='Stale' tone='danger' />
+                <StatusBadge label={upcomingPaymentStrings.needsReview} tone='danger' />
               ) : null}
             </View>
             <Label style={styles.category}>{payment.categoryName}</Label>

@@ -50,6 +50,15 @@ describe("splitDetailInstances", () => {
     expect(upcoming.map((row) => row.id)).toEqual([later.id]);
   });
 
+  it("keeps every missed instance in history when the payment is archived", () => {
+    const { next, upcoming, history } = splitDetailInstances([later, future, missed, paid], {
+      isArchived: true,
+    });
+    expect(next).toBeUndefined();
+    expect(upcoming).toEqual([]);
+    expect(history.map((row) => row.id)).toEqual([missed.id, paid.id]);
+  });
+
   it("has no next due when nothing is pending", () => {
     const canceled = makeUpcomingInstanceRow({ id: 6, status: "canceled" });
     const { next, history } = splitDetailInstances([paid, canceled]);

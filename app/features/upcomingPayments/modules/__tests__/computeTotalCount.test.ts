@@ -16,6 +16,7 @@ const input = (
   customIntervalValue: null,
   customIntervalUnit: null,
   instanceCount: 0,
+  canceledCount: 0,
   lastDueDate: null,
   ...extra,
 });
@@ -107,6 +108,15 @@ describe("computeTotalCount", () => {
         lastDueDate: "2026-04-15",
       });
       expect(computeTotalCount(row)).toBe(4);
+    });
+
+    it("leaves canceled instances out of the total", () => {
+      const row = input("monthly", "2026-01-15", "2026-12-15", {
+        instanceCount: 3,
+        canceledCount: 1,
+        lastDueDate: "2026-03-15",
+      });
+      expect(computeTotalCount(row)).toBe(11);
     });
 
     it("one-time payment counts its instance", () => {

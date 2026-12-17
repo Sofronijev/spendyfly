@@ -5,7 +5,7 @@ import { useGetNumberSeparatorQuery } from "app/queries/user";
 import { UpcomingMonthRow } from "app/queries/upcomingPayments";
 import { AppTheme, useThemedStyles } from "app/theme/useThemedStyles";
 import { upcomingPaymentStrings } from "constants/strings";
-import { countMissedAndDue, formatForecast } from "../modules/upcomingSummary";
+import { countSummary, formatForecast } from "../modules/upcomingSummary";
 
 type Props = {
   rows: UpcomingMonthRow[];
@@ -15,7 +15,15 @@ type Props = {
 const UpcomingSummary: React.FC<Props> = ({ rows, size }) => {
   const styles = useThemedStyles(themedStyles);
   const { decimal, delimiter } = useGetNumberSeparatorQuery();
-  const { missed, due } = countMissedAndDue(rows);
+  const { missed, due, needsReview } = countSummary(rows);
+  const counts = [
+    missed > 0 && { text: upcomingPaymentStrings.missedCount(missed), style: styles.missed },
+    needsReview > 0 && {
+      text: upcomingPaymentStrings.needsReviewCount(needsReview),
+      style: styles.missed,
+    },
+    due > 0 && { text: upcomingPaymentStrings.dueCount(due), style: styles.due },
+  ].filter((part) => part !== false);
   const forecast = formatForecast(rows, { delimiter, decimal });
 
   return (
@@ -26,11 +34,12 @@ const UpcomingSummary: React.FC<Props> = ({ rows, size }) => {
         </Label>
       ) : null}
       <View style={styles.counts}>
-        {missed > 0 && (
-          <Label style={styles.missed}>{upcomingPaymentStrings.missedCount(missed)}</Label>
-        )}
-        {missed > 0 && due > 0 && <Label style={styles.dot}>·</Label>}
-        {due > 0 && <Label style={styles.due}>{upcomingPaymentStrings.dueCount(due)}</Label>}
+        {counts.map((part, index) => (
+          <React.Fragment key={part.text}>
+            {index > 0 && <Label style={styles.dot}>·</Label>}
+            <Label style={part.style}>{part.text}</Label>
+          </React.Fragment>
+        ))}
       </View>
     </View>
   );

@@ -35,6 +35,7 @@ import {
 } from "app/features/upcomingPayments/modules/upcomingPaymentStatus";
 import { computeVariableEstimates } from "app/features/upcomingPayments/modules/estimateVariableAmounts";
 import { pickLinkableInstances } from "app/features/upcomingPayments/modules/pickLinkableInstances";
+import { groupInstancesByPayment } from "app/features/upcomingPayments/modules/groupInstancesByPayment";
 import { hasScheduleChanged } from "app/features/upcomingPayments/modules/scheduleChange";
 import {
   getFirstDueDateOnOrAfter,
@@ -117,7 +118,13 @@ const insertNextInstance = (
 // pending instance (a yearly payment gets its next one). Stops at endDate. If we're
 // catching up from far in the past, stops after BACKFILL_CAP past instances and sets
 // staleSince. Safe to call repeatedly: a no-op once full.
-export const ensureWindow = (upcomingPaymentId: number, executor: DbExecutor = db): void => {
+// fromDate overrides the latest instance as the anchor: after a schedule change, an
+// instance paid ahead on the old schedule must not leave a gap in the new one.
+export const ensureWindow = (
+  upcomingPaymentId: number,
+  executor: DbExecutor = db,
+  fromDate?: string,
+): void => {
   const payment = executor
     .select()
     .from(upcomingPayments)
@@ -125,7 +132,7 @@ export const ensureWindow = (upcomingPaymentId: number, executor: DbExecutor = d
     .get();
   if (!payment || !payment.isActive || payment.staleSince != null) return;
 
-  let latestDueDate = getLatestDueDate(upcomingPaymentId, executor);
+  let latestDueDate = fromDate ?? getLatestDueDate(upcomingPaymentId, executor);
   if (!latestDueDate) return;
 
   const todayIso = getTodayIsoThreshold();
@@ -181,6 +188,10 @@ const paidCountSql = sql<number>`COUNT(CASE WHEN ${upcomingPaymentInstances.stat
   Number,
 );
 
+const canceledCountSql = sql<number>`COUNT(CASE WHEN ${upcomingPaymentInstances.status} = 'canceled' THEN 1 END)`.mapWith(
+  Number,
+);
+
 export const getUpcomingPaymentById = async (id: number) => {
   const todayIso = getTodayIsoThreshold();
   const [row] = await db
@@ -195,10 +206,7 @@ export const getUpcomingPaymentById = async (id: number) => {
         sql<number>`COUNT(CASE WHEN ${upcomingPaymentInstances.status} = 'pending' AND ${upcomingPaymentInstances.dueDate} < ${todayIso} THEN 1 END)`.mapWith(
           Number,
         ),
-      canceledCount:
-        sql<number>`COUNT(CASE WHEN ${upcomingPaymentInstances.status} = 'canceled' THEN 1 END)`.mapWith(
-          Number,
-        ),
+      canceledCount: canceledCountSql,
       pendingCount:
         sql<number>`COUNT(CASE WHEN ${upcomingPaymentInstances.status} = 'pending' AND ${upcomingPaymentInstances.dueDate} >= ${todayIso} THEN 1 END)`.mapWith(
           Number,
@@ -287,7 +295,6 @@ export const updateUpcomingPayment = async (
       .limit(1)
       .get();
 
-    // ensureWindow continues from the latest instance, so it needs one on the new schedule.
     // Without history, start at firstDueDate like a new payment, backfill included.
     const startDate = hasHistory
       ? getFirstDueDateOnOrAfter(updatedPayment, todayIso)
@@ -295,7 +302,7 @@ export const updateUpcomingPayment = async (
     if (!startDate) return;
 
     insertInstance(updatedPayment, startDate, tx);
-    ensureWindow(id, tx);
+    ensureWindow(id, tx, startDate);
   });
 };
 
@@ -657,7 +664,26 @@ export const getNextMonthInstances = () =>
     lt(upcomingPaymentInstances.dueDate, getMonthStartIso(2)),
   );
 
-const getPendingInstances = async (...dueDateFilters: SQL[]) => {
+// So a yearly or quarterly payment still shows when nothing of it is due this month or next.
+export const getLaterInstances = async () => {
+  const horizonIso = getMonthStartIso(2);
+  const paymentsDueSooner = db
+    .select({ id: upcomingPaymentInstances.upcomingPaymentId })
+    .from(upcomingPaymentInstances)
+    .where(
+      and(
+        eq(upcomingPaymentInstances.status, "pending"),
+        lt(upcomingPaymentInstances.dueDate, horizonIso),
+      ),
+    );
+  const rows = await getPendingInstances(
+    gte(upcomingPaymentInstances.dueDate, horizonIso),
+    notInArray(upcomingPaymentInstances.upcomingPaymentId, paymentsDueSooner),
+  );
+  return groupInstancesByPayment(rows);
+};
+
+const getPendingInstances = async (...filters: SQL[]) => {
   const rows = await db
     .select({
       id: upcomingPaymentInstances.id,
@@ -685,7 +711,7 @@ const getPendingInstances = async (...dueDateFilters: SQL[]) => {
       and(
         eq(upcomingPayments.isActive, true),
         eq(upcomingPaymentInstances.status, "pending"),
-        ...dueDateFilters,
+        ...filters,
       ),
     )
     .orderBy(asc(upcomingPaymentInstances.dueDate));
@@ -741,6 +767,7 @@ export const getAllUpcomingPayments = async () => {
         sql<number>`COUNT(CASE WHEN ${upcomingPaymentInstances.status} = 'pending' THEN 1 END)`.mapWith(
           Number,
         ),
+      canceledCount: canceledCountSql,
       instanceCount: sql<number>`COUNT(${upcomingPaymentInstances.id})`.mapWith(Number),
       lastDueDate: sql<string | null>`MAX(${upcomingPaymentInstances.dueDate})`,
     })

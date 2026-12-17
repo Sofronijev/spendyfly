@@ -70,7 +70,7 @@ const UpcomingPaymentRow: React.FC<Props> = ({ row, month }) => {
             {`Due ${dueDateShortLabel(dueDate)}`}
           </Label>
           {moreCount > 0 && <Label style={styles.dueDate}>{moreLabel}</Label>}
-          {isStale && <StatusBadge label='Needs review' tone='danger' />}
+          {isStale && <StatusBadge label={upcomingPaymentStrings.needsReview} tone='danger' />}
           {isMissed && <StatusBadge label='Missed' tone='danger' />}
         </View>
       </View>

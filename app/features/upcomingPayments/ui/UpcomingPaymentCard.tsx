@@ -10,6 +10,7 @@ import { UpcomingPaymentRow } from "app/queries/upcomingPayments";
 import StatusBadge from "components/StatusBadge";
 import { computeTotalCount } from "../modules/computeTotalCount";
 import { getRecurrenceLabel } from "../modules/recurrenceLabel";
+import { upcomingPaymentStrings } from "constants/strings";
 
 type Props = {
   row: UpcomingPaymentRow;
@@ -50,7 +51,9 @@ const UpcomingPaymentCard: React.FC<Props> = ({ row, onPress }) => {
             {name}
           </Label>
           {isActive && completed ? <StatusBadge label='Completed' tone='muted' /> : null}
-          {isActive && staleSince ? <StatusBadge label='Stale' tone='danger' /> : null}
+          {isActive && staleSince ? (
+            <StatusBadge label={upcomingPaymentStrings.needsReview} tone='danger' />
+          ) : null}
         </View>
         {/* Separate labels so a line breaks only between parts */}
         <View style={styles.summary}>

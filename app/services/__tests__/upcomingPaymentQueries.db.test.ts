@@ -6,6 +6,7 @@ import {
   addUpcomingPayment,
   ensureWindow,
   getAllUpcomingPayments,
+  getLaterInstances,
   getLinkablePendingInstances,
   getNextMonthInstances,
   getThisMonthInstances,
@@ -227,6 +228,33 @@ describe("updateUpcomingPayment", () => {
           ?.staleSince,
       ).toBeNull();
     });
+
+    it("fills the new schedule without a gap before an instance paid ahead", async () => {
+      const paymentId = insertUpcomingPayment({
+        recurrence: "monthly",
+        firstDueDate: day(2026, 1, 12),
+      });
+      insertInstance(paymentId, day(2026, 11, 12), { status: "paid" });
+      insertInstance(paymentId, day(2026, 12, 12), { status: "paid" });
+      insertInstance(paymentId, day(2027, 1, 12));
+
+      await updateUpcomingPayment(paymentId, { recurrence: "weekly" });
+
+      expect(scheduleOf(paymentId)).toEqual([
+        { dueDate: day(2026, 11, 12), status: "paid" },
+        { dueDate: day(2026, 12, 7), status: "pending" },
+        { dueDate: day(2026, 12, 12), status: "paid" },
+        ...[
+          day(2026, 12, 14),
+          day(2026, 12, 21),
+          day(2026, 12, 28),
+          day(2027, 1, 4),
+          day(2027, 1, 11),
+          day(2027, 1, 18),
+          day(2027, 1, 25),
+        ].map((dueDate) => ({ dueDate, status: "pending" })),
+      ]);
+    });
   });
 });
 
@@ -434,6 +462,29 @@ describe("Upcoming tab queries", () => {
     expect(nextMonth).toHaveLength(31);
     expect(nextMonth[0].dueDate).toBe(day(2027, 1, 1));
     expect(nextMonth.at(-1)?.dueDate).toBe(day(2027, 1, 31));
+  });
+
+  it("lists later only the first instance of payments with nothing due this month or next", async () => {
+    const yearly = insertUpcomingPayment({ recurrence: "yearly", firstDueDate: day(2027, 6, 5) });
+    insertPendingInstance(yearly, day(2027, 6, 5));
+    const quarterly = insertUpcomingPayment({
+      recurrence: "custom",
+      customIntervalValue: 3,
+      customIntervalUnit: "month",
+      firstDueDate: day(2027, 3, 1),
+    });
+    insertPendingInstance(quarterly, day(2027, 3, 1));
+    insertPendingInstance(quarterly, day(2027, 6, 1));
+    const monthly = insertUpcomingPayment({ recurrence: "monthly", firstDueDate: day(2026, 12, 20) });
+    insertPendingInstance(monthly, day(2026, 12, 20));
+    insertPendingInstance(monthly, day(2027, 2, 20));
+
+    const rows = await getLaterInstances();
+
+    expect(rows.map((row) => [row.upcomingPaymentId, row.dueDate])).toEqual([
+      [quarterly, day(2027, 3, 1)],
+      [yearly, day(2027, 6, 5)],
+    ]);
   });
 });
 
