@@ -34,6 +34,7 @@ import {
   isCompleted,
 } from "app/features/upcomingPayments/modules/upcomingPaymentStatus";
 import { computeVariableEstimates } from "app/features/upcomingPayments/modules/estimateVariableAmounts";
+import { pickLinkableInstances } from "app/features/upcomingPayments/modules/pickLinkableInstances";
 import { getNextDueDate } from "app/modules/upcomingPayments/upcomingPaymentRecurrence";
 import { Recurrence } from "app/features/upcomingPayments/modules/types";
 
@@ -575,7 +576,7 @@ export const getLinkablePendingInstances = async (
       ? or(activePendingInCategory, eq(upcomingPaymentInstances.id, includeInstanceId))
       : activePendingInCategory;
 
-  return db
+  const rows = await db
     .select({
       instanceId: upcomingPaymentInstances.id,
       upcomingPaymentId: upcomingPayments.id,
@@ -596,6 +597,8 @@ export const getLinkablePendingInstances = async (
     .innerJoin(categories, eq(categories.id, upcomingPayments.categoryId))
     .where(whereClause)
     .orderBy(asc(upcomingPaymentInstances.dueDate));
+
+  return pickLinkableInstances(rows, getTodayIsoThreshold(), includeInstanceId);
 };
 
 export const getUpcomingInstancesForSection = () =>

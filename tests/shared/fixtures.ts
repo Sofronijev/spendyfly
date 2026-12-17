@@ -6,6 +6,7 @@ import type {
   Wallet,
 } from "db";
 import type {
+  LinkableInstanceRow,
   UpcomingInstanceSectionRow,
   UpcomingPaymentDetailRow,
   UpcomingPaymentInstanceContext,
@@ -136,6 +137,22 @@ export const makeUpcomingInstanceRow = (
   contributionCount: 0,
   paidCurrencyCode: null,
   paidCurrencySymbol: null,
+  ...extra,
+});
+
+export const makeLinkableInstanceRow = (
+  extra: Partial<LinkableInstanceRow> = {},
+): LinkableInstanceRow => ({
+  instanceId: 1,
+  upcomingPaymentId: 1,
+  paymentName: "Payment",
+  dueDate: "2026-01-01T12:00:00+01:00",
+  expectedAmount: null,
+  iconFamily: "FontAwesome",
+  iconName: "question",
+  iconColor: "#000000",
+  currencyCode: "",
+  currencySymbol: "",
   ...extra,
 });
 

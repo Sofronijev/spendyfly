@@ -5,6 +5,7 @@ import { transactions, upcomingPaymentInstances, upcomingPayments } from "db/sch
 import {
   addUpcomingPayment,
   ensureWindow,
+  getLinkablePendingInstances,
   hardDeleteUpcomingPayment,
   updateUpcomingPayment,
 } from "app/services/upcomingPaymentQueries";
@@ -19,6 +20,9 @@ import { formatIsoDate } from "modules/timeAndDate";
 import { useTestDb } from "tests/shared/testDb";
 
 jest.mock("expo-sqlite", () => jest.requireActual("tests/shared/nodeSqliteClient").expoSqliteMock);
+
+const day = (year: number, month: number, date: number) =>
+  formatIsoDate(new Date(year, month - 1, date));
 
 describe("upcoming payment writes", () => {
   useTestDb();
@@ -93,9 +97,6 @@ describe("ensureWindow", () => {
   afterEach(() => {
     jest.useRealTimers();
   });
-
-  const day = (year: number, month: number, date: number) =>
-    formatIsoDate(new Date(year, month - 1, date));
 
   const addPayment = (values: Parameters<typeof insertUpcomingPayment>[0]) => {
     const paymentId = insertUpcomingPayment(values);
@@ -213,5 +214,52 @@ describe("ensureWindow", () => {
       db.select().from(upcomingPayments).where(eq(upcomingPayments.id, paymentId)).get()
         ?.staleSince,
     ).not.toBeNull();
+  });
+});
+
+describe("getLinkablePendingInstances", () => {
+  useTestDb();
+
+  beforeEach(() => {
+    jest.useFakeTimers({ now: new Date(2026, 11, 10, 12) });
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it("offers the missed instances and the next one of a daily payment", async () => {
+    const paymentId = insertUpcomingPayment({
+      recurrence: "daily",
+      firstDueDate: day(2026, 12, 8),
+    });
+    insertPendingInstance(paymentId, day(2026, 12, 8));
+    ensureWindow(paymentId);
+
+    const rows = await getLinkablePendingInstances(3);
+
+    expect(rows.map((row) => row.dueDate)).toEqual([
+      day(2026, 12, 8),
+      day(2026, 12, 9),
+      day(2026, 12, 10),
+    ]);
+  });
+
+  it("still offers the instance the transaction is linked to", async () => {
+    const paymentId = insertUpcomingPayment({
+      recurrence: "daily",
+      firstDueDate: day(2026, 12, 10),
+    });
+    insertPendingInstance(paymentId, day(2026, 12, 10));
+    ensureWindow(paymentId);
+    const linked = db
+      .select({ id: upcomingPaymentInstances.id })
+      .from(upcomingPaymentInstances)
+      .where(eq(upcomingPaymentInstances.dueDate, day(2026, 12, 20)))
+      .get();
+
+    const rows = await getLinkablePendingInstances(3, linked?.id);
+
+    expect(rows.map((row) => row.dueDate)).toEqual([day(2026, 12, 10), day(2026, 12, 20)]);
   });
 });
