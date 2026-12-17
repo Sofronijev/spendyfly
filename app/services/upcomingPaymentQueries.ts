@@ -241,10 +241,27 @@ export const updateUpcomingPayment = async (
     return incoming !== existing[field];
   });
 
+  const newAmount = safeValues.amount;
+
   db.transaction((tx) => {
     tx.update(upcomingPayments).set(safeValues).where(eq(upcomingPayments.id, id)).run();
 
-    if (!needsRebuild) return;
+    if (!needsRebuild) {
+      // Missed, paid and canceled instances keep the amount they were due with.
+      if (newAmount !== undefined && newAmount !== existing.amount) {
+        tx.update(upcomingPaymentInstances)
+          .set({ expectedAmount: newAmount })
+          .where(
+            and(
+              eq(upcomingPaymentInstances.upcomingPaymentId, id),
+              eq(upcomingPaymentInstances.status, "pending"),
+              gte(upcomingPaymentInstances.dueDate, getTodayIsoThreshold()),
+            ),
+          )
+          .run();
+      }
+      return;
+    }
 
     // User is actively editing the schedule, so the "abandoned?" flag no longer
     // applies. Clear it before rebuild, otherwise ensureWindow would no-op and

@@ -1,6 +1,6 @@
 import { asc, eq } from "drizzle-orm";
 import { addMonths, startOfMonth } from "date-fns";
-import { db } from "db";
+import { db, UpcomingPaymentInstance } from "db";
 import { transactions, upcomingPaymentInstances, upcomingPayments } from "db/schema";
 import {
   addUpcomingPayment,
@@ -86,6 +86,88 @@ describe("updateUpcomingPayment", () => {
     expect(
       db.select().from(upcomingPayments).where(eq(upcomingPayments.id, paymentId)).get(),
     ).toMatchObject({ name: "Apartment rent", staleSince: null });
+  });
+
+  describe("amount change", () => {
+    beforeEach(() => {
+      jest.useFakeTimers({ now: new Date(2026, 11, 10, 12) });
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    const insertInstance = (
+      paymentId: number,
+      dueDate: string,
+      values: Partial<Pick<UpcomingPaymentInstance, "status" | "expectedAmount">> = {},
+    ) =>
+      db
+        .insert(upcomingPaymentInstances)
+        .values({ upcomingPaymentId: paymentId, dueDate, expectedAmount: 1000, ...values })
+        .run();
+
+    const amountsOf = (paymentId: number) =>
+      db
+        .select({
+          dueDate: upcomingPaymentInstances.dueDate,
+          expectedAmount: upcomingPaymentInstances.expectedAmount,
+        })
+        .from(upcomingPaymentInstances)
+        .where(eq(upcomingPaymentInstances.upcomingPaymentId, paymentId))
+        .orderBy(asc(upcomingPaymentInstances.dueDate))
+        .all();
+
+    const addRentWithHistory = () => {
+      const paymentId = insertUpcomingPayment({
+        recurrence: "monthly",
+        amount: 1000,
+        firstDueDate: day(2026, 9, 10),
+      });
+      insertInstance(paymentId, day(2026, 9, 10), { status: "paid" });
+      insertInstance(paymentId, day(2026, 10, 10), { status: "canceled" });
+      insertInstance(paymentId, day(2026, 11, 10));
+      insertInstance(paymentId, day(2026, 12, 10));
+      insertInstance(paymentId, day(2027, 1, 10));
+      return paymentId;
+    };
+
+    it("sets a new amount on pending instances from today on", async () => {
+      const paymentId = addRentWithHistory();
+
+      await updateUpcomingPayment(paymentId, { amount: 1200 });
+
+      expect(amountsOf(paymentId)).toEqual([
+        { dueDate: day(2026, 9, 10), expectedAmount: 1000 },
+        { dueDate: day(2026, 10, 10), expectedAmount: 1000 },
+        { dueDate: day(2026, 11, 10), expectedAmount: 1000 },
+        { dueDate: day(2026, 12, 10), expectedAmount: 1200 },
+        { dueDate: day(2027, 1, 10), expectedAmount: 1200 },
+      ]);
+    });
+
+    it("clears the amount of pending instances from today on when it becomes variable", async () => {
+      const paymentId = addRentWithHistory();
+
+      await updateUpcomingPayment(paymentId, { amount: null });
+
+      expect(amountsOf(paymentId).map((row) => row.expectedAmount)).toEqual([
+        1000, 1000, 1000, null, null,
+      ]);
+    });
+
+    it("keeps instance amounts when the amount doesn't change", async () => {
+      const paymentId = insertUpcomingPayment({
+        recurrence: "monthly",
+        amount: 1000,
+        firstDueDate: day(2026, 12, 20),
+      });
+      insertInstance(paymentId, day(2026, 12, 20), { expectedAmount: 900 });
+
+      await updateUpcomingPayment(paymentId, { name: "Gym", amount: 1000 });
+
+      expect(amountsOf(paymentId)[0].expectedAmount).toBe(900);
+    });
   });
 });
 
