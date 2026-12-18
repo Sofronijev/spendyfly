@@ -38,12 +38,12 @@
 - Multiple wallets with transfers between them
 - Income and expense transactions with categories, types and search
 - Monthly overview and balance history charts
-- Upcoming and recurring payments (daily, weekly, monthly, yearly or custom interval) in their own tab, with a badge for missed or due-today payments
+- Upcoming and recurring payments (daily, weekly, monthly, yearly or custom interval): pay, skip or link them to a transaction, with a badge for missed or due-today payments
 - PIN lock
 - Daily automatic backup on the device: keeps the latest and previous copy, checks each copy's integrity before keeping it, and warns when backups stop or storage runs low
 - Manual export / import of the database file, restore from an automatic backup
 - Recovery screen if the database can't be read
-- Customizable dashboard: show or hide the total balance, monthly summary, balance trend chart, upcoming payments and recent transactions
+- Customizable dashboard: show or hide the total balance, monthly summary, balance trend chart, upcoming payment alerts and recent transactions
 - Hide balances with one tap when someone is looking at the screen
 - Light, dark and auto theme, configurable number separators
 - Left-handed mode: floating action buttons move to the left side of the screen
@@ -73,6 +73,7 @@ UI → Formik → React Query hooks (app/queries) → services (app/services) �
 - **Local-first.** There is no backend. SQLite is the source of truth, and React Query handles caching and invalidation on top of the service layer.
 - **Feature-based structure.** Code lives in `app/features/<feature>/` with `modules/` for logic and `ui/` for screens. Shared components and helpers live in `app/components/` and `app/modules/`.
 - **Logic out of components.** Decisions like recurrence dates, balance history, form initial values and validation live in plain functions in `modules/`, so they can be unit tested without rendering anything.
+- **Recurring payments as stored dues.** Each due date is its own row, generated through the end of next month and caught up when the app starts. Changing a schedule keeps missed dues, and an edited amount applies only to dues from today on, so past payments never change.
 - **Custom tab bar.** The bottom tabs use a floating pill bar instead of the default one. A sliding indicator animates on the UI thread with Reanimated CSS transitions. One hook gives every tab screen and the add-transaction button the same bottom space above the bar and the system navigation.
 - **Build variants.** `APP_VARIANT` gives the Preview build its own package name, so it installs next to the Play Store version with its own database.
 - **OTA updates.** JS-only fixes ship through EAS Update, pinned to the app's runtime version so a bundle never reaches incompatible native code. The release process is documented in [RELEASING.md](RELEASING.md).
