@@ -139,6 +139,8 @@ const TransactionForm: React.FC<Props> = ({ navigation, route }) => {
   const isEditingSystemTransaction = !!editTransactionId && values.category?.type === "system";
   const isCategoryLocked = values.linkedUpcomingInstanceId != null;
   const isCategoryDisabled = isEditingSystemTransaction || isCategoryLocked;
+  const linkableCategoryId =
+    values.category?.transactionType === "income" ? null : values.category?.id ?? null;
 
   useEffect(() => {
     if (!editedTransaction) return;
@@ -345,7 +347,7 @@ const TransactionForm: React.FC<Props> = ({ navigation, route }) => {
         {!isEditingSystemTransaction && (
           <View style={styles.input}>
             <LinkedPaymentSection
-              categoryId={values.category?.id ?? null}
+              categoryId={linkableCategoryId}
               walletCurrencyCode={pickedWallet?.currencyCode ?? null}
               linkedInstanceId={values.linkedUpcomingInstanceId}
               onSelect={onSelectLinkedInstance}

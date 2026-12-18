@@ -14,6 +14,7 @@ import {
   useGetLinkablePendingInstances,
 } from "app/queries/upcomingPayments";
 import { AppTheme, useColors, useThemedStyles } from "app/theme/useThemedStyles";
+import { linkPaymentStrings } from "constants/strings";
 
 type Styles = ReturnType<typeof themeStyles>;
 
@@ -32,7 +33,9 @@ const InstanceIdentity: React.FC<{ row: LinkableInstanceRow; styles: Styles }> =
     </View>
     <View style={styles.rowText}>
       <Label style={styles.rowTitle}>{row.paymentName}</Label>
-      <Label style={styles.rowSub}>{`Due ${getFormattedDate(row.dueDate, dueDateFormat)}`}</Label>
+      <Label style={styles.rowSub}>
+        {linkPaymentStrings.due(getFormattedDate(row.dueDate, dueDateFormat))}
+      </Label>
     </View>
   </>
 );
@@ -78,6 +81,7 @@ const LinkedPaymentSection: React.FC<Props> = ({
     }
   }
   const grouped = Array.from(groupedMap.entries());
+  const hasInstances = instances.length > 0;
 
   const renderInstanceRow = (row: LinkableInstanceRow) => {
     const isSelected = row.instanceId === linkedInstanceId;
@@ -101,7 +105,7 @@ const LinkedPaymentSection: React.FC<Props> = ({
     <View style={styles.linkedRow}>
       <InstanceIdentity row={linked} styles={styles} />
       <ButtonText
-        title='Unlink'
+        title={linkPaymentStrings.unlink}
         type='danger'
         onPress={() => onSelect(null)}
         buttonStyle={styles.unlinkText}
@@ -109,37 +113,56 @@ const LinkedPaymentSection: React.FC<Props> = ({
     </View>
   ) : (
     <View style={styles.collapsedRow}>
-      <MaterialIcons name='link' size={20} color={themeColors.primary} />
-      <Label style={styles.collapsedText}>
-        {`Link upcoming payment · ${instances.length} available`}
-      </Label>
       <MaterialIcons
-        name={expanded ? "expand-less" : "expand-more"}
-        size={22}
-        color={themeColors.muted}
+        name='link'
+        size={20}
+        color={hasInstances ? themeColors.primary : themeColors.muted}
       />
+      {hasInstances ? (
+        <>
+          <Label style={styles.collapsedText}>
+            {linkPaymentStrings.linkAvailable(instances.length)}
+          </Label>
+          <MaterialIcons
+            name={expanded ? "expand-less" : "expand-more"}
+            size={22}
+            color={themeColors.muted}
+          />
+        </>
+      ) : (
+        <Label style={[styles.collapsedText, styles.emptyText]}>
+          {categoryId == null
+            ? linkPaymentStrings.pickExpenseCategory
+            : linkPaymentStrings.noneToLink}
+        </Label>
+      )}
     </View>
   );
 
   return (
     <ShadowBoxView style={styles.container}>
-      <TouchableOpacity onPress={() => setExpanded((v) => !v)} activeOpacity={0.7}>
+      <TouchableOpacity
+        onPress={() => setExpanded((v) => !v)}
+        activeOpacity={0.7}
+        disabled={!hasInstances}
+      >
         {summary}
       </TouchableOpacity>
       {linkedInstanceId != null && (
-        <Label style={styles.helperText}>
-          Category locked while linked. Unlink to change category.
-        </Label>
+        <Label style={styles.helperText}>{linkPaymentStrings.categoryLocked}</Label>
       )}
       {linked && !sameCurrency(walletCurrencyCode, linked.currencyCode) && (
         <View style={styles.warningRow}>
           <MaterialIcons name='warning-amber' size={16} color={themeColors.redDark} />
           <Label style={styles.warningText}>
-            {`Wallet is ${walletCurrencyCode ?? "?"}, payment is ${linked.currencyCode ?? "?"}. Enter the amount in your wallet currency — linking will mark the payment as paid.`}
+            {linkPaymentStrings.currencyMismatch(
+              walletCurrencyCode ?? "?",
+              linked.currencyCode ?? "?",
+            )}
           </Label>
         </View>
       )}
-      {expanded && (
+      {expanded && grouped.length > 0 && (
         <View style={styles.list}>
           {grouped.map(([paymentId, group]) => (
             <View key={paymentId}>
@@ -170,6 +193,9 @@ const themeStyles = (theme: AppTheme) =>
       flex: 1,
       fontSize: 14,
       fontWeight: "500",
+    },
+    emptyText: {
+      color: theme.colors.muted,
     },
     linkedRow: {
       flexDirection: "row",

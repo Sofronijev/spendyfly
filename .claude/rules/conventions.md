@@ -11,6 +11,8 @@ Applies to all work in this repo.
 
 ## UI
 
+- **Text:** user-facing strings go in `app/constants/strings.ts`, grouped per feature (e.g. `linkPaymentStrings`), with functions for dynamic text. No hardcoded text in components.
+
 - Forms use what the UI shows: prefilled values come from the selected (or default) wallet, never a hidden swap such as picking a wallet by currency. Ask before adding any heuristic that overrides the visible selection.
 
 ## Workflow

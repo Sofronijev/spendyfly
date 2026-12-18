@@ -156,6 +156,17 @@ export const upcomingPaymentStrings = {
   paidElsewhere: "Paid elsewhere",
 };
 
+export const linkPaymentStrings = {
+  linkAvailable: (count: number) => `Link upcoming payment · ${count} available`,
+  pickExpenseCategory: "Pick an expense category to link a payment",
+  noneToLink: "No upcoming payments to link",
+  due: (date: string) => `Due ${date}`,
+  unlink: "Unlink",
+  categoryLocked: "Category locked while linked. Unlink to change category.",
+  currencyMismatch: (walletCurrency: string, paymentCurrency: string) =>
+    `Wallet is ${walletCurrency}, payment is ${paymentCurrency}. Enter the amount in your wallet currency — linking will mark the payment as paid.`,
+};
+
 export const floatingButtonStrings = {
   add: "Add",
 };
