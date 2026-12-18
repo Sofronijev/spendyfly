@@ -26,10 +26,10 @@
 
 <table>
   <tr>
-    <td><img src="docs/screenshots/balance.jpg" width="200" alt="Balance" /></td>
-    <td><img src="docs/screenshots/transaction.jpg" width="200" alt="New transaction" /></td>
-    <td><img src="docs/screenshots/charts.jpg" width="200" alt="Balance trend chart and upcoming payments (dark mode)" /></td>
-    <td><img src="docs/screenshots/backup.jpg" width="200" alt="Backup and restore" /></td>
+    <td><img src="docs/screenshots/overview.jpg" width="200" alt="Wallets and monthly overview" /></td>
+    <td><img src="docs/screenshots/upcoming.jpg" width="200" alt="Upcoming payments (dark mode)" /></td>
+    <td><img src="docs/screenshots/charts.jpg" width="200" alt="Spending and balance trend charts" /></td>
+    <td><img src="docs/screenshots/privacy.jpg" width="200" alt="Backup and restore" /></td>
   </tr>
 </table>
 

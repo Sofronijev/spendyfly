@@ -20,7 +20,8 @@
     "test": "cross-env TZ=Europe/Belgrade jest",
     "test:watch": "cross-env TZ=Europe/Belgrade jest --watchAll",
     "test:tz": "cross-env TZ=America/New_York jest --testPathPatterns .tz.test.ts",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "sc": "node scripts/screenshot.mjs"
   },
   "dependencies": {
     "@gorhom/bottom-sheet": "5.2.14",
