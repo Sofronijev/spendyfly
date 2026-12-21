@@ -6,12 +6,14 @@ import StatusBadge from "components/StatusBadge";
 import { calendarDateFormat, getFormattedDate } from "modules/timeAndDate";
 import { AppTheme, useThemedStyles } from "app/theme/useThemedStyles";
 import { UpcomingPaymentInstanceRow } from "app/queries/upcomingPayments";
-import { formatPaymentAmount } from "../../modules/formatPaymentAmount";
+import { formatPaymentAmount, getInstanceAmount } from "../../modules/formatPaymentAmount";
 import { upcomingPaymentStrings } from "constants/strings";
+import { useLeftHandedMode } from "app/context/LeftHandedMode/LeftHandedModeContext";
 
 type Props = {
   row: UpcomingPaymentInstanceRow;
   isMissed: boolean;
+  estimatedAmount: number | null;
   paymentCurrency: string;
   decimal: string;
   delimiter: string;
@@ -28,13 +30,14 @@ const statusMeta: Record<
   paid: { label: "Paid", tone: "success" },
   paidOther: { label: upcomingPaymentStrings.paidElsewhere, tone: "success" },
   missed: { label: "Missed", tone: "danger" },
-  canceled: { label: "Canceled", tone: "muted" },
+  canceled: { label: upcomingPaymentStrings.skipped, tone: "muted" },
   pending: null,
 };
 
 const InstanceRow: React.FC<Props> = ({
   row,
   isMissed,
+  estimatedAmount,
   paymentCurrency,
   decimal,
   delimiter,
@@ -43,9 +46,10 @@ const InstanceRow: React.FC<Props> = ({
   onRestore,
 }) => {
   const styles = useThemedStyles(themeStyles);
+  const { isLeftHanded } = useLeftHandedMode();
   const meta = isMissed ? statusMeta.missed : statusMeta[row.status];
-  const paidAmount =
-    row.transactionAmount != null ? Math.abs(row.transactionAmount) : row.expectedAmount ?? null;
+  const { amount, isEstimate } = getInstanceAmount(row, estimatedAmount);
+  const actionRowStyle = [styles.actionRow, isLeftHanded && styles.actionRowLeft];
   const canRestore = row.status === "canceled" || row.status === "paidOther";
   // When paid, show the wallet's currency (the actual money that moved).
   // When unpaid, fall back to the payment's own currency (the expected amount).
@@ -54,6 +58,8 @@ const InstanceRow: React.FC<Props> = ({
       ? row.paidCurrencySymbol || row.paidCurrencyCode || paymentCurrency
       : paymentCurrency;
 
+  const amountText = formatPaymentAmount(amount, { delimiter, decimal, currency });
+
   return (
     <View style={styles.container}>
       <View style={styles.topRow}>
@@ -61,12 +67,14 @@ const InstanceRow: React.FC<Props> = ({
           <Label style={styles.date}>{getFormattedDate(row.dueDate, calendarDateFormat)}</Label>
           {meta ? <StatusBadge label={meta.label} tone={meta.tone} /> : null}
         </View>
-        <Label style={styles.amount}>
-          {formatPaymentAmount(paidAmount, { delimiter, decimal, currency })}
-        </Label>
+        {amount != null ? (
+          <Label style={[styles.amount, isEstimate && styles.amountEstimate]}>
+            {isEstimate ? `~${amountText}` : amountText}
+          </Label>
+        ) : null}
       </View>
       {row.status === "pending" && (
-        <View style={styles.actionRow}>
+        <View style={actionRowStyle}>
           <ButtonText
             title='Pay'
             onPress={() => onPay(row.id)}
@@ -81,7 +89,7 @@ const InstanceRow: React.FC<Props> = ({
         </View>
       )}
       {canRestore && (
-        <View style={styles.actionRow}>
+        <View style={actionRowStyle}>
           <ButtonText
             title='Restore'
             onPress={() => onRestore(row.id)}
@@ -113,6 +121,9 @@ const themeStyles = (theme: AppTheme) =>
       justifyContent: "flex-end",
       gap: 20,
     },
+    actionRowLeft: {
+      justifyContent: "flex-start",
+    },
     actionText: {
       fontSize: 13,
       fontWeight: "600",
@@ -130,5 +141,9 @@ const themeStyles = (theme: AppTheme) =>
     amount: {
       fontSize: 14,
       fontWeight: "600",
+    },
+    amountEstimate: {
+      color: theme.colors.muted,
+      fontStyle: "italic",
     },
   });

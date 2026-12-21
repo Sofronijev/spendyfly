@@ -5,7 +5,9 @@ type PaidSumRow = {
   paidTotal: number | null;
 };
 
-export const computeVariableEstimates = (rows: PaidSumRow[]): Map<number, number> => {
+export type VariableEstimate = { amount: number; sampleCount: number };
+
+export const computeVariableEstimates = (rows: PaidSumRow[]): Map<number, VariableEstimate> => {
   const samples = new Map<number, number[]>();
   for (const row of rows) {
     if (row.paidTotal == null) continue;
@@ -16,10 +18,10 @@ export const computeVariableEstimates = (rows: PaidSumRow[]): Map<number, number
       existing.push(Math.abs(row.paidTotal));
     }
   }
-  const estimates = new Map<number, number>();
+  const estimates = new Map<number, VariableEstimate>();
   for (const [paymentId, amounts] of samples) {
     const sum = amounts.reduce((total, amount) => total + amount, 0);
-    estimates.set(paymentId, sum / amounts.length);
+    estimates.set(paymentId, { amount: sum / amounts.length, sampleCount: amounts.length });
   }
   return estimates;
 };

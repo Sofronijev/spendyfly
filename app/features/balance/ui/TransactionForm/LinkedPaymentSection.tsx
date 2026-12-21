@@ -86,6 +86,11 @@ const LinkedPaymentSection: React.FC<Props> = ({
   const renderInstanceRow = (row: LinkableInstanceRow) => {
     const isSelected = row.instanceId === linkedInstanceId;
     const currency = displayCurrency(row);
+    const amountLabel = formatExpectedAmount(row.expectedAmount, row.estimatedAmount, {
+      delimiter,
+      decimal,
+      currency,
+    });
     return (
       <Pressable
         key={row.instanceId}
@@ -93,8 +98,8 @@ const LinkedPaymentSection: React.FC<Props> = ({
         style={[styles.row, isSelected && styles.rowSelected]}
       >
         <InstanceIdentity row={row} styles={styles} />
-        <Label style={styles.rowAmount}>
-          {formatExpectedAmount(row.expectedAmount, { delimiter, decimal, currency })}
+        <Label style={[styles.rowAmount, amountLabel.isEstimate && styles.rowAmountEstimate]}>
+          {amountLabel.text}
         </Label>
         {isSelected && <MaterialIcons name='check' size={18} color={themeColors.primary} />}
       </Pressable>
@@ -164,9 +169,9 @@ const LinkedPaymentSection: React.FC<Props> = ({
       )}
       {expanded && grouped.length > 0 && (
         <View style={styles.list}>
-          {grouped.map(([paymentId, group]) => (
-            <View key={paymentId}>
-              <Label style={styles.groupHeader}>{group.name}</Label>
+          {grouped.map(([paymentId, group], index) => (
+            <View key={paymentId} style={index > 0 && styles.groupSeparator}>
+              {group.rows.length > 1 && <Label style={styles.groupHeader}>{group.name}</Label>}
               {group.rows.map(renderInstanceRow)}
             </View>
           ))}
@@ -211,6 +216,11 @@ const themeStyles = (theme: AppTheme) =>
       gap: 4,
       marginTop: 4,
     },
+    groupSeparator: {
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: theme.colors.border,
+      paddingTop: 4,
+    },
     groupHeader: {
       fontSize: 12,
       fontWeight: "600",
@@ -250,6 +260,10 @@ const themeStyles = (theme: AppTheme) =>
     rowAmount: {
       fontSize: 13,
       fontWeight: "600",
+    },
+    rowAmountEstimate: {
+      color: theme.colors.muted,
+      fontStyle: "italic",
     },
     unlinkText: {
       fontSize: 13,

@@ -1,7 +1,12 @@
 import { asc, eq } from "drizzle-orm";
 import { addMonths, startOfMonth } from "date-fns";
 import { db, UpcomingPaymentInstance } from "db";
-import { transactions, upcomingPaymentInstances, upcomingPayments } from "db/schema";
+import {
+  transactions,
+  upcomingPaymentInstances,
+  upcomingPayments,
+  wallet,
+} from "db/schema";
 import {
   addUpcomingPayment,
   ensureWindow,
@@ -435,6 +440,74 @@ describe("getLinkablePendingInstances", () => {
   });
 });
 
+describe("variable amount estimates", () => {
+  useTestDb();
+
+  beforeEach(() => {
+    jest.useFakeTimers({ now: new Date(2026, 11, 10, 12) });
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  const addVariableWithTwoPaid = () => {
+    const paymentId = insertUpcomingPayment({ recurrence: "monthly", firstDueDate: day(2026, 10, 15) });
+    insertPaidInstance(paymentId, insertTransaction({ amount: -100 }), day(2026, 10, 15));
+    insertPaidInstance(paymentId, insertTransaction({ amount: -50 }), day(2026, 11, 15));
+    insertPendingInstance(paymentId, day(2026, 12, 15));
+    return paymentId;
+  };
+
+  it("gives the detail screen the estimate and how many bills it comes from", async () => {
+    const paymentId = addVariableWithTwoPaid();
+
+    const payment = await getUpcomingPaymentById(paymentId);
+
+    expect(payment).toMatchObject({ estimatedAmount: 75, estimateSampleCount: 2 });
+  });
+
+  it("gives no estimate for a payment with a set amount", async () => {
+    const paymentId = insertUpcomingPayment({ amount: 30 });
+    insertPaidInstance(paymentId, insertTransaction({ amount: -100 }));
+
+    const payment = await getUpcomingPaymentById(paymentId);
+
+    expect(payment).toMatchObject({ estimatedAmount: null, estimateSampleCount: 0 });
+  });
+
+  it("estimates only from bills paid in the payment's currency", async () => {
+    db.update(wallet).set({ currencyCode: "EUR" }).where(eq(wallet.walletId, 1)).run();
+    db.update(wallet).set({ currencyCode: "RSD" }).where(eq(wallet.walletId, 2)).run();
+    const paymentId = insertUpcomingPayment({ currencyCode: "EUR", firstDueDate: day(2026, 10, 15) });
+    insertPaidInstance(paymentId, insertTransaction({ amount: -60 }), day(2026, 10, 15));
+    insertPaidInstance(paymentId, insertTransaction({ amount: -7000, wallet_id: 2 }), day(2026, 11, 15));
+
+    const payment = await getUpcomingPaymentById(paymentId);
+
+    expect(payment).toMatchObject({ estimatedAmount: 60, estimateSampleCount: 1 });
+  });
+
+  it("estimates from any wallet for a payment without a currency", async () => {
+    db.update(wallet).set({ currencyCode: "RSD" }).where(eq(wallet.walletId, 2)).run();
+    const paymentId = insertUpcomingPayment({ firstDueDate: day(2026, 10, 15) });
+    insertPaidInstance(paymentId, insertTransaction({ amount: -60 }), day(2026, 10, 15));
+    insertPaidInstance(paymentId, insertTransaction({ amount: -40, wallet_id: 2 }), day(2026, 11, 15));
+
+    const payment = await getUpcomingPaymentById(paymentId);
+
+    expect(payment).toMatchObject({ estimatedAmount: 50, estimateSampleCount: 2 });
+  });
+
+  it("estimates the linkable instances without a set amount", async () => {
+    addVariableWithTwoPaid();
+
+    const rows = await getLinkablePendingInstances(3);
+
+    expect(rows.map((row) => row.estimatedAmount)).toEqual([75]);
+  });
+});
+
 describe("Upcoming tab queries", () => {
   useTestDb();
 
@@ -607,6 +680,48 @@ describe("getAllUpcomingPayments", () => {
     expect(rows.find((row) => row.id === emptyId)).toMatchObject({
       instanceCount: 0,
       lastDueDate: null,
+    });
+  });
+  describe("completed", () => {
+    beforeEach(() => {
+      jest.useFakeTimers({ now: new Date(2026, 11, 10, 12) });
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    const addEndingPayment = () =>
+      insertUpcomingPayment({
+        recurrence: "monthly",
+        firstDueDate: day(2026, 10, 15),
+        endDate: day(2026, 12, 20),
+      });
+
+    it("is completed once the last date is paid, before the end date comes", async () => {
+      const paymentId = addEndingPayment();
+      insertPaidInstance(paymentId, insertTransaction(), day(2026, 11, 15));
+      insertPaidInstance(paymentId, insertTransaction(), day(2026, 12, 15));
+
+      const rows = await getAllUpcomingPayments();
+
+      expect(rows.find((row) => row.id === paymentId)?.completed).toBe(true);
+      expect((await getUpcomingPaymentById(paymentId))?.completed).toBe(true);
+    });
+
+    it("is not completed while the last date is missed", async () => {
+      const paymentId = addEndingPayment();
+      insertPaidInstance(paymentId, insertTransaction(), day(2026, 11, 15));
+      insertPendingInstance(paymentId, day(2026, 12, 5));
+      db.update(upcomingPayments)
+        .set({ endDate: day(2026, 12, 6) })
+        .where(eq(upcomingPayments.id, paymentId))
+        .run();
+
+      const rows = await getAllUpcomingPayments();
+
+      expect(rows.find((row) => row.id === paymentId)?.completed).toBe(false);
+      expect((await getUpcomingPaymentById(paymentId))?.completed).toBe(false);
     });
   });
 });

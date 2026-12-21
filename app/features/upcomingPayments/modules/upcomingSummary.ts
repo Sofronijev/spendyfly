@@ -25,7 +25,7 @@ export const countSummary = (rows: CountRow[]) => {
 export const formatForecast = (
   rows: ForecastRow[],
   { delimiter, decimal }: { delimiter: string; decimal: string },
-): string | null => {
+): { text: string; isEstimated: boolean } | null => {
   const totals = new Map<string, ForecastLine>();
   let variableCount = 0;
   for (const row of rows) {
@@ -47,14 +47,19 @@ export const formatForecast = (
   }
   if (totals.size === 0 && variableCount === 0) return null;
 
-  const amountText = Array.from(totals.values())
+  const lines = Array.from(totals.values());
+  const isEstimated = lines.some((line) => line.isEstimated);
+  const amountText = lines
     .map((line) => {
       const amount = formatDecimalDigits(line.total, delimiter, decimal);
       const text = line.currency ? `${amount} ${line.currency}` : amount;
       return line.isEstimated ? `~${text}` : text;
     })
     .join(" · ");
-  if (variableCount === 0) return amountText;
+  if (variableCount === 0) return { text: amountText, isEstimated };
   const variableText = upcomingPaymentStrings.variableCount(variableCount);
-  return amountText ? `${amountText} + ${variableText}` : variableText;
+  return {
+    text: amountText ? `${amountText} + ${variableText}` : variableText,
+    isEstimated,
+  };
 };

@@ -30,8 +30,11 @@ const UpcomingSummary: React.FC<Props> = ({ rows, size }) => {
     <View style={styles.container}>
       {forecast ? (
         <Label style={size === "large" ? styles.forecastLarge : styles.forecastSmall}>
-          {forecast}
+          {forecast.text}
         </Label>
+      ) : null}
+      {forecast?.isEstimated ? (
+        <Label style={styles.estimateNote}>{upcomingPaymentStrings.estimatedFromRecent}</Label>
       ) : null}
       <View style={styles.counts}>
         {counts.map((part, index) => (
@@ -60,6 +63,10 @@ const themedStyles = (theme: AppTheme) =>
     forecastSmall: {
       fontSize: 16,
       fontWeight: "bold",
+    },
+    estimateNote: {
+      fontSize: 12,
+      color: theme.colors.muted,
     },
     counts: {
       flexDirection: "row",

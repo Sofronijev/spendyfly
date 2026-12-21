@@ -4,6 +4,7 @@ import Label from "components/Label";
 import CategoryIcon from "components/CategoryIcon";
 import ButtonText from "components/ButtonText";
 import StatusBadge from "components/StatusBadge";
+import colors from "constants/colors";
 import { pressableOpacityStyle } from "modules/pressable";
 import { dueDateShortLabel } from "modules/timeAndDate";
 import { useGetNumberSeparatorQuery } from "app/queries/user";
@@ -33,13 +34,14 @@ const UpcomingPaymentRow: React.FC<Props> = ({ row, month }) => {
     name,
     dueDate,
     expectedAmount,
+    estimatedAmount,
     iconFamily,
     iconName,
     iconColor,
     staleSince,
     instanceCount,
   } = row;
-  const isVariable = expectedAmount == null;
+  const amountLabel = formatExpectedAmount(expectedAmount, estimatedAmount, { delimiter, decimal });
   const isStale = staleSince != null;
   const isMissed = !isStale && isInstanceMissed(row);
   const moreCount = instanceCount - 1;
@@ -62,21 +64,27 @@ const UpcomingPaymentRow: React.FC<Props> = ({ row, month }) => {
         <CategoryIcon color={iconColor} iconFamily={iconFamily} name={iconName} />
       </View>
       <View style={styles.descriptionContainer}>
-        <Label numberOfLines={1} style={styles.name}>
-          {name}
-        </Label>
+        <View style={styles.nameRow}>
+          <Label numberOfLines={1} style={styles.name}>
+            {name}
+          </Label>
+          {moreCount > 0 && (
+            <Label style={styles.morePill} accessibilityLabel={moreLabel}>
+              {upcomingPaymentStrings.morePill(moreCount)}
+            </Label>
+          )}
+        </View>
         <View style={styles.metaRow}>
           <Label style={styles.dueDate} numberOfLines={1}>
             {`Due ${dueDateShortLabel(dueDate)}`}
           </Label>
-          {moreCount > 0 && <Label style={styles.dueDate}>{moreLabel}</Label>}
           {isStale && <StatusBadge label={upcomingPaymentStrings.needsReview} tone='danger' />}
           {isMissed && <StatusBadge label='Missed' tone='danger' />}
         </View>
       </View>
       <View style={styles.rightColumn}>
-        <Label style={[styles.amount, isVariable && styles.amountVariable]}>
-          {formatExpectedAmount(expectedAmount, { delimiter, decimal })}
+        <Label style={[styles.amount, amountLabel.isEstimate && styles.amountVariable]}>
+          {amountLabel.text}
         </Label>
         <View style={styles.actions}>
           <ButtonText title='Pay' onPress={openPaySheet} buttonStyle={styles.actionText} />
@@ -107,10 +115,27 @@ const themedStyles = (theme: AppTheme) =>
     descriptionContainer: {
       flex: 1,
     },
+    nameRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+    },
     name: {
       fontSize: 15,
       fontWeight: "bold",
       flexShrink: 1,
+    },
+    morePill: {
+      fontSize: 11,
+      fontWeight: "700",
+      color: colors.white,
+      backgroundColor: theme.colors.primary,
+      borderRadius: 9,
+      minWidth: 18,
+      paddingHorizontal: 6,
+      paddingVertical: 1,
+      overflow: "hidden",
+      textAlign: "center",
     },
     metaRow: {
       flexDirection: "row",

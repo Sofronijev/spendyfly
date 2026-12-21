@@ -31,9 +31,12 @@ import {
 import { addMonths, format, startOfMonth } from "date-fns";
 import {
   getTodayIsoThreshold,
-  isCompleted,
+  isScheduleFinished,
 } from "app/features/upcomingPayments/modules/upcomingPaymentStatus";
-import { computeVariableEstimates } from "app/features/upcomingPayments/modules/estimateVariableAmounts";
+import {
+  computeVariableEstimates,
+  VariableEstimate,
+} from "app/features/upcomingPayments/modules/estimateVariableAmounts";
 import { pickLinkableInstances } from "app/features/upcomingPayments/modules/pickLinkableInstances";
 import { groupInstancesByPayment } from "app/features/upcomingPayments/modules/groupInstancesByPayment";
 import { hasScheduleChanged } from "app/features/upcomingPayments/modules/scheduleChange";
@@ -192,6 +195,38 @@ const canceledCountSql = sql<number>`COUNT(CASE WHEN ${upcomingPaymentInstances.
   Number,
 );
 
+// Averages the latest paid instances in the payment's currency, for payments without a set amount
+const getVariableEstimates = async (paymentIds: number[]) => {
+  if (paymentIds.length === 0) return new Map<number, VariableEstimate>();
+  const paidRows = await db
+    .select({
+      upcomingPaymentId: upcomingPaymentInstances.upcomingPaymentId,
+      paidTotal: sql<number | null>`SUM(${transactions.amount})`,
+    })
+    .from(upcomingPaymentInstances)
+    .leftJoin(
+      upcomingPaymentContributions,
+      eq(upcomingPaymentContributions.instanceId, upcomingPaymentInstances.id),
+    )
+    .leftJoin(transactions, eq(transactions.id, upcomingPaymentContributions.transactionId))
+    .innerJoin(
+      upcomingPayments,
+      eq(upcomingPayments.id, upcomingPaymentInstances.upcomingPaymentId),
+    )
+    .leftJoin(wallet, eq(wallet.walletId, transactions.wallet_id))
+    .where(
+      and(
+        inArray(upcomingPaymentInstances.upcomingPaymentId, paymentIds),
+        eq(upcomingPaymentInstances.status, "paid"),
+        // No exchange rates: bills paid from a wallet in another currency can't be averaged in
+        sql`(COALESCE(${upcomingPayments.currencyCode}, '') = '' OR ${wallet.currencyCode} = ${upcomingPayments.currencyCode})`,
+      ),
+    )
+    .groupBy(upcomingPaymentInstances.id)
+    .orderBy(desc(upcomingPaymentInstances.dueDate));
+  return computeVariableEstimates(paidRows);
+};
+
 export const getUpcomingPaymentById = async (id: number) => {
   const todayIso = getTodayIsoThreshold();
   const [row] = await db
@@ -211,6 +246,7 @@ export const getUpcomingPaymentById = async (id: number) => {
         sql<number>`COUNT(CASE WHEN ${upcomingPaymentInstances.status} = 'pending' AND ${upcomingPaymentInstances.dueDate} >= ${todayIso} THEN 1 END)`.mapWith(
           Number,
         ),
+      lastDueDate: sql<string | null>`MAX(${upcomingPaymentInstances.dueDate})`,
     })
     .from(upcomingPayments)
     .innerJoin(categories, eq(categories.id, upcomingPayments.categoryId))
@@ -223,7 +259,19 @@ export const getUpcomingPaymentById = async (id: number) => {
 
   if (!row) return null;
   const historyCount = row.paidCount + row.missedCount + row.canceledCount;
-  return { ...row, historyCount };
+  const estimate =
+    row.amount == null ? (await getVariableEstimates([row.id])).get(row.id) : undefined;
+  return {
+    ...row,
+    historyCount,
+    // pendingCount above leaves out missed instances, which are still unsettled
+    completed: isScheduleFinished(row, {
+      pendingCount: row.pendingCount + row.missedCount,
+      lastDueDate: row.lastDueDate,
+    }),
+    estimatedAmount: estimate?.amount ?? null,
+    estimateSampleCount: estimate?.sampleCount ?? 0,
+  };
 };
 
 export const updateUpcomingPayment = async (
@@ -652,7 +700,14 @@ export const getLinkablePendingInstances = async (
     .where(whereClause)
     .orderBy(asc(upcomingPaymentInstances.dueDate));
 
-  return pickLinkableInstances(rows, getTodayIsoThreshold(), includeInstanceId);
+  const linkable = pickLinkableInstances(rows, getTodayIsoThreshold(), includeInstanceId);
+  const estimates = await getVariableEstimates(
+    linkable.filter((row) => row.expectedAmount == null).map((row) => row.upcomingPaymentId),
+  );
+  return linkable.map((row) => ({
+    ...row,
+    estimatedAmount: estimates.get(row.upcomingPaymentId)?.amount ?? null,
+  }));
 };
 
 export const getThisMonthInstances = () =>
@@ -716,37 +771,13 @@ const getPendingInstances = async (...filters: SQL[]) => {
     )
     .orderBy(asc(upcomingPaymentInstances.dueDate));
 
-  const variableIds = rows
-    .filter((row) => row.expectedAmount == null)
-    .map((row) => row.upcomingPaymentId);
-
-  let estimates = new Map<number, number>();
-  if (variableIds.length > 0) {
-    const paidRows = await db
-      .select({
-        upcomingPaymentId: upcomingPaymentInstances.upcomingPaymentId,
-        paidTotal: sql<number | null>`SUM(${transactions.amount})`,
-      })
-      .from(upcomingPaymentInstances)
-      .leftJoin(
-        upcomingPaymentContributions,
-        eq(upcomingPaymentContributions.instanceId, upcomingPaymentInstances.id),
-      )
-      .leftJoin(transactions, eq(transactions.id, upcomingPaymentContributions.transactionId))
-      .where(
-        and(
-          inArray(upcomingPaymentInstances.upcomingPaymentId, variableIds),
-          eq(upcomingPaymentInstances.status, "paid"),
-        ),
-      )
-      .groupBy(upcomingPaymentInstances.id)
-      .orderBy(desc(upcomingPaymentInstances.dueDate));
-    estimates = computeVariableEstimates(paidRows);
-  }
+  const estimates = await getVariableEstimates(
+    rows.filter((row) => row.expectedAmount == null).map((row) => row.upcomingPaymentId),
+  );
 
   return rows.map((row) => ({
     ...row,
-    estimatedAmount: estimates.get(row.upcomingPaymentId) ?? null,
+    estimatedAmount: estimates.get(row.upcomingPaymentId)?.amount ?? null,
   }));
 };
 
@@ -781,6 +812,6 @@ export const getAllUpcomingPayments = async () => {
 
   return rows.map((row) => ({
     ...row,
-    completed: isCompleted(row, todayIso),
+    completed: isScheduleFinished(row, row),
   }));
 };

@@ -116,6 +116,8 @@ export const useSetCurrencyMutation = () => {
     onSuccess: () => {
       clientQuery.invalidateQueries({ queryKey: [queryKeys.wallets] });
       clientQuery.invalidateQueries({ queryKey: [queryKeys.selectedWallet] });
+      // Estimates and paid amounts in Upcoming depend on wallet currencies
+      invalidateUpcomingPayments(clientQuery);
     },
   });
 

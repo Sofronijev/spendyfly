@@ -33,15 +33,17 @@ import {
   useRestoreUpcomingPaymentMutation,
 } from "app/queries/upcomingPayments";
 import { AppTheme, useColors, useThemedStyles } from "app/theme/useThemedStyles";
-import { isInstanceMissed } from "../modules/upcomingPaymentStatus";
+import { getScheduleEndMessage, isInstanceMissed } from "../modules/upcomingPaymentStatus";
 import { getRecurrenceLabel } from "../modules/recurrenceLabel";
 import { splitDetailInstances } from "../modules/splitDetailInstances";
 import { formatExpectedAmount } from "../modules/formatPaymentAmount";
+import { formatPaidTotal } from "../modules/paidTotal";
 import StatusBadge from "components/StatusBadge";
 import InstanceRow from "./details/InstanceRow";
 import { useSkipInstanceSheet } from "./useSkipInstanceSheet";
 
 const UPCOMING_PREVIEW_COUNT = 5;
+const HISTORY_PREVIEW_COUNT = 3;
 
 type Props = {
   navigation: StackNavigationProp<AppStackParamList>;
@@ -75,6 +77,11 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
     ? upcomingRows
     : upcomingRows.slice(0, UPCOMING_PREVIEW_COUNT);
   const hiddenUpcomingCount = upcomingRows.length - visibleUpcoming.length;
+  const [showAllHistory, setShowAllHistory] = useState(false);
+  const visibleHistory = showAllHistory
+    ? historyRows
+    : historyRows.slice(0, HISTORY_PREVIEW_COUNT);
+  const isHistoryTrimmed = visibleHistory.length < historyRows.length;
   const isNextMissed = nextPending ? isInstanceMissed(nextPending) : false;
 
   const onEdit = useCallback(() => navigation.navigate("UpcomingPayment", { id }), [navigation, id]);
@@ -168,7 +175,6 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
     return <AppActivityIndicator hideScreen isLoading={paymentLoading} />;
   }
 
-  const isVariable = payment.amount == null;
   const currency = payment.currencySymbol || payment.currencyCode || "";
   const categoryIcon = getCategoryIcon({
     iconFamily: payment.iconFamily,
@@ -179,14 +185,32 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
 
   const scheduleParts = [
     getRecurrenceLabel(payment.recurrence, payment.customIntervalValue, payment.customIntervalUnit),
-    payment.endDate ? `until ${getFormattedDate(payment.endDate, calendarDateFormat)}` : null,
+    payment.endDate
+      ? upcomingPaymentStrings.until(getFormattedDate(payment.endDate, calendarDateFormat))
+      : null,
   ].filter(Boolean);
+  const amountLabel = formatExpectedAmount(payment.amount, payment.estimatedAmount, {
+    delimiter,
+    decimal,
+    currency,
+  });
+  const endMessage =
+    !nextPending && payment.completed ? getScheduleEndMessage(payment.paidCount) : null;
+  const paidTotal = formatPaidTotal(instances, currency, { delimiter, decimal });
+  const nextAmountLabel = nextPending
+    ? formatExpectedAmount(nextPending.expectedAmount, payment.estimatedAmount, {
+        delimiter,
+        decimal,
+        currency,
+      })
+    : null;
 
   const renderInstance = (row: UpcomingPaymentInstanceRow) => (
     <ShadowBoxView key={row.id}>
       <InstanceRow
         row={row}
         isMissed={isInstanceMissed(row)}
+        estimatedAmount={payment.estimatedAmount}
         paymentCurrency={currency}
         decimal={decimal}
         delimiter={delimiter}
@@ -215,8 +239,23 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
             </View>
             <Label style={styles.category}>{payment.categoryName}</Label>
           </View>
-          <Label style={[styles.amount, isVariable && styles.amountVariable]}>
-            {formatExpectedAmount(payment.amount, { delimiter, decimal, currency })}
+          <View style={styles.amountColumn}>
+            <Label style={[styles.amount, amountLabel.isEstimate && styles.amountVariable]}>
+              {amountLabel.text}
+            </Label>
+            {payment.estimatedAmount != null ? (
+              <Label style={styles.estimateBasis}>
+                {upcomingPaymentStrings.estimateBasis(payment.estimateSampleCount)}
+              </Label>
+            ) : null}
+          </View>
+        </View>
+        <View style={styles.schedule}>
+          <Label style={styles.scheduleText}>{scheduleParts.join(" · ")}</Label>
+          <Label style={styles.scheduleText}>
+            {upcomingPaymentStrings.starts(
+              getFormattedDate(payment.firstDueDate, calendarDateFormat),
+            )}
           </Label>
         </View>
         {payment.description ? (
@@ -275,12 +314,10 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
                       {relativeDaysLabel(nextPending.dueDate)}
                     </Label>
                   </View>
-                  <Label style={styles.nextAmount}>
-                    {formatExpectedAmount(nextPending.expectedAmount, {
-                      delimiter,
-                      decimal,
-                      currency,
-                    })}
+                  <Label
+                    style={[styles.nextAmount, nextAmountLabel?.isEstimate && styles.amountVariable]}
+                  >
+                    {nextAmountLabel?.text}
                   </Label>
                 </View>
                 <View style={styles.actionRow}>
@@ -300,8 +337,13 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
                   />
                 </View>
               </>
+            ) : endMessage ? (
+              <View style={styles.finished}>
+                <Label style={styles.finishedTitle}>{endMessage.title}</Label>
+                <Label style={styles.finishedSubtitle}>{endMessage.subtitle}</Label>
+              </View>
             ) : (
-              <Label style={styles.mutedText}>No pending payment.</Label>
+              <Label style={styles.mutedText}>{upcomingPaymentStrings.noPendingPayment}</Label>
             )}
           </ShadowBoxView>
         </>
@@ -322,21 +364,15 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
         </>
       ) : null}
 
-      <Label style={styles.sectionHeader}>Schedule</Label>
-      <ShadowBoxView style={styles.section}>
-        <View style={styles.scheduleRow}>
-          <Label style={styles.meta}>Repeats</Label>
-          <Label style={styles.metaValue}>{scheduleParts.join(" · ")}</Label>
-        </View>
-        <View style={styles.scheduleRow}>
-          <Label style={styles.meta}>Starts</Label>
-          <Label style={styles.metaValue}>
-            {getFormattedDate(payment.firstDueDate, calendarDateFormat)}
-          </Label>
-        </View>
-      </ShadowBoxView>
-
       <Label style={styles.sectionHeader}>History</Label>
+      {paidTotal ? (
+        <Label style={styles.paidTotal}>
+          {paidTotal.total}
+          {paidTotal.elsewhere ? (
+            <Label style={styles.paidElsewhere}>{` · ${paidTotal.elsewhere}`}</Label>
+          ) : null}
+        </Label>
+      ) : null}
     </>
   );
 
@@ -345,7 +381,7 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
       <MaterialIcons name='history' size={28} color={themeColors.muted} />
       <Label style={styles.emptyTitle}>No history yet</Label>
       <Label style={styles.emptySubtitle}>
-        Paid, missed, and canceled instances will appear here.
+        {upcomingPaymentStrings.historyEmptySubtitle}
       </Label>
     </View>
   );
@@ -355,11 +391,19 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
       <FlatList
         style={styles.container}
         contentContainerStyle={styles.content}
-        data={historyRows}
+        data={visibleHistory}
         keyExtractor={(row) => row.id.toString()}
         renderItem={({ item }) => renderInstance(item)}
         ListHeaderComponent={header}
         ListEmptyComponent={empty}
+        ListFooterComponent={
+          isHistoryTrimmed ? (
+            <ButtonText
+              title={upcomingPaymentStrings.showAll(historyRows.length)}
+              onPress={() => setShowAllHistory(true)}
+            />
+          ) : undefined
+        }
       />
       <AppActivityIndicator
         hideScreen
@@ -448,9 +492,17 @@ const themeStyles = (theme: AppTheme) =>
       fontSize: 16,
       fontWeight: "bold",
     },
+    amountColumn: {
+      alignItems: "flex-end",
+    },
     amountVariable: {
       color: theme.colors.muted,
       fontStyle: "italic",
+    },
+    estimateBasis: {
+      fontSize: 11,
+      color: theme.colors.muted,
+      marginTop: 2,
     },
     description: {
       fontSize: 13,
@@ -514,21 +566,37 @@ const themeStyles = (theme: AppTheme) =>
       color: theme.colors.muted,
       fontStyle: "italic",
     },
-    scheduleRow: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "flex-start",
-      gap: 12,
+    schedule: {
+      paddingLeft: 56,
+      gap: 2,
     },
-    meta: {
+    scheduleText: {
       fontSize: 13,
       color: theme.colors.muted,
     },
-    metaValue: {
+    paidTotal: {
+      fontSize: 14,
+      fontWeight: "600",
+      marginBottom: 4,
+    },
+    paidElsewhere: {
       fontSize: 13,
-      fontWeight: "500",
-      flexShrink: 1,
-      textAlign: "right",
+      fontWeight: "400",
+      color: theme.colors.muted,
+    },
+    finished: {
+      alignItems: "center",
+      gap: 4,
+      paddingVertical: 4,
+    },
+    finishedTitle: {
+      fontSize: 16,
+      fontWeight: "600",
+    },
+    finishedSubtitle: {
+      fontSize: 13,
+      color: theme.colors.muted,
+      textAlign: "center",
     },
     emptyCard: {
       padding: 20,

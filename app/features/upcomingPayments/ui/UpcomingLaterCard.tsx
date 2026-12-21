@@ -25,35 +25,41 @@ const UpcomingLaterCard: React.FC<Props> = ({ rows }) => {
   return (
     <ShadowBoxView style={styles.container}>
       <Label style={styles.title}>{upcomingPaymentStrings.later}</Label>
-      {rows.map((row) => (
-        <Pressable
-          key={row.id}
-          style={pressableOpacityStyle(styles.row)}
-          onPress={() =>
-            navigation.navigate("UpcomingPaymentDetails", { id: row.upcomingPaymentId })
-          }
-        >
-          <View style={styles.icon}>
-            <CategoryIcon color={row.iconColor} iconFamily={row.iconFamily} name={row.iconName} />
-          </View>
-          <View style={styles.text}>
-            <Label numberOfLines={1} style={styles.name}>
-              {row.name}
-            </Label>
-            <View style={styles.metaRow}>
-              <Label style={styles.dueDate}>
-                {getFormattedDate(row.dueDate, calendarDateFormat)}
-              </Label>
-              {row.staleSince != null && (
-                <StatusBadge label={upcomingPaymentStrings.needsReview} tone='danger' />
-              )}
+      {rows.map((row) => {
+        const amountLabel = formatExpectedAmount(row.expectedAmount, row.estimatedAmount, {
+          delimiter,
+          decimal,
+        });
+        return (
+          <Pressable
+            key={row.id}
+            style={pressableOpacityStyle(styles.row)}
+            onPress={() =>
+              navigation.navigate("UpcomingPaymentDetails", { id: row.upcomingPaymentId })
+            }
+          >
+            <View style={styles.icon}>
+              <CategoryIcon color={row.iconColor} iconFamily={row.iconFamily} name={row.iconName} />
             </View>
-          </View>
-          <Label style={[styles.amount, row.expectedAmount == null && styles.amountVariable]}>
-            {formatExpectedAmount(row.expectedAmount, { delimiter, decimal })}
-          </Label>
-        </Pressable>
-      ))}
+            <View style={styles.text}>
+              <Label numberOfLines={1} style={styles.name}>
+                {row.name}
+              </Label>
+              <View style={styles.metaRow}>
+                <Label style={styles.dueDate}>
+                  {getFormattedDate(row.dueDate, calendarDateFormat)}
+                </Label>
+                {row.staleSince != null && (
+                  <StatusBadge label={upcomingPaymentStrings.needsReview} tone='danger' />
+                )}
+              </View>
+            </View>
+            <Label style={[styles.amount, amountLabel.isEstimate && styles.amountVariable]}>
+              {amountLabel.text}
+            </Label>
+          </Pressable>
+        );
+      })}
     </ShadowBoxView>
   );
 };

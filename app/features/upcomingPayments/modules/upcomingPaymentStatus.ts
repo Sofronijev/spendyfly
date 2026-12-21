@@ -1,5 +1,7 @@
 import { isToday, parseISO, startOfDay } from "date-fns";
 import { formatIsoDate } from "modules/timeAndDate";
+import { upcomingPaymentStrings } from "constants/strings";
+import { getNextDueDate } from "app/modules/upcomingPayments/upcomingPaymentRecurrence";
 
 export const getTodayIsoThreshold = () => formatIsoDate(startOfDay(new Date()));
 
@@ -15,7 +17,23 @@ export const isInstanceMissed = ({ status, dueDate }: MissedInput) =>
 export const isInstanceDueToday = ({ status, dueDate }: MissedInput) =>
   status === "pending" && isToday(parseISO(dueDate));
 
-export const isCompleted = (
-  row: { endDate: string | null; pendingCount: number },
-  todayIso: string,
-): boolean => row.endDate != null && row.endDate <= todayIso && row.pendingCount === 0;
+type ScheduleRule = Parameters<typeof getNextDueDate>[0];
+
+// Finished as soon as the last date is settled, even before the end date itself
+export const isScheduleFinished = (
+  rule: ScheduleRule,
+  { pendingCount, lastDueDate }: { pendingCount: number; lastDueDate: string | null },
+): boolean =>
+  pendingCount === 0 && lastDueDate != null && getNextDueDate(rule, lastDueDate) == null;
+
+// paidCount includes paid elsewhere; a schedule that was only skipped gets no celebration
+export const getScheduleEndMessage = (paidCount: number) =>
+  paidCount > 0
+    ? {
+        title: upcomingPaymentStrings.allPaidOff,
+        subtitle: upcomingPaymentStrings.allPaidOffSubtitle,
+      }
+    : {
+        title: upcomingPaymentStrings.scheduleEnded,
+        subtitle: upcomingPaymentStrings.scheduleEndedSubtitle,
+      };

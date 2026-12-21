@@ -1,8 +1,9 @@
 import {
   getTodayIsoThreshold,
-  isCompleted,
+  getScheduleEndMessage,
   isInstanceDueToday,
   isInstanceMissed,
+  isScheduleFinished,
 } from "app/features/upcomingPayments/modules/upcomingPaymentStatus";
 
 afterEach(() => {
@@ -52,20 +53,43 @@ describe("isInstanceDueToday", () => {
   });
 });
 
-describe("isCompleted", () => {
-  const today = "2026-12-07T00:00:00+01:00";
+describe("isScheduleFinished", () => {
+  const monthly: Parameters<typeof isScheduleFinished>[0] = {
+    recurrence: "monthly",
+    customIntervalValue: null,
+    customIntervalUnit: null,
+    firstDueDate: "2026-01-15T12:00:00+01:00",
+    endDate: "2026-03-20T00:00:00+01:00",
+  };
+  const lastDueDate = "2026-03-15T12:00:00+01:00";
 
-  it("is completed once the end date has come and nothing is left to pay", () => {
-    expect(isCompleted({ endDate: "2026-12-07T00:00:00+01:00", pendingCount: 0 }, today)).toBe(true);
-    expect(isCompleted({ endDate: "2026-06-01T00:00:00+02:00", pendingCount: 0 }, today)).toBe(true);
+  it("is finished as soon as the last date before the end date is settled", () => {
+    expect(isScheduleFinished(monthly, { pendingCount: 0, lastDueDate })).toBe(true);
   });
 
-  it("is not completed while a payment is still pending", () => {
-    expect(isCompleted({ endDate: "2026-06-01T00:00:00+02:00", pendingCount: 1 }, today)).toBe(false);
+  it("is not finished while a date is left before the end date", () => {
+    const summary = { pendingCount: 0, lastDueDate: "2026-02-15T12:00:00+01:00" };
+    expect(isScheduleFinished(monthly, summary)).toBe(false);
+    expect(isScheduleFinished({ ...monthly, endDate: null }, summary)).toBe(false);
   });
 
-  it("is not completed before the end date or without one", () => {
-    expect(isCompleted({ endDate: "2026-12-08T00:00:00+01:00", pendingCount: 0 }, today)).toBe(false);
-    expect(isCompleted({ endDate: null, pendingCount: 0 }, today)).toBe(false);
+  it("is not finished while an instance is pending", () => {
+    expect(isScheduleFinished(monthly, { pendingCount: 1, lastDueDate })).toBe(false);
+  });
+
+  it("is finished once a one-off payment is settled", () => {
+    const oneOff: typeof monthly = { ...monthly, recurrence: "none", endDate: null };
+    expect(isScheduleFinished(oneOff, { pendingCount: 0, lastDueDate })).toBe(true);
+    expect(isScheduleFinished(oneOff, { pendingCount: 0, lastDueDate: null })).toBe(false);
+  });
+});
+
+describe("getScheduleEndMessage", () => {
+  it("celebrates only when something was paid", () => {
+    expect(getScheduleEndMessage(2).title).toBe("All paid off!");
+  });
+
+  it("stays neutral when every payment was skipped", () => {
+    expect(getScheduleEndMessage(0).title).toBe("Schedule ended");
   });
 });

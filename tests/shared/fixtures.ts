@@ -148,6 +148,7 @@ export const makeLinkableInstanceRow = (
   paymentName: "Payment",
   dueDate: "2026-01-01T12:00:00+01:00",
   expectedAmount: null,
+  estimatedAmount: null,
   iconFamily: "FontAwesome",
   iconName: "question",
   iconColor: "#000000",
@@ -185,5 +186,9 @@ export const makeUpcomingPaymentDetail = (
   canceledCount: 0,
   pendingCount: 0,
   historyCount: 0,
+  lastDueDate: null,
+  completed: false,
+  estimatedAmount: null,
+  estimateSampleCount: 0,
   ...extra,
 });

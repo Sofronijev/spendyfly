@@ -54,7 +54,7 @@ describe("formatForecast", () => {
       ],
       separators,
     );
-    expect(text).toBe("1.250,50 € · 20,00 $");
+    expect(text).toEqual({ text: "1.250,50 € · 20,00 $", isEstimated: false });
   });
 
   it("marks a currency as estimated when any of its amounts is estimated", () => {
@@ -66,7 +66,7 @@ describe("formatForecast", () => {
       ],
       separators,
     );
-    expect(text).toBe("~140,00 € · 10,00 $");
+    expect(text).toEqual({ text: "~140,00 € · 10,00 $", isEstimated: true });
   });
 
   it("falls back to the currency code, then to no currency", () => {
@@ -77,7 +77,7 @@ describe("formatForecast", () => {
       ],
       separators,
     );
-    expect(text).toBe("5,00 RSD · 7,00");
+    expect(text?.text).toBe("5,00 RSD · 7,00");
   });
 
   it("leaves out payments that need review", () => {
@@ -92,7 +92,7 @@ describe("formatForecast", () => {
       ],
       separators,
     );
-    expect(text).toBe("30,00 €");
+    expect(text?.text).toBe("30,00 €");
   });
 
   it("counts variable payments with no estimate", () => {
@@ -105,7 +105,7 @@ describe("formatForecast", () => {
         ],
         separators,
       ),
-    ).toBe("30,00 € + 2 variable");
-    expect(formatForecast([makeUpcomingMonthRow()], separators)).toBe("1 variable");
+    ).toEqual({ text: "30,00 € + 2 TBD", isEstimated: false });
+    expect(formatForecast([makeUpcomingMonthRow()], separators)?.text).toBe("1 TBD");
   });
 });
