@@ -254,7 +254,7 @@ const UpcomingPaymentForm: React.FC<Props> = ({ navigation, route }) => {
       <View style={styles.inputsContainer}>
         <View style={styles.input}>
           <StyledLabelInput
-            placeholder='Name (e.g. Rent, Netflix)'
+            placeholder={upcomingPaymentStrings.namePlaceholder}
             maxLength={255}
             value={values.name}
             onChangeText={handleChange("name")}
@@ -284,19 +284,17 @@ const UpcomingPaymentForm: React.FC<Props> = ({ navigation, route }) => {
                   >
                     {values.currencyCode
                       ? values.currencySymbol || values.currencyCode
-                      : "Currency"}
+                      : upcomingPaymentStrings.currencyPlaceholder}
                   </Label>
                 </Pressable>
               </ShadowBoxView>
             </View>
           )}
         </View>
-        <Label style={styles.amountHelper}>
-          Leave empty to enter the amount when each payment is due
-        </Label>
+        <Label style={styles.amountHelper}>{upcomingPaymentStrings.amountHelper}</Label>
         <View style={styles.horizontalInset}>
           {isLocked && hasMultipleCurrencies && (
-            <InlineNoticeBox text='Currency is locked because this payment has recorded history. Changing it would mix currencies across paid transactions.' />
+            <InlineNoticeBox text={upcomingPaymentStrings.currencyLocked} />
           )}
           {hasMultipleCurrencies && (
             <InputErrorLabel text={errors.currencyCode} isVisible={!!errors.currencyCode} />
@@ -307,7 +305,7 @@ const UpcomingPaymentForm: React.FC<Props> = ({ navigation, route }) => {
           <Pressable onPress={showCategoriesSheet} style={pressableOpacityStyle(styles.flexRow)}>
             <View style={styles.icon}>{getCategoryInputIcon}</View>
             <Label style={[styles.label, !values.category?.name && styles.placeHolder]}>
-              {values.category?.name ?? "Select category"}
+              {values.category?.name ?? upcomingPaymentStrings.selectCategory}
             </Label>
           </Pressable>
           {values.category?.id && (
@@ -325,7 +323,7 @@ const UpcomingPaymentForm: React.FC<Props> = ({ navigation, route }) => {
           <InputErrorLabel text={errors.type} isVisible={!!errors.type} />
         </View>
         <StyledLabelInput
-          placeholder='Note (optional)'
+          placeholder={upcomingPaymentStrings.notePlaceholder}
           style={styles.input}
           maxLength={300}
           value={values.description}
@@ -355,7 +353,7 @@ const UpcomingPaymentForm: React.FC<Props> = ({ navigation, route }) => {
           </View>
         </View>
         <View style={styles.input}>
-          <Label style={styles.heading}>Start date</Label>
+          <Label style={styles.heading}>{upcomingPaymentStrings.startDate}</Label>
           {isLocked ? (
             <View style={styles.lockedDate}>
               <MaterialIcons name='lock-outline' size={18} color={primary} />
@@ -371,7 +369,7 @@ const UpcomingPaymentForm: React.FC<Props> = ({ navigation, route }) => {
             />
           )}
           {isLocked && (
-            <InlineNoticeBox text='Start date is locked because this payment has recorded history. It anchors the recurrence — changing it would invalidate past due dates.' />
+            <InlineNoticeBox text={upcomingPaymentStrings.startDateLocked} />
           )}
         </View>
         {values.recurrence !== "none" && (
@@ -384,7 +382,7 @@ const UpcomingPaymentForm: React.FC<Props> = ({ navigation, route }) => {
             <InputErrorLabel text={errors.endDate} isVisible={!!errors.endDate} />
           </View>
         )}
-        <CustomButton title='Save' onPress={onSubmit} style={styles.button} />
+        <CustomButton title={upcomingPaymentStrings.save} onPress={onSubmit} style={styles.button} />
       </View>
       <AppActivityIndicator hideScreen isLoading={isSubmitting} />
     </ScrollView>

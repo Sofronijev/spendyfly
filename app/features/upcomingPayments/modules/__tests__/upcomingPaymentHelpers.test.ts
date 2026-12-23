@@ -65,7 +65,7 @@ describe("formatExpectedAmount", () => {
   });
 
   it("says the amount varies when there is nothing to estimate from", () => {
-    expect(formatExpectedAmount(null, null, opts)).toEqual({ text: "TBD", isEstimate: true });
+    expect(formatExpectedAmount(null, null, opts)).toEqual({ text: "Unknown", isEstimate: true });
   });
 });
 

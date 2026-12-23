@@ -112,7 +112,6 @@ const themedStyles = (theme: AppTheme) =>
       paddingHorizontal: 10,
     },
     amountVariable: {
-      color: theme.colors.muted,
-      fontStyle: "italic",
+      color: theme.colors.grey,
     },
   });

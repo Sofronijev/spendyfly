@@ -157,9 +157,7 @@ const themedStyles = (theme: AppTheme) =>
       fontWeight: "bold",
     },
     amountVariable: {
-      color: theme.colors.muted,
-      fontStyle: "italic",
-      paddingRight: 2,
+      color: theme.colors.grey,
     },
     actions: {
       flexDirection: "row",

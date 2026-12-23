@@ -143,7 +143,6 @@ const themeStyles = (theme: AppTheme) =>
       fontWeight: "600",
     },
     amountEstimate: {
-      color: theme.colors.muted,
-      fontStyle: "italic",
+      color: theme.colors.grey,
     },
   });

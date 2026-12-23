@@ -496,8 +496,7 @@ const themeStyles = (theme: AppTheme) =>
       alignItems: "flex-end",
     },
     amountVariable: {
-      color: theme.colors.muted,
-      fontStyle: "italic",
+      color: theme.colors.grey,
     },
     estimateBasis: {
       fontSize: 11,

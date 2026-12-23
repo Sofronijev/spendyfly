@@ -105,7 +105,7 @@ describe("formatForecast", () => {
         ],
         separators,
       ),
-    ).toEqual({ text: "30,00 € + 2 TBD", isEstimated: false });
-    expect(formatForecast([makeUpcomingMonthRow()], separators)?.text).toBe("1 TBD");
+    ).toEqual({ text: "30,00 € + 2 unknown", isEstimated: false });
+    expect(formatForecast([makeUpcomingMonthRow()], separators)?.text).toBe("1 unknown");
   });
 });

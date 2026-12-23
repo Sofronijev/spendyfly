@@ -262,8 +262,7 @@ const themeStyles = (theme: AppTheme) =>
       fontWeight: "600",
     },
     rowAmountEstimate: {
-      color: theme.colors.muted,
-      fontStyle: "italic",
+      color: theme.colors.grey,
     },
     unlinkText: {
       fontSize: 13,
