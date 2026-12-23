@@ -38,11 +38,11 @@ Always build or publish from a **committed and pushed** state, and tag that exac
    ```bash
    yarn ota_prod -m "1.1.2-cp1: short description"
    ```
-5. Tag and release. Don't tick "pre-release"; it's live.
+5. Tag and release. Don't tick "pre-release"; it's live. Don't put "OTA" in the tag message or release title, the `-cp` label already says it.
    ```bash
-   git tag -a v1.1.2-cp1 -m "OTA: short description"
+   git tag -a v1.1.2-cp1 -m "Short description"
    git push origin v1.1.2-cp1
-   gh release create v1.1.2-cp1 --title "1.1.2-cp1 (OTA)" --notes "What changed"
+   gh release create v1.1.2-cp1 --title "1.1.2-cp1" --notes "What changed"
    ```
 
 ## If an OTA breaks something
