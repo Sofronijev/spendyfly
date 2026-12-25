@@ -1,31 +1,21 @@
 import { CUSTOM_INTERVAL_UNIT_VALUES, RECURRENCE_VALUES } from "db/schema";
+import { recurrenceStrings } from "constants/strings";
 import { CustomIntervalUnit, Recurrence } from "./types";
 
-const RECURRENCE_LABEL_OVERRIDES: Partial<Record<Recurrence, string>> = {
-  none: "One-time",
-};
-
-const UNIT_LABEL_OVERRIDES: Partial<Record<CustomIntervalUnit, string>> = {
-  day: "Days",
-  week: "Weeks",
-  month: "Months",
-};
-
-const titleCase = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
-
 export const RECURRENCE_OPTIONS: { value: Recurrence; label: string }[] = RECURRENCE_VALUES.map(
-  (value) => ({ value, label: RECURRENCE_LABEL_OVERRIDES[value] ?? titleCase(value) }),
+  (value) => ({ value, label: recurrenceStrings.recurrence[value] }),
 );
 
-export const UNIT_OPTIONS: { value: CustomIntervalUnit; label: string }[] =
+export const getUnitOptions = (
+  customValue: number | null,
+): { value: CustomIntervalUnit; label: string }[] =>
   CUSTOM_INTERVAL_UNIT_VALUES.map((value) => ({
     value,
-    label: UNIT_LABEL_OVERRIDES[value] ?? titleCase(value),
+    label: recurrenceStrings.unit[value](customValue || 1),
   }));
 
-const RECURRENCE_LABELS = Object.fromEntries(
-  RECURRENCE_OPTIONS.map((o) => [o.value, o.label]),
-) as Record<Recurrence, string>;
+const isRecurrence = (value: string): value is Recurrence =>
+  RECURRENCE_VALUES.some((recurrence) => recurrence === value);
 
 export const getRecurrenceLabel = (
   recurrence: string,
@@ -33,8 +23,8 @@ export const getRecurrenceLabel = (
   customUnit: CustomIntervalUnit | null,
 ) => {
   if (recurrence === "custom") {
-    if (!customValue || !customUnit) return "Custom";
-    return `Every ${customValue} ${customUnit}${customValue === 1 ? "" : "s"}`;
+    if (!customValue || !customUnit) return recurrenceStrings.recurrence.custom;
+    return recurrenceStrings.everyInterval[customUnit](customValue);
   }
-  return RECURRENCE_LABELS[recurrence as Recurrence] ?? recurrence;
+  return isRecurrence(recurrence) ? recurrenceStrings.recurrence[recurrence] : recurrence;
 };

@@ -10,7 +10,7 @@ import ManageUpcomingPaymentsButton from "app/features/upcomingPayments/ui/Manag
 import { useUpcomingAlertSummary } from "app/features/upcomingPayments/modules/useUpcomingAlertSummary";
 import { useColors } from "app/theme/useThemedStyles";
 import FloatingTabBar from "./FloatingTabBar";
-import { upcomingPaymentStrings } from "constants/strings";
+import { navigationStrings, upcomingPaymentStrings } from "constants/strings";
 
 const Tab = createBottomTabNavigator<HomeStackParamList>();
 
@@ -35,6 +35,7 @@ const HomeNavigator = () => {
         name='Balance'
         component={BalanceScreen}
         options={{
+          title: navigationStrings.balanceTab,
           tabBarIcon: ({ focused, color, size }) => (
             <Ionicons name={focused ? "wallet" : "wallet-outline"} size={size} color={color} />
           ),
@@ -45,8 +46,8 @@ const HomeNavigator = () => {
         name='Upcoming'
         component={UpcomingPaymentsMonth}
         options={{
-          title: "Upcoming payments",
-          tabBarLabel: "Upcoming",
+          title: navigationStrings.upcomingTitle,
+          tabBarLabel: navigationStrings.upcomingTab,
           tabBarIcon: ({ focused, color, size }) => (
             <Ionicons name={focused ? "calendar" : "calendar-outline"} size={size} color={color} />
           ),
@@ -60,6 +61,7 @@ const HomeNavigator = () => {
         name='Settings'
         component={SettingsScreen}
         options={{
+          title: navigationStrings.settings,
           tabBarIcon: ({ focused, color, size }) => (
             <Ionicons name={focused ? "settings" : "settings-outline"} size={size} color={color} />
           ),

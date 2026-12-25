@@ -22,7 +22,7 @@ import {
 import { useFormik } from "formik";
 import { Category, NewCategory } from "db";
 import StyledLabelInput from "components/StyledLabelInput";
-import { categoryStrings } from "constants/strings";
+import { categoryStrings, commonStrings } from "constants/strings";
 import CategoryIcon from "components/CategoryIcon";
 import { AppTheme, useColors, useThemedStyles } from "app/theme/useThemedStyles";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -48,14 +48,12 @@ type Props = {
   route: RouteProp<AppStackParamList, "CategoryForm">;
 };
 
-type TransactionTypeLabel = "Income" | "Expense" | "Custom";
-
-type TransactionTypeOption = { label: TransactionTypeLabel; value: Category["transactionType"] };
+type TransactionTypeOption = { label: string; value: Category["transactionType"] };
 
 const transactionType: Record<Category["transactionType"], TransactionTypeOption> = {
-  income: { label: "Income", value: "income" },
-  expense: { label: "Expense", value: "expense" },
-  custom: { label: "Expense", value: "custom" },
+  income: { label: categoryStrings.income, value: "income" },
+  expense: { label: categoryStrings.expense, value: "expense" },
+  custom: { label: categoryStrings.expense, value: "custom" },
 };
 
 const CategoryForm: React.FC<Props> = ({ navigation, route }) => {
@@ -94,7 +92,7 @@ const CategoryForm: React.FC<Props> = ({ navigation, route }) => {
     };
 
     navigation.setOptions({
-      title: "Edit category",
+      title: categoryStrings.editCategory,
       headerRight: () => (
         <HeaderIcon onPress={onDeleteCategory}>
           <Ionicons name='trash-sharp' size={24} color={colors.white} />
@@ -198,9 +196,9 @@ const CategoryForm: React.FC<Props> = ({ navigation, route }) => {
 
   const onEditType = (typeId: number, name: string) => {
     Keyboard.dismiss();
-    AlertPrompt.prompt("Edit subcategory name", null, editTypeName(name, typeId), {
+    AlertPrompt.prompt(categoryStrings.editSubcategoryPrompt, null, editTypeName(name, typeId), {
       defaultValue: name,
-      placeholder: "Subcategory name",
+      placeholder: categoryStrings.subcategoryPlaceholder,
     });
   };
 
@@ -252,8 +250,8 @@ const CategoryForm: React.FC<Props> = ({ navigation, route }) => {
 
   const onAddType = () => {
     Keyboard.dismiss();
-    AlertPrompt.prompt("Create subcategory name", null, onNewTypeName, {
-      placeholder: "Subcategory name",
+    AlertPrompt.prompt(categoryStrings.createSubcategoryPrompt, null, onNewTypeName, {
+      placeholder: categoryStrings.subcategoryPlaceholder,
     });
   };
 
@@ -322,10 +320,7 @@ const CategoryForm: React.FC<Props> = ({ navigation, route }) => {
           {isTransactionTypeChanged && (
             <View style={styles.infoBox}>
               <MaterialIcons name='info-outline' size={16} color={muted} />
-              <Label style={styles.infoLabel}>
-                Transaction type change applies to future transactions only. Previously recorded
-                transactions will remain unchanged.
-              </Label>
+              <Label style={styles.infoLabel}>{categoryStrings.typeChangeInfo}</Label>
             </View>
           )}
         </View>
@@ -334,7 +329,7 @@ const CategoryForm: React.FC<Props> = ({ navigation, route }) => {
           <View style={styles.subheaderRow}>
             <View style={styles.subheaderLeft}>
               <MaterialIcons name='category' size={20} color={muted} />
-              <Label style={styles.sectionLabel}>Subcategories</Label>
+              <Label style={styles.sectionLabel}>{categoryStrings.subcategories}</Label>
               {values.types && values.types.length > 0 && (
                 <View style={styles.badge}>
                   <Label style={styles.badgeText}>{values.types.length}</Label>
@@ -380,14 +375,14 @@ const CategoryForm: React.FC<Props> = ({ navigation, route }) => {
           ) : (
             <View style={styles.emptyState}>
               <MaterialIcons name='inventory-2' size={32} color={muted} />
-              <Label style={styles.emptyText}>No subcategories yet</Label>
-              <Label style={styles.emptySubtext}>Tap + to add your first one</Label>
+              <Label style={styles.emptyText}>{categoryStrings.noSubcategories}</Label>
+              <Label style={styles.emptySubtext}>{categoryStrings.noSubcategoriesHint}</Label>
             </View>
           )}
         </View>
 
         <View style={styles.buttonContainer}>
-          <CustomButton title='Save' onPress={onSubmit} />
+          <CustomButton title={commonStrings.save} onPress={onSubmit} />
         </View>
       </ScrollView>
     </KeyboardAvoidingView>

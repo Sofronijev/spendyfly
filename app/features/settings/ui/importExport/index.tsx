@@ -19,6 +19,7 @@ import Label from "components/Label";
 import { AppTheme, useThemedStyles } from "app/theme/useThemedStyles";
 import CustomButton from "components/CustomButton";
 import { restartApp } from "modules/restartApp";
+import { backupStrings, errorStrings, alertButtonStrings } from "constants/strings";
 
 type BackupAction = "export" | "import" | "restoreLatest" | "restorePrevious" | "retry";
 
@@ -53,10 +54,10 @@ export const DatabaseBackupScreen = () => {
       const result = await run();
 
       if (!result.success) {
-        Alert.alert("Error", result.message, [{ text: "OK" }]);
+        Alert.alert(errorStrings.title, result.message, [{ text: alertButtonStrings.ok }]);
       }
     } catch {
-      Alert.alert("Error", "An unexpected error occurred during export.", [{ text: "OK" }]);
+      Alert.alert(errorStrings.title, backupStrings.exportFailed, [{ text: alertButtonStrings.ok }]);
     } finally {
       setActiveAction(null);
     }
@@ -72,10 +73,10 @@ export const DatabaseBackupScreen = () => {
       if (result.success) {
         promptRestart(result.message);
       } else {
-        Alert.alert("Error", result.message, [{ text: "OK" }]);
+        Alert.alert(errorStrings.title, result.message, [{ text: alertButtonStrings.ok }]);
       }
     } catch {
-      Alert.alert("Error", "Unexpected error during import", [{ text: "OK" }]);
+      Alert.alert(errorStrings.title, backupStrings.importFailed, [{ text: alertButtonStrings.ok }]);
     } finally {
       setActiveAction(null);
     }
@@ -84,17 +85,15 @@ export const DatabaseBackupScreen = () => {
   // No way to skip it: the app keeps showing old data, and after a delete it has no tables.
   const promptRestart = (message: string) =>
     Alert.alert(
-      "Done",
-      `${message}\n\nSpendyFly will now restart to finish.`,
+      backupStrings.doneTitle,
+      backupStrings.restartMessage(message),
       [
         {
-          text: "Restart",
+          text: backupStrings.restart,
           onPress: () => {
             restartApp().catch((error) => {
               console.error("Failed to restart SpendyFly", error);
-              Alert.alert("Error", "Please close and reopen SpendyFly to finish.", [
-                { text: "OK" },
-              ]);
+              Alert.alert(errorStrings.title, backupStrings.restartFailed, [{ text: alertButtonStrings.ok }]);
             });
           },
         },
@@ -104,12 +103,12 @@ export const DatabaseBackupScreen = () => {
 
   const confirmImport = () =>
     Alert.alert(
-      "Replace everything?",
-      "This replaces every transaction, wallet and category on this phone with what is in the backup file you choose.\n\nSave a backup first if you might still need what is in the app now.",
+      backupStrings.replaceTitle,
+      backupStrings.replaceMessage,
       [
-        { text: "Cancel", style: "cancel" },
+        { text: alertButtonStrings.cancel, style: "cancel" },
         {
-          text: "Choose file",
+          text: backupStrings.chooseFile,
           style: "destructive",
           onPress: () => runImport("import", importBackup),
         },
@@ -117,15 +116,15 @@ export const DatabaseBackupScreen = () => {
     );
 
   const confirmAutoRestore = (action: BackupAction, backup: AutoBackup) => {
-    const savedAt = backup.savedAt ? ` from ${formatBackupDate(backup.savedAt)}` : "";
+    const savedAt = backup.savedAt ? formatBackupDate(backup.savedAt) : null;
 
     Alert.alert(
-      "Restore automatic backup?",
-      `This replaces every transaction, wallet and category on this phone with the automatic backup${savedAt}.\n\nAnything added since then will be lost.`,
+      backupStrings.autoRestoreTitle,
+      backupStrings.autoRestoreMessage(savedAt),
       [
-        { text: "Cancel", style: "cancel" },
+        { text: alertButtonStrings.cancel, style: "cancel" },
         {
-          text: "Restore",
+          text: backupStrings.restore,
           style: "destructive",
           onPress: () =>
             runImport(action, () => restoreDatabaseSnapshot({ uri: backup.uri, name: backup.name })),
@@ -150,13 +149,13 @@ export const DatabaseBackupScreen = () => {
         <View style={styles.autoBackupInfo}>
           <Label style={styles.autoBackupLabel}>{label}</Label>
           <Label style={styles.autoBackupDate}>
-            {backup.savedAt ? formatBackupDate(backup.savedAt) : "Unknown date"}
+            {backup.savedAt ? formatBackupDate(backup.savedAt) : backupStrings.unknownDate}
           </Label>
         </View>
         <CustomButton
           onPress={() => confirmAutoRestore(action, backup)}
           disabled={isBusy}
-          title='Restore'
+          title={backupStrings.restore}
           isLoading={activeAction === action}
           size='small'
           outline
@@ -168,25 +167,25 @@ export const DatabaseBackupScreen = () => {
 
   const stuckMessage = () => {
     if (autoBackups?.isLowOnStorage) {
-      return "Your phone is almost out of storage, so automatic backup can't run. Free up some space, then tap Try Again.";
+      return backupStrings.lowStorage;
     }
     const savedAt = autoBackups?.latest?.savedAt;
     return savedAt
-      ? `Automatic backup hasn't worked since ${formatBackupDate(savedAt)}. Use Save Backup to keep a copy.`
-      : "Automatic backup hasn't worked yet. Use Save Backup to keep a copy.";
+      ? backupStrings.stuckSince(formatBackupDate(savedAt))
+      : backupStrings.neverWorked;
   };
 
   const handleDeleteAllData = () => {
     Alert.alert(
-      "Delete everything?",
-      "This deletes every transaction, wallet and category on this phone, along with the automatic backups. It cannot be undone.\n\nSave a backup first if you might want any of it back.",
+      backupStrings.deleteAllTitle,
+      backupStrings.deleteAllMessage,
       [
         {
-          text: "Cancel",
+          text: alertButtonStrings.cancel,
           style: "cancel",
         },
         {
-          text: "Delete",
+          text: alertButtonStrings.delete,
           style: "destructive",
           onPress: async () => {
             setIsDeleting(true);
@@ -196,10 +195,10 @@ export const DatabaseBackupScreen = () => {
               if (result.success) {
                 promptRestart(result.message);
               } else {
-                Alert.alert("Error", result.message, [{ text: "OK" }]);
+                Alert.alert(errorStrings.title, result.message, [{ text: alertButtonStrings.ok }]);
               }
             } catch {
-              Alert.alert("Error", "Unexpected error during deletion", [{ text: "OK" }]);
+              Alert.alert(errorStrings.title, backupStrings.deleteFailed, [{ text: alertButtonStrings.ok }]);
             } finally {
               setIsDeleting(false);
             }
@@ -212,20 +211,15 @@ export const DatabaseBackupScreen = () => {
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <ShadowBoxView style={styles.section}>
-        <Label style={styles.sectionTitle}>Automatic Backup</Label>
-        <Label style={styles.description}>
-          SpendyFly saves a copy of your data on this phone once a day and keeps the last two
-          copies. Use it if something goes wrong, like deleting data by mistake.
-          It stays on this phone, so to keep your data safe if you lose or change phones, use Save
-          Backup.
-        </Label>
+        <Label style={styles.sectionTitle}>{backupStrings.automaticBackup}</Label>
+        <Label style={styles.description}>{backupStrings.automaticBackupDescription}</Label>
         {hasBackupProblem && (
           <View style={styles.stuckBox}>
             <Label style={styles.warning}>{stuckMessage()}</Label>
             <CustomButton
               onPress={retryAutoBackup}
               disabled={isBusy}
-              title='Try Again'
+              title={backupStrings.tryAgain}
               isLoading={activeAction === "retry"}
               size='small'
               outline
@@ -236,21 +230,19 @@ export const DatabaseBackupScreen = () => {
           !hasBackupProblem &&
           !autoBackups.latest &&
           !autoBackups.previous && (
-            <Label style={styles.autoBackupDate}>No automatic backup yet.</Label>
+            <Label style={styles.autoBackupDate}>{backupStrings.noAutomaticBackup}</Label>
           )}
-        {renderAutoBackupRow("Latest", "restoreLatest", autoBackups?.latest ?? null)}
-        {renderAutoBackupRow("Previous", "restorePrevious", autoBackups?.previous ?? null)}
+        {renderAutoBackupRow(backupStrings.latest, "restoreLatest", autoBackups?.latest ?? null)}
+        {renderAutoBackupRow(backupStrings.previous, "restorePrevious", autoBackups?.previous ?? null)}
       </ShadowBoxView>
 
       <ShadowBoxView style={styles.section}>
-        <Label style={styles.sectionTitle}>Save A Backup</Label>
-        <Label style={styles.description}>
-          Creates a backup file of all your data that you can save or share.
-        </Label>
+        <Label style={styles.sectionTitle}>{backupStrings.saveTitle}</Label>
+        <Label style={styles.description}>{backupStrings.saveDescription}</Label>
         <CustomButton
           onPress={() => runExport("export", createDatabaseSnapshot)}
           disabled={isBusy}
-          title='Save Backup'
+          title={backupStrings.saveButton}
           isLoading={activeAction === "export"}
           type='primary'
           size='small'
@@ -258,14 +250,12 @@ export const DatabaseBackupScreen = () => {
       </ShadowBoxView>
 
       <ShadowBoxView style={styles.section}>
-        <Label style={styles.sectionTitle}>Load A Backup</Label>
-        <Label style={styles.description}>
-          Loads a backup file and replaces the data currently in the app.
-        </Label>
+        <Label style={styles.sectionTitle}>{backupStrings.loadTitle}</Label>
+        <Label style={styles.description}>{backupStrings.loadDescription}</Label>
         <CustomButton
           onPress={confirmImport}
           disabled={isBusy}
-          title='Load Backup'
+          title={backupStrings.loadButton}
           isLoading={activeAction === "import"}
           size='small'
           outline
@@ -273,32 +263,22 @@ export const DatabaseBackupScreen = () => {
       </ShadowBoxView>
 
       <View style={styles.info}>
-        <Label style={styles.infoTitle}>ℹ️ Good to know:</Label>
-        <Label style={styles.infoText}>
-          • Backups from older versions of SpendyFly still work, and are brought up to date for you
-        </Label>
-        <Label style={styles.infoText}>
-          • A backup from a newer version of SpendyFly cannot be loaded. Update the app first
-        </Label>
-        <Label style={styles.infoText}>
-          • Always save a backup before loading one or deleting your data
-        </Label>
-        <Label style={styles.infoText}>
-          • Switching phones? Save a backup and load it on the new phone
-        </Label>
+        <Label style={styles.infoTitle}>{backupStrings.goodToKnow}</Label>
+        {backupStrings.tips.map((tip) => (
+          <Label key={tip} style={styles.infoText}>
+            {tip}
+          </Label>
+        ))}
       </View>
 
-      <Label style={styles.dangerZoneTitle}>Danger zone</Label>
+      <Label style={styles.dangerZoneTitle}>{backupStrings.dangerZone}</Label>
       <ShadowBoxView style={styles.section}>
-        <Label style={styles.sectionTitle}>Delete All Data</Label>
-        <Label style={styles.description}>
-          Permanently deletes all your data from the app. This cannot be undone, so save a backup
-          first.
-        </Label>
+        <Label style={styles.sectionTitle}>{backupStrings.deleteAllData}</Label>
+        <Label style={styles.description}>{backupStrings.deleteAllDescription}</Label>
         <CustomButton
           onPress={handleDeleteAllData}
           disabled={isBusy}
-          title='Delete All Data'
+          title={backupStrings.deleteAllData}
           isLoading={isDeleting}
           type='danger'
           size='small'

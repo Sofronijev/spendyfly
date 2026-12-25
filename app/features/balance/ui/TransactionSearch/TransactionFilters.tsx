@@ -11,7 +11,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useTransactionFilters } from "./context/TransactionFiltersContext";
 import { SelectedCategories, SelectedTypes } from "app/features/balance/modules/transactionFilters";
 import { objectKeys } from "modules/utils";
-import { dialogStrings } from "constants/strings";
+import { dialogStrings, categoryStrings } from "constants/strings";
 import { useNavigation } from "@react-navigation/native";
 import HeaderTextButton from "components/Header/HeaderTextButton";
 import CustomButton from "components/CustomButton";
@@ -102,11 +102,11 @@ const TransactionFilters: FC = () => {
     <SafeAreaView edges={["bottom"]} style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={styles.container}>
         <View style={styles.section}>
-          <ListLabel style={styles.sectionLabel}>Categories</ListLabel>
+          <ListLabel style={styles.sectionLabel}>{categoryStrings.categories}</ListLabel>
 
           <TouchableOpacity style={styles.addButton} onPress={pickCategories} activeOpacity={0.7}>
             <MaterialIcons name='add-circle-outline' size={24} color={colors.primary} />
-            <ListLabel style={styles.addButtonText}>Add Category</ListLabel>
+            <ListLabel style={styles.addButtonText}>{categoryStrings.addCategory}</ListLabel>
           </TouchableOpacity>
         </View>
 

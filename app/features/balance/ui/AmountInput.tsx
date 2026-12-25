@@ -7,6 +7,7 @@ import { useGetNumberSeparatorQuery } from "app/queries/user";
 import FontAwesome5 from "@react-native-vector-icons/fontawesome5/static";
 import ShadowBoxView from "components/ShadowBoxView";
 import { AppTheme, useThemedStyles } from "app/theme/useThemedStyles";
+import { transactionStrings } from "constants/strings";
 
 type Props = {
   amount: number;
@@ -36,7 +37,7 @@ const AmountInput: FC<Props> = ({
         <Label style={[styles.label, !amount && styles.placeHolder, disabled && styles.disabled]}>
           {amount
             ? `${formatDecimalDigits(amount, delimiter, decimal)} `
-            : placeholder ?? "Enter amount"}
+            : placeholder ?? transactionStrings.enterAmount}
         </Label>
         <Label style={styles.currency}>{walletCurrency ?? ""}</Label>
       </TouchableOpacity>

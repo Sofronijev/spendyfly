@@ -18,7 +18,7 @@ import { RouteProp } from "@react-navigation/native";
 import Ionicons from "@react-native-vector-icons/ionicons/static";
 import HeaderIcon from "components/Header/HeaderIcon";
 import { deleteTransactionAlert, formatFormAmountValue } from "../../modules/transaction";
-import { transactionStrings } from "constants/strings";
+import { transactionStrings, commonStrings } from "constants/strings";
 import CustomButton from "components/CustomButton";
 import WalletPicker from "./WalletPicker";
 import { getCategoryIcon } from "components/CategoryIcon";
@@ -317,7 +317,7 @@ const TransactionForm: React.FC<Props> = ({ navigation, route }) => {
                 isCategoryDisabled && styles.disabledText,
               ]}
             >
-              {values.category?.name ?? "Select category"}
+              {values.category?.name ?? transactionStrings.selectCategory}
             </Label>
           </TouchableOpacity>
           {values.category?.id && !isCategoryDisabled && (
@@ -333,16 +333,14 @@ const TransactionForm: React.FC<Props> = ({ navigation, route }) => {
         <InputErrorLabel text={errors.category} isVisible={!!errors.category} />
         <InputErrorLabel text={errors.type} isVisible={!!errors.type} />
         <StyledLabelInput
-          placeholder='Transaction comment'
+          placeholder={transactionStrings.commentPlaceholder}
           style={styles.input}
           maxLength={300}
           value={values.description}
           onChangeText={handleChange("description")}
         />
         {isEditingSystemTransaction && (
-          <Label style={styles.systemText}>
-            Balance correction is a built-in category with limited editing.
-          </Label>
+          <Label style={styles.systemText}>{transactionStrings.balanceCorrectionLimited}</Label>
         )}
         {!isEditingSystemTransaction && (
           <View style={styles.input}>
@@ -358,7 +356,7 @@ const TransactionForm: React.FC<Props> = ({ navigation, route }) => {
           </View>
         )}
         <CustomButton
-          title='Save'
+          title={commonStrings.save}
           onPress={onSubmit}
           style={styles.button}
           disabled={isSubmitting}

@@ -41,8 +41,8 @@ const CategorySettings: React.FC = () => {
     const openFormScreen = () => {
       if (isSystemCategory) {
         Alert.alert(
-          "Cannot edit this category",
-          "This category is required to correctly track your balance and can’t be edited or deleted.",
+          categoryStrings.systemCategoryTitle,
+          categoryStrings.systemCategoryMessage,
         );
       } else {
         navigation.navigate("CategoryForm", { id });

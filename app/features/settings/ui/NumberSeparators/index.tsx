@@ -6,6 +6,7 @@ import Octicons from "@react-native-vector-icons/octicons/static";
 import FontAwesome5 from "@react-native-vector-icons/fontawesome5/static";
 import { useGetNumberSeparatorQuery, useSetDecimal, useSetDelimiter } from "app/queries/user";
 import { AppTheme, useColors, useThemedStyles } from "app/theme/useThemedStyles";
+import { settingsStrings } from "constants/strings";
 
 const Button: FC<PropsWithChildren<{ onPress: () => void; isSelected: boolean }>> = ({
   onPress,
@@ -35,8 +36,8 @@ const NumberSeparators = () => {
     <View style={styles.container}>
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
-          <Label style={styles.sectionTitle}>Decimal Separator</Label>
-          <Text style={styles.sectionDescription}>Choose your decimal separator</Text>
+          <Label style={styles.sectionTitle}>{settingsStrings.decimalSeparator}</Label>
+          <Text style={styles.sectionDescription}>{settingsStrings.chooseDecimalSeparator}</Text>
         </View>
         <View style={styles.buttonGroup}>
           <Button isSelected={"," === decimal} onPress={() => setDecimal(",")}>
@@ -52,8 +53,8 @@ const NumberSeparators = () => {
 
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
-          <Label style={styles.sectionTitle}>Thousand Separator</Label>
-          <Text style={styles.sectionDescription}>Choose your thousand separator</Text>
+          <Label style={styles.sectionTitle}>{settingsStrings.thousandSeparator}</Label>
+          <Text style={styles.sectionDescription}>{settingsStrings.chooseThousandSeparator}</Text>
         </View>
         <View style={styles.buttonGroup}>
           <Button isSelected={"." === delimiter} onPress={() => setDelimiter(".")}>
@@ -64,13 +65,13 @@ const NumberSeparators = () => {
           </Button>
           <Button isSelected={"" === delimiter} onPress={() => setDelimiter("")}>
             <FontAwesome5 iconStyle="solid" name='ban' size={18} color={text} />
-            <Text style={styles.buttonText}>None</Text>
+            <Text style={styles.buttonText}>{settingsStrings.noSeparator}</Text>
           </Button>
         </View>
       </View>
 
       <View style={styles.previewSection}>
-        <Text style={styles.previewLabel}>Preview:</Text>
+        <Text style={styles.previewLabel}>{settingsStrings.preview}</Text>
         <Text style={styles.previewText}>
           1{delimiter}234{delimiter}567{decimal}89
         </Text>

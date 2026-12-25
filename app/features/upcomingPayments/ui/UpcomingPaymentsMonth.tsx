@@ -28,9 +28,9 @@ const UpcomingPaymentsMonth: React.FC = () => {
       <View style={styles.container}>
         <NullScreen
           icon='calendar'
-          title='No upcoming payments'
-          subtitle='Add a recurring bill or subscription to keep track of it here.'
-          buttonText='Add upcoming payment'
+          title={upcomingPaymentStrings.emptyMonth.title}
+          subtitle={upcomingPaymentStrings.emptyMonth.subtitle}
+          buttonText={upcomingPaymentStrings.emptyMonth.button}
           onPress={() => navigation.navigate("UpcomingPayment")}
         />
       </View>

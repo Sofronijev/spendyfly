@@ -4,6 +4,7 @@ import { eq, inArray } from "drizzle-orm";
 import { formatIsoDate } from "modules/timeAndDate";
 import { CategoryNumber, typeIds } from "modules/categories";
 import { getWalletInfo } from "./walletQueries";
+import { transferStrings } from "constants/strings";
 
 export type AddTransfer = {
   date: string;
@@ -45,7 +46,7 @@ export const addTransferTransactions = async (transferData: AddTransfer) => {
         type_id: typeIds.transfer_send,
         categoryId: CategoryNumber.balanceCorrection,
         wallet_id: walletIdFrom,
-        description: `Transfer to ${walletTo?.walletName ?? ""}`,
+        description: transferStrings.toWalletDescription(walletTo?.walletName ?? ""),
       })
       .returning({ id: transactions.id })
       .get().id;
@@ -58,7 +59,7 @@ export const addTransferTransactions = async (transferData: AddTransfer) => {
         type_id: typeIds.transfer_received,
         categoryId: CategoryNumber.balanceCorrection,
         wallet_id: walletIdTo,
-        description: `Transfer from ${walletFrom?.walletName ?? ""}`,
+        description: transferStrings.fromWalletDescription(walletFrom?.walletName ?? ""),
       })
       .returning({ id: transactions.id })
       .get().id;

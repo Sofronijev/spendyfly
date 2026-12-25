@@ -12,6 +12,7 @@ import { usePinCodeStatus } from "./PinCodeStatusProvider";
 import { useGetPinCodeDataQuery } from "app/queries/user";
 import { tapHaptic } from "modules/haptics";
 import { AppTheme, useColors, useThemedStyles } from "app/theme/useThemedStyles";
+import { pinStrings } from "constants/strings";
 
 const PinScreen: FC = () => {
   const [pin, setPin] = useState("");
@@ -78,7 +79,7 @@ const PinScreen: FC = () => {
   return (
     <View style={styles.container}>
       <View>
-        <Text style={styles.title}>Unlock with pin code</Text>
+        <Text style={styles.title}>{pinStrings.unlockTitle}</Text>
         <Animated.View style={[styles.pinContainer, shakeAnimation]}>
           {pinDots.map((item, index) => (
             <View
@@ -87,7 +88,7 @@ const PinScreen: FC = () => {
             ></View>
           ))}
         </Animated.View>
-        <Text style={styles.pinError}>{pinError ? "The PIN you entered is incorrect." : ""}</Text>
+        <Text style={styles.pinError}>{pinError ? pinStrings.wrongPin : ""}</Text>
       </View>
 
       <View>

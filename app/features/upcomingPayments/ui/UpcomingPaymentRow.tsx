@@ -76,10 +76,10 @@ const UpcomingPaymentRow: React.FC<Props> = ({ row, month }) => {
         </View>
         <View style={styles.metaRow}>
           <Label style={styles.dueDate} numberOfLines={1}>
-            {`Due ${dueDateShortLabel(dueDate)}`}
+            {upcomingPaymentStrings.due(dueDateShortLabel(dueDate))}
           </Label>
           {isStale && <StatusBadge label={upcomingPaymentStrings.needsReview} tone='danger' />}
-          {isMissed && <StatusBadge label='Missed' tone='danger' />}
+          {isMissed && <StatusBadge label={upcomingPaymentStrings.missed} tone='danger' />}
         </View>
       </View>
       <View style={styles.rightColumn}>
@@ -87,7 +87,7 @@ const UpcomingPaymentRow: React.FC<Props> = ({ row, month }) => {
           {amountLabel.text}
         </Label>
         <View style={styles.actions}>
-          <ButtonText title='Pay' onPress={openPaySheet} buttonStyle={styles.actionText} />
+          <ButtonText title={upcomingPaymentStrings.pay} onPress={openPaySheet} buttonStyle={styles.actionText} />
           <ButtonText
             title={upcomingPaymentStrings.skip}
             type='muted'

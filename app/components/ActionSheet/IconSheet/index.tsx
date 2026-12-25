@@ -10,6 +10,7 @@ import { IconData, IconSheetIcons } from "./icons";
 import { AppTheme, useThemedStyles } from "app/theme/useThemedStyles";
 
 import CategoryIcon from "components/CategoryIcon";
+import { sheetStrings } from "constants/strings";
 
 type Data = {
   onSelect: (color: IconData) => void;
@@ -69,7 +70,7 @@ const IconSheet: FC<Data> = ({ onSelect, selected, color = colors.black }) => {
         renderItem={renderItem}
         keyExtractor={(item) => `${item.iconFamily}-${item.iconName}`}
         contentContainerStyle={styles.container}
-        ListHeaderComponent={() => <SheetHeader title='Choose icon' />}
+        ListHeaderComponent={() => <SheetHeader title={sheetStrings.chooseIcon} />}
         stickyHeaderIndices={[0]}
       />
     </SheetModal>

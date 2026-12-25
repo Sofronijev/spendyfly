@@ -27,18 +27,18 @@ const SettingsScreen: React.FC = () => {
 
   const sections: { title: string; items: SettingsItem[] }[] = [
     {
-      title: "Tracking",
+      title: settingsStrings.tracking,
       items: [
         {
           id: "wallets",
-          title: "Wallets",
+          title: settingsStrings.wallets,
           icon: <Ionicons name='wallet-outline' size={ICON_SIZE} color={text} />,
           onPress: () => navigation.navigate("WalletSettings"),
           rightIcon: chevronIcon,
         },
         {
           id: "categories",
-          title: "Categories",
+          title: settingsStrings.categories,
           icon: <MaterialIcons name='category' size={ICON_SIZE} color={text} />,
           onPress: () => navigation.navigate("CategorySettings"),
           rightIcon: chevronIcon,
@@ -46,18 +46,18 @@ const SettingsScreen: React.FC = () => {
       ],
     },
     {
-      title: "Appearance",
+      title: settingsStrings.appearance,
       items: [
         {
           id: "theme",
-          title: "Theme",
+          title: settingsStrings.theme,
           icon: <MaterialIcons name='lightbulb-outline' size={ICON_SIZE} color={text} />,
           onPress: changeTheme,
           rightIcon: getThemeIcon(),
         },
         {
           id: "dashboard",
-          title: "Dashboard",
+          title: settingsStrings.dashboard,
           icon: <MaterialCommunityIcons name='view-dashboard-outline' size={ICON_SIZE} color={text} />,
           onPress: () => navigation.navigate("DashboardSettings"),
           rightIcon: chevronIcon,
@@ -71,7 +71,7 @@ const SettingsScreen: React.FC = () => {
         },
         {
           id: "numberSeparators",
-          title: "Number separators",
+          title: settingsStrings.numberSeparators,
           icon: <Octicons name='number' size={ICON_SIZE} color={text} />,
           onPress: () => navigation.navigate("NumberSeparators"),
           rightIcon: chevronIcon,
@@ -79,18 +79,18 @@ const SettingsScreen: React.FC = () => {
       ],
     },
     {
-      title: "Data & security",
+      title: settingsStrings.dataAndSecurity,
       items: [
         {
           id: "backup",
-          title: "Backup and restore",
+          title: settingsStrings.backupAndRestore,
           icon: <MaterialCommunityIcons name='database-export-outline' size={ICON_SIZE} color={text} />,
           onPress: () => navigation.navigate("ExportImport"),
           rightIcon: chevronIcon,
         },
         {
           id: "pinCode",
-          title: "Pin code",
+          title: settingsStrings.pinCode,
           icon: <MaterialIcons name='password' size={ICON_SIZE} color={text} />,
           onPress: () => navigation.navigate("PinSettings"),
           rightIcon: chevronIcon,
@@ -98,11 +98,11 @@ const SettingsScreen: React.FC = () => {
       ],
     },
     {
-      title: "About",
+      title: settingsStrings.about,
       items: [
         {
           id: "about",
-          title: "About app",
+          title: settingsStrings.aboutApp,
           icon: <MaterialIcons name='info-outline' size={ICON_SIZE} color={text} />,
           onPress: () => navigation.navigate("AboutApp"),
           rightIcon: chevronIcon,

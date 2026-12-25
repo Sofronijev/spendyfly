@@ -13,8 +13,8 @@ import { useThemedStyles } from "app/theme/useThemedStyles";
 import UpcomingPaymentCard from "./UpcomingPaymentCard";
 
 const TAB_OPTIONS: Record<UpcomingPaymentsTab, { value: UpcomingPaymentsTab; label: string }> = {
-  active: { value: "active", label: "Active" },
-  archived: { value: "archived", label: "Archived" },
+  active: { value: "active", label: upcomingPaymentStrings.active },
+  archived: { value: "archived", label: upcomingPaymentStrings.archived },
 };
 
 type Props = {
@@ -59,14 +59,14 @@ const UpcomingPaymentsSettings: React.FC<Props> = ({ navigation, route }) => {
           tab === "active" ? (
             <NullScreen
               icon='wallet'
-              title='No upcoming payments yet'
-              subtitle='Create your first recurring bill or subscription to track it here.'
+              title={upcomingPaymentStrings.emptyActive.title}
+              subtitle={upcomingPaymentStrings.emptyActive.subtitle}
             />
           ) : (
             <NullScreen
               icon='wallet'
-              title='No archived payments'
-              subtitle='Archived payments will appear here once you archive them from the details screen.'
+              title={upcomingPaymentStrings.emptyArchived.title}
+              subtitle={upcomingPaymentStrings.emptyArchived.subtitle}
             />
           )
         }

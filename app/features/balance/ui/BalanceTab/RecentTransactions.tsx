@@ -8,6 +8,7 @@ import { useAppNavigation } from "navigation/routes";
 import { useGetTransactionsQuery } from "app/queries/transactions";
 import { useGetSelectedWalletQuery } from "app/queries/wallets";
 import ShadowBoxView from "components/ShadowBoxView";
+import { transactionStrings } from "constants/strings";
 
 type RecentTransactionsProps = {
   isLoading: boolean;
@@ -49,7 +50,7 @@ const RecentTransactions: React.FC<RecentTransactionsProps> = ({
       {loading ? renderLoading : renderTransactions}
       {hasTransactions && (
         <View style={styles.button}>
-          <ButtonText title='View all transactions' onPress={navigateToTransactionSearch} />
+          <ButtonText title={transactionStrings.viewAllTransactions} onPress={navigateToTransactionSearch} />
         </View>
       )}
     </ShadowBoxView>

@@ -1,25 +1,26 @@
 import * as Yup from "yup";
 import { Category } from "db";
+import { validationStrings } from "constants/strings";
 
 export const categorySchema = Yup.object({
   name: Yup.string()
     .trim()
-    .min(1, "Name is required")
-    .max(255, "Name is too long")
-    .required("Name is required"),
+    .min(1, validationStrings.nameRequired)
+    .max(255, validationStrings.nameTooLong)
+    .required(validationStrings.nameRequired),
   transactionType: Yup.mixed<Category["transactionType"]>().required(),
   iconFamily: Yup.mixed<"FontAwesome" | "FontAwesome5" | "MaterialCommunityIcons" | "Ionicons">()
     .oneOf(
       ["FontAwesome", "FontAwesome5", "MaterialCommunityIcons", "Ionicons"],
-      "Invalid icon family"
+      validationStrings.invalidIconFamily
     )
-    .required("Icon family is required"),
+    .required(validationStrings.iconFamilyRequired),
   iconName: Yup.string()
     .trim()
-    .min(1, "Icon name is required")
+    .min(1, validationStrings.iconNameRequired)
     .max(255)
-    .required("Icon name is required"),
-  iconColor: Yup.string().trim().required("Icon color is required"),
+    .required(validationStrings.iconNameRequired),
+  iconColor: Yup.string().trim().required(validationStrings.iconColorRequired),
   types: Yup.array().of(
     Yup.object({
       name: Yup.string().trim().defined(),

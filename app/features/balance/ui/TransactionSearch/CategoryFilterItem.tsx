@@ -15,6 +15,7 @@ import Label from "components/Label";
 import AppCheckbox from "components/AppCheckbox";
 import colors from "constants/colors";
 import ShadowBoxView from "components/ShadowBoxView";
+import { categoryStrings } from "constants/strings";
 
 type Props = {
   category: CategoriesWithType;
@@ -81,8 +82,7 @@ const CategoryFilterItem: React.FC<Props> = ({
               <Label style={styles.categoryName}>{category.name}</Label>
               {category.types.length > 0 && (
                 <Label style={styles.typeCount}>
-                  {category.types.length}{" "}
-                  {category.types.length === 1 ? "subcategory" : "subcategories"}
+                  {categoryStrings.subcategoryCount(category.types.length)}
                 </Label>
               )}
             </View>

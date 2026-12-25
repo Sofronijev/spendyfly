@@ -9,7 +9,7 @@ import MonthlyBalance from "./MonthlyBalance";
 import { useSetStartingBalanceMutation, useGetSelectedWalletQuery } from "app/queries/wallets";
 import { useActionSheet } from "components/ActionSheet/ActionSheetContext";
 import { SHEETS } from "components/ActionSheet/ActionSheetManager";
-import { startingBalanceStrings } from "constants/strings";
+import { startingBalanceStrings, transactionStrings } from "constants/strings";
 import { AppTheme, useThemedStyles } from "app/theme/useThemedStyles";
 import TotalHistoryChart from "../HistoryChart/TotalHistoryChart";
 import TotalWalletsBalance from "./TotalWalletsBalance";
@@ -91,14 +91,14 @@ const BalanceScreen: React.FC = () => {
           <View style={tStyles.itemContainer}>
             <RecentTransactions
               isLoading={false}
-              title='Recent transactions'
+              title={transactionStrings.recentTransactions}
               nullScreen={
                 <NullScreen
                   isLoading={false}
-                  title='No transactions'
-                  subtitle='Tap the plus sign (+) button to start tracking your expenses and incomes to gain better control of your finances.'
+                  title={transactionStrings.noRecentTransactions.title}
+                  subtitle={transactionStrings.noRecentTransactions.subtitle}
                   icon='wallet'
-                  buttonText={hasStartingBalance ? undefined : "Add starting balance"}
+                  buttonText={hasStartingBalance ? undefined : transactionStrings.addStartingBalance}
                   onPress={onChangeStartingBalance}
                 />
               }
@@ -107,7 +107,7 @@ const BalanceScreen: React.FC = () => {
         ) : (
           <ShadowBoxView style={tStyles.button}>
             <ButtonText
-              title='View all transactions'
+              title={transactionStrings.viewAllTransactions}
               onPress={() => {
                 navigation.navigate("TransactionSearch");
               }}

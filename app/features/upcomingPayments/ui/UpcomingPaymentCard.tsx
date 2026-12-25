@@ -37,9 +37,11 @@ const UpcomingPaymentCard: React.FC<Props> = ({ row, onPress }) => {
   const totalCount = computeTotalCount(row);
   const summary = [
     getRecurrenceLabel(recurrence, customIntervalValue, customIntervalUnit),
-    endDate ? `until ${getFormattedDate(endDate, calendarDateFormat)}` : null,
-    totalCount != null ? `${paidCount} of ${totalCount} paid` : `${paidCount} paid`,
-    missedCount > 0 ? `${missedCount} missed` : null,
+    endDate ? upcomingPaymentStrings.until(getFormattedDate(endDate, calendarDateFormat)) : null,
+    totalCount != null
+      ? upcomingPaymentStrings.paidOfTotal(paidCount, totalCount)
+      : upcomingPaymentStrings.paidCount(paidCount),
+    missedCount > 0 ? upcomingPaymentStrings.missedCount(missedCount) : null,
   ].filter((part) => part != null);
 
   const content = (
@@ -50,7 +52,7 @@ const UpcomingPaymentCard: React.FC<Props> = ({ row, onPress }) => {
           <Label numberOfLines={1} style={styles.name}>
             {name}
           </Label>
-          {isActive && completed ? <StatusBadge label='Completed' tone='muted' /> : null}
+          {isActive && completed ? <StatusBadge label={upcomingPaymentStrings.completed} tone='muted' /> : null}
           {isActive && staleSince ? (
             <StatusBadge label={upcomingPaymentStrings.needsReview} tone='danger' />
           ) : null}

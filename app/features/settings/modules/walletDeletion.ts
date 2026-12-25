@@ -6,11 +6,9 @@ export const walletDeletionMessage = (impact: WalletDeletionImpact) => {
   if (!impact.transactions) return deletionStrings.cannotBeUndone;
 
   return sentences(
-    deletionStrings.willBeDeleted(deletionStrings.transactions(impact.transactions)),
+    deletionStrings.willBeDeleted(impact.transactions, 0),
     impact.transfers ? deletionStrings.transfersStay : null,
-    impact.unpaidInstances
-      ? deletionStrings.willShowUnpaid(deletionStrings.paidUpcomingPayments(impact.unpaidInstances))
-      : null,
+    impact.unpaidInstances ? deletionStrings.willShowUnpaid(impact.unpaidInstances) : null,
     deletionStrings.cannotBeUndone,
   );
 };

@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import Dialog from "react-native-dialog";
 import { AlertEmitter, Prompt, PromptButtons } from "./index";
 import { useColors } from "app/theme/useThemedStyles";
+import { alertButtonStrings } from "constants/strings";
 
 const initialState: Prompt = {
   title: "",
@@ -78,7 +79,7 @@ const AlertPrompt: React.FC = () => {
     if (data.callbackOrButtons) {
       if (typeof data.callbackOrButtons === "function") {
         return (
-          <Dialog.Button label='OK' onPress={onSave} disabled={!isValid} color={buttonColor} />
+          <Dialog.Button label={alertButtonStrings.ok} onPress={onSave} disabled={!isValid} color={buttonColor} />
         );
       }
 
@@ -102,7 +103,7 @@ const AlertPrompt: React.FC = () => {
         });
       }
     }
-    return <Dialog.Button label='OK' onPress={close} />;
+    return <Dialog.Button label={alertButtonStrings.ok} onPress={close} />;
   };
 
   const onChangeText = (text: string) => {
@@ -141,7 +142,7 @@ const AlertPrompt: React.FC = () => {
         style={{ color: themeColors.text }}
       />
       {isDefaultUI() && (
-        <Dialog.Button label='Cancel' onPress={close} bold={Platform.OS === "ios"} />
+        <Dialog.Button label={alertButtonStrings.cancel} onPress={close} bold={Platform.OS === "ios"} />
       )}
       {renderButtons && renderButtons()}
     </Dialog.Container>

@@ -6,9 +6,10 @@ import { AppTheme, useThemedStyles } from "app/theme/useThemedStyles";
 import { CustomIntervalUnit, Recurrence } from "app/features/upcomingPayments/modules/types";
 import {
   RECURRENCE_OPTIONS,
-  UNIT_OPTIONS,
+  getUnitOptions,
 } from "app/features/upcomingPayments/modules/recurrenceLabel";
 import SelectableChip from "components/SelectableChip";
+import { recurrenceStrings, upcomingPaymentStrings } from "constants/strings";
 
 type Props = {
   recurrence: Recurrence;
@@ -44,7 +45,7 @@ const RepetitionPicker: React.FC<Props> = ({
 
   return (
     <View>
-      <Label style={styles.heading}>Repeats</Label>
+      <Label style={styles.heading}>{upcomingPaymentStrings.repeats}</Label>
       <FlatList
         data={RECURRENCE_OPTIONS}
         horizontal
@@ -55,7 +56,7 @@ const RepetitionPicker: React.FC<Props> = ({
       />
       {recurrence === "custom" && (
         <ShadowBoxView style={styles.customRow}>
-          <Label style={styles.customLabel}>Every</Label>
+          <Label style={styles.customLabel}>{recurrenceStrings.intervalLabel}</Label>
           <TextInput
             style={styles.customInput}
             keyboardType='number-pad'
@@ -66,7 +67,7 @@ const RepetitionPicker: React.FC<Props> = ({
             placeholderTextColor={styles.placeholderColor.color}
           />
           <View style={styles.unitWrapper}>
-            {UNIT_OPTIONS.map((unit) => (
+            {getUnitOptions(customIntervalValue).map((unit) => (
               <SelectableChip
                 key={unit.value}
                 label={unit.label}

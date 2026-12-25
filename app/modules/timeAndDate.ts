@@ -52,9 +52,9 @@ export const dueDateShortLabel = (iso: string) => {
   const due = parseISO(iso);
   due.setHours(0, 0, 0, 0);
   const diff = Math.round((due.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
-  if (diff === -1) return "Yesterday";
-  if (diff === 0) return "Today";
-  if (diff === 1) return "Tomorrow";
+  if (diff === -1) return dateAndTimeStrings.yesterday;
+  if (diff === 0) return dateAndTimeStrings.today;
+  if (diff === 1) return dateAndTimeStrings.tomorrow;
   return format(due, "d MMM");
 };
 
@@ -65,9 +65,9 @@ export const relativeDaysLabel = (iso: string) => {
   const due = parseISO(iso);
   due.setHours(0, 0, 0, 0);
   const diff = Math.round((due.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
-  if (diff === 0) return "Today";
-  if (diff === 1) return "Tomorrow";
-  if (diff === -1) return "Yesterday";
-  if (diff > 0) return `in ${diff} days`;
-  return `${Math.abs(diff)} days ago`;
+  if (diff === 0) return dateAndTimeStrings.today;
+  if (diff === 1) return dateAndTimeStrings.tomorrow;
+  if (diff === -1) return dateAndTimeStrings.yesterday;
+  if (diff > 0) return dateAndTimeStrings.inDays(diff);
+  return dateAndTimeStrings.daysAgo(Math.abs(diff));
 };

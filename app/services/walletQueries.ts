@@ -12,6 +12,7 @@ import { CategoryNumber, typeIds } from "modules/categories";
 import { MAX_AMOUNT } from "modules/numbers";
 import { addDays, format } from "date-fns";
 import { getBalanceHistoryRange } from "app/features/balance/modules/balanceHistory";
+import { changeBalanceStrings } from "constants/strings";
 
 export const getAllWalletsWithBalance = () =>
   db
@@ -57,7 +58,7 @@ export const changeCurrentBalance = async (
     type_id: type,
     wallet_id,
     date: formatIsoDate(new Date()),
-    description: `Balance correction. New balance: ${newBalance}`,
+    description: changeBalanceStrings.correctionDescription(`${newBalance}`),
   });
 };
 

@@ -15,7 +15,7 @@ const WalletSettings: React.FC = () => {
   const canDeleteWallet = wallets.length > 1;
 
   const onAddNewPress = () => {
-    AlertPrompt.prompt("Give your wallet a name", null, (walletName) => {
+    AlertPrompt.prompt(walletStrings.namePrompt, null, (walletName) => {
       createWallet({ walletName });
     });
   };

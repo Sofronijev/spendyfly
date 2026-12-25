@@ -12,6 +12,7 @@ import HistoryChartLabel from "./HistoryChartLabel";
 import AppActivityIndicator from "components/AppActivityIndicator";
 import { useGetNumberSeparatorQuery } from "app/queries/user";
 import { getHistoryChartData, getTotalChange } from "../../modules/historyChart";
+import { balanceStrings } from "constants/strings";
 
 const Y_AXIS_LABEL_WIDTH = 70;
 
@@ -80,7 +81,7 @@ const TotalHistoryChart: React.FC = () => {
       }}
     >
       <View style={styles.titleContainer}>
-        <Label style={styles.title}>Balance trend</Label>
+        <Label style={styles.title}>{balanceStrings.balanceTrend}</Label>
         <View style={styles.daysContainer}>
           {daysOptions.map((option) => (
             <TouchableOpacity
@@ -88,7 +89,7 @@ const TotalHistoryChart: React.FC = () => {
               style={[styles.daysButton, option === numOfDays && styles.selectedDay]}
               onPress={() => setNumOfDays(option)}
             >
-              <Label>{`${option} d`}</Label>
+              <Label>{balanceStrings.days(option)}</Label>
             </TouchableOpacity>
           ))}
         </View>
@@ -103,11 +104,9 @@ const TotalHistoryChart: React.FC = () => {
           />
         )}
         <Label style={{ color: changeAmount >= 0 ? colors.primary : colors.redDark }}>
-          {`Balance change: ${formatDecimalDigits(
-            changeAmount,
-            delimiter,
-            decimal,
-          )}${formatPercent}`}
+          {balanceStrings.balanceChange(
+            `${formatDecimalDigits(changeAmount, delimiter, decimal)}${formatPercent}`,
+          )}
         </Label>
       </View>
       <LineChart

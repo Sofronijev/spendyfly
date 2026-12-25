@@ -14,6 +14,7 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from "react-native-reanimated";
+import { balanceStrings } from "constants/strings";
 
 const ANIMATION_CONFIG = {
   duration: 500,
@@ -71,7 +72,7 @@ const TotalWalletsBalance: FC = () => {
   }));
 
   const isSingleCurrency = walletsTotal.length === 1;
-  const walletCountLabel = `${data.length} ${data.length === 1 ? "wallet" : "wallets"}`;
+  const walletCountLabel = balanceStrings.walletCount(data.length);
 
   const renderAmount = (amount: number, currencyCode: string, currencySymbol: string) => {
     const currency = currencySymbol || currencyCode;
@@ -101,7 +102,7 @@ const TotalWalletsBalance: FC = () => {
     <ShadowBoxView style={styles.container}>
       <View style={styles.header}>
         <View style={styles.titleRow}>
-          <Label style={[styles.title, !showTotalAmount && styles.mutedTitle]}>Total</Label>
+          <Label style={[styles.title, !showTotalAmount && styles.mutedTitle]}>{balanceStrings.total}</Label>
           {!!data.length && <Label style={styles.subtitle}>{walletCountLabel}</Label>}
         </View>
         {isSingleCurrency && (
@@ -115,7 +116,7 @@ const TotalWalletsBalance: FC = () => {
         <TotalAmountToggle size={20} />
       </View>
 
-      {!walletsTotal.length && !isLoading && <Label style={styles.emptyText}>No wallets yet</Label>}
+      {!walletsTotal.length && !isLoading && <Label style={styles.emptyText}>{balanceStrings.noWallets}</Label>}
 
       {walletsTotal.length > 1 && (
         <Animated.View

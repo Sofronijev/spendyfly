@@ -1,18 +1,6 @@
 import type { DeletionImpact } from "app/services/categoryQueries";
 import { deletionStrings } from "constants/strings";
 
-const recordsLabel = ({ transactions, upcomingPayments }: DeletionImpact) => {
-  if (transactions && upcomingPayments) {
-    return deletionStrings.both(
-      deletionStrings.transactions(transactions),
-      deletionStrings.upcomingPayments(upcomingPayments),
-    );
-  }
-  return transactions
-    ? deletionStrings.transactions(transactions)
-    : deletionStrings.upcomingPayments(upcomingPayments);
-};
-
 export const sentences = (...parts: (string | null)[]) => parts.filter(Boolean).join(" ");
 
 export const hasRecords = (impact: DeletionImpact) =>
@@ -22,11 +10,9 @@ export const categoryDeletionMessage = (impact: DeletionImpact) => {
   if (!hasRecords(impact)) return deletionStrings.cannotBeUndone;
 
   return sentences(
-    deletionStrings.willBeDeleted(recordsLabel(impact)),
+    deletionStrings.willBeDeleted(impact.transactions, impact.upcomingPayments),
     impact.transactions ? deletionStrings.balancesWillChange : null,
-    impact.unpaidInstances
-      ? deletionStrings.willShowUnpaid(deletionStrings.paidUpcomingPayments(impact.unpaidInstances))
-      : null,
+    impact.unpaidInstances ? deletionStrings.willShowUnpaid(impact.unpaidInstances) : null,
     deletionStrings.cannotBeUndone,
   );
 };
@@ -50,12 +36,9 @@ export const subcategoryRemovalMessage = (impact: DeletionImpact) => {
   const isSingle = impact.transactions + impact.upcomingPayments === 1;
 
   return sentences(
-    deletionStrings.subcategoryRecords(recordsLabel(impact), isSingle),
+    deletionStrings.subcategoryRecords(impact.transactions, impact.upcomingPayments, isSingle),
     impact.unpaidInstances
-      ? deletionStrings.deletingMarksUnpaid(
-          deletionStrings.paidUpcomingPayments(impact.unpaidInstances),
-          isSingle,
-        )
+      ? deletionStrings.deletingMarksUnpaid(impact.unpaidInstances, isSingle)
       : null,
   );
 };

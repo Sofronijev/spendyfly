@@ -27,9 +27,9 @@ const statusMeta: Record<
   UpcomingPaymentInstanceRow["status"] | "missed",
   { label: string; tone: "success" | "danger" | "muted" } | null
 > = {
-  paid: { label: "Paid", tone: "success" },
+  paid: { label: upcomingPaymentStrings.paid, tone: "success" },
   paidOther: { label: upcomingPaymentStrings.paidElsewhere, tone: "success" },
-  missed: { label: "Missed", tone: "danger" },
+  missed: { label: upcomingPaymentStrings.missed, tone: "danger" },
   canceled: { label: upcomingPaymentStrings.skipped, tone: "muted" },
   pending: null,
 };
@@ -76,7 +76,7 @@ const InstanceRow: React.FC<Props> = ({
       {row.status === "pending" && (
         <View style={actionRowStyle}>
           <ButtonText
-            title='Pay'
+            title={upcomingPaymentStrings.pay}
             onPress={() => onPay(row.id)}
             buttonStyle={styles.actionText}
           />
@@ -91,7 +91,7 @@ const InstanceRow: React.FC<Props> = ({
       {canRestore && (
         <View style={actionRowStyle}>
           <ButtonText
-            title='Restore'
+            title={upcomingPaymentStrings.restore}
             onPress={() => onRestore(row.id)}
             buttonStyle={styles.actionText}
           />

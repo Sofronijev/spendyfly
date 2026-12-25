@@ -21,17 +21,17 @@ export type UpcomingPaymentFormInputs = {
 };
 
 export const upcomingPaymentValidationSchema = Yup.object({
-  date: Yup.string().required().label("Date"),
+  date: Yup.string().required().label(validationStrings.labels.date),
   amount: Yup.number()
-    .typeError("Please enter a valid number for the amount")
-    .min(0, "Amount cannot be negative")
+    .typeError(validationStrings.invalidAmount)
+    .min(0, validationStrings.amountNotNegative)
     .max(MAX_AMOUNT, validationStrings.amountTooLarge)
-    .label("Amount"),
-  category: Yup.object().required("Please choose a category").label("Category"),
-  type: Yup.object().nullable().notRequired().label("Type"),
-  currencyCode: Yup.string().trim().label("Currency"),
+    .label(validationStrings.labels.amount),
+  category: Yup.object().required(validationStrings.chooseCategory).label(validationStrings.labels.category),
+  type: Yup.object().nullable().notRequired().label(validationStrings.labels.type),
+  currencyCode: Yup.string().trim().label(validationStrings.labels.currency),
   currencySymbol: Yup.string(),
-  name: Yup.string().trim().required("Please enter a name").max(255),
+  name: Yup.string().trim().required(validationStrings.enterName).max(255),
   recurrence: Yup.string().oneOf([...RECURRENCE_VALUES]).required(),
   customIntervalValue: Yup.number()
     .nullable()
@@ -39,10 +39,10 @@ export const upcomingPaymentValidationSchema = Yup.object({
       is: "custom",
       then: (schema) =>
         schema
-          .typeError("Enter a number")
-          .required("Enter the interval")
+          .typeError(validationStrings.enterNumber)
+          .required(validationStrings.enterInterval)
           .integer()
-          .moreThan(0, "Interval must be greater than 0"),
+          .moreThan(0, validationStrings.intervalAboveZero),
       otherwise: (schema) => schema.notRequired(),
     }),
   customIntervalUnit: Yup.string()
@@ -51,8 +51,8 @@ export const upcomingPaymentValidationSchema = Yup.object({
       is: "custom",
       then: (schema) =>
         schema
-          .oneOf([...CUSTOM_INTERVAL_UNIT_VALUES], "Pick an interval unit")
-          .required("Pick an interval unit"),
+          .oneOf([...CUSTOM_INTERVAL_UNIT_VALUES], validationStrings.pickIntervalUnit)
+          .required(validationStrings.pickIntervalUnit),
       otherwise: (schema) => schema.notRequired(),
     }),
   endDate: Yup.string()
@@ -60,7 +60,7 @@ export const upcomingPaymentValidationSchema = Yup.object({
     .when(["recurrence", "date"], {
       is: (recurrence: Recurrence) => recurrence !== "none",
       then: (schema) =>
-        schema.test("after-start", "End date must be after the first due date", function (value) {
+        schema.test("after-start", validationStrings.endAfterStart, function (value) {
           if (!value) return true;
           const { date } = this.parent as { date: string };
           return new Date(value).getTime() > new Date(date).getTime();

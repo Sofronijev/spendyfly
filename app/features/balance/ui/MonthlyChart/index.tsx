@@ -13,6 +13,7 @@ import { CategoriesWithType } from "db";
 import { useGetNumberSeparatorQuery } from "app/queries/user";
 import { AppTheme, useColors, useThemedStyles } from "app/theme/useThemedStyles";
 import LabelInfo from "components/LabelInfo";
+import { balanceStrings } from "constants/strings";
 
 const formatBarData = (
   data: GetMonthlyAmountsType,
@@ -96,7 +97,7 @@ const MonthlyChart: FC<Props> = ({ date }) => {
       />
       {!hasData && !isLoading && (
         <View style={styles.emptyWrapper}>
-          <LabelInfo text='No data for this month' />
+          <LabelInfo text={balanceStrings.noMonthData} />
         </View>
       )}
       <AppActivityIndicator isLoading={isLoading || selectedWalletLoading} />

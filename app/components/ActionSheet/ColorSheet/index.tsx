@@ -7,6 +7,7 @@ import SheetHeader from "../components/SheetHeader";
 import colors from "constants/colors";
 import { colorsArray } from "./sheetColors";
 import { BottomSheetModalMethods } from "@gorhom/bottom-sheet/lib/typescript/types";
+import { sheetStrings } from "constants/strings";
 
 type Data = {
   onSelect: (color: string) => void;
@@ -49,7 +50,7 @@ const ColorSheet: FC<Data> = ({ onSelect, selected }) => {
         data={colorsArray}
         renderItem={renderItem}
         contentContainerStyle={styles.container}
-        ListHeaderComponent={() => <SheetHeader title='Pick a color' />}
+        ListHeaderComponent={() => <SheetHeader title={sheetStrings.pickColor} />}
         stickyHeaderIndices={[0]}
       />
     </SheetModal>

@@ -4,7 +4,7 @@ import HomeNavigator from "./HomeNavigator";
 import colors from "constants/colors";
 import { AppStackParamList } from "./routes";
 import TransactionForm from "app/features/balance/ui/TransactionForm/TransactionForm";
-import { transactionStrings, transferStrings } from "constants/strings";
+import { navigationStrings, transactionStrings, transferStrings } from "constants/strings";
 import WalletSettings from "app/features/settings/ui/wallets";
 import TransferForm from "app/features/balance/ui/TransferFrom/TransferForm";
 import TransactionSearch from "app/features/balance/ui/TransactionSearch";
@@ -64,7 +64,7 @@ const AppNavigator: React.FC = () => {
           component={WalletSettings}
           options={{
             animation: "default",
-            title: "Wallet settings",
+            title: navigationStrings.walletSettings,
           }}
         />
         <Stack.Screen
@@ -80,7 +80,7 @@ const AppNavigator: React.FC = () => {
           component={PinSettings}
           options={{
             animation: "default",
-            title: "Pin Code",
+            title: navigationStrings.pinCode,
           }}
         />
         <Stack.Screen
@@ -88,7 +88,7 @@ const AppNavigator: React.FC = () => {
           component={DashboardSettings}
           options={{
             animation: "default",
-            title: "Dashboard settings",
+            title: navigationStrings.dashboardSettings,
           }}
         />
         <Stack.Screen
@@ -96,7 +96,7 @@ const AppNavigator: React.FC = () => {
           component={NumberSeparators}
           options={{
             animation: "default",
-            title: "Number separators",
+            title: navigationStrings.numberSeparators,
           }}
         />
         <Stack.Screen
@@ -104,14 +104,14 @@ const AppNavigator: React.FC = () => {
           component={TransactionFilters}
           options={{
             animation: "slide_from_right",
-            title: "Filters",
+            title: navigationStrings.filters,
           }}
         />
         <Stack.Screen
           name='CategorySettings'
           component={CategorySettings}
           options={{
-            title: "Category settings",
+            title: navigationStrings.categorySettings,
           }}
         />
         <Stack.Screen
@@ -119,7 +119,7 @@ const AppNavigator: React.FC = () => {
           component={CategoryForm}
           options={{
             animation: "default",
-            title: "Add category",
+            title: navigationStrings.addCategory,
           }}
         />
         <Stack.Screen
@@ -127,7 +127,7 @@ const AppNavigator: React.FC = () => {
           component={DatabaseBackupScreen}
           options={{
             animation: "default",
-            title: "Backup & Restore",
+            title: navigationStrings.backupAndRestore,
           }}
         />
         <Stack.Screen
@@ -135,7 +135,7 @@ const AppNavigator: React.FC = () => {
           component={AboutScreen}
           options={{
             animation: "default",
-            title: "About",
+            title: navigationStrings.about,
           }}
         />
         <Stack.Screen
@@ -143,7 +143,7 @@ const AppNavigator: React.FC = () => {
           component={UpcomingPaymentForm}
           options={({ route }) => ({
             animation: "slide_from_bottom",
-            title: route.params?.id ? "Edit upcoming payment" : "New upcoming payment",
+            title: route.params?.id ? navigationStrings.editUpcomingPayment : navigationStrings.newUpcomingPayment,
           })}
         />
         <Stack.Screen
@@ -151,14 +151,14 @@ const AppNavigator: React.FC = () => {
           component={UpcomingPaymentDetails}
           options={{
             animation: "slide_from_bottom",
-            title: "Upcoming payment",
+            title: navigationStrings.upcomingPayment,
           }}
         />
         <Stack.Screen
           name='ManageUpcomingPayments'
           component={UpcomingPaymentsSettings}
           options={{
-            title: "Manage payments",
+            title: navigationStrings.managePayments,
           }}
         />
       </Stack.Navigator>

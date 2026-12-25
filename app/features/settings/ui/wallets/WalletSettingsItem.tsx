@@ -18,7 +18,7 @@ import AlertPrompt from "components/AlertPrompt";
 import { useGetNumberSeparatorQuery } from "app/queries/user";
 import { useActionSheet } from "components/ActionSheet/ActionSheetContext";
 import { SHEETS } from "components/ActionSheet/ActionSheetManager";
-import { changeBalanceStrings, startingBalanceStrings } from "constants/strings";
+import { changeBalanceStrings, startingBalanceStrings, walletStrings } from "constants/strings";
 import { AppTheme, useColors, useThemedStyles } from "app/theme/useThemedStyles";
 import { addColorOpacity } from "modules/colorHelper";
 import ShadowBoxView from "components/ShadowBoxView";
@@ -54,7 +54,7 @@ const WalletSettingsItem: React.FC<Props> = ({ wallet, canDeleteWallet }) => {
     walletName,
   } = wallet;
 
-  const currency = currencyCode || currencySymbol ? `${currencyCode} ${currencySymbol}` : "None";
+  const currency = currencyCode || currencySymbol ? `${currencyCode} ${currencySymbol}` : walletStrings.noCurrency;
 
   const onStartingBalancePress = () => {
     openSheet({
@@ -115,7 +115,7 @@ const WalletSettingsItem: React.FC<Props> = ({ wallet, canDeleteWallet }) => {
 
   const onEditName = () => {
     AlertPrompt.prompt(
-      "Rename your wallet",
+      walletStrings.renamePrompt,
       null,
       (walletName) => {
         changeWalletName({ id: walletId, walletName });
@@ -163,7 +163,7 @@ const WalletSettingsItem: React.FC<Props> = ({ wallet, canDeleteWallet }) => {
             <View style={styles.iconContainer}>
               <Feather name='dollar-sign' size={18} color={muted} />
             </View>
-            <Label style={styles.settingLabel}>Balance</Label>
+            <Label style={styles.settingLabel}>{walletStrings.balance}</Label>
           </View>
           <View style={styles.settingRight}>
             <Label style={styles.settingValue}>
@@ -182,7 +182,7 @@ const WalletSettingsItem: React.FC<Props> = ({ wallet, canDeleteWallet }) => {
             <View style={styles.iconContainer}>
               <Feather name='trending-up' size={18} color={muted} />
             </View>
-            <Label style={styles.settingLabel}>Starting Balance</Label>
+            <Label style={styles.settingLabel}>{walletStrings.startingBalance}</Label>
           </View>
           <View style={styles.settingRight}>
             <Label style={styles.settingValue}>
@@ -197,7 +197,7 @@ const WalletSettingsItem: React.FC<Props> = ({ wallet, canDeleteWallet }) => {
             <View style={styles.iconContainer}>
               <Feather name='globe' size={18} color={muted} />
             </View>
-            <Label style={styles.settingLabel}>Currency</Label>
+            <Label style={styles.settingLabel}>{walletStrings.currency}</Label>
           </View>
           <View style={styles.settingRight}>
             <Label style={styles.settingValue}>{currency}</Label>
@@ -210,7 +210,7 @@ const WalletSettingsItem: React.FC<Props> = ({ wallet, canDeleteWallet }) => {
             <View style={styles.iconContainer}>
               <Feather name='droplet' size={18} color={muted} />
             </View>
-            <Label style={styles.settingLabel}>Color</Label>
+            <Label style={styles.settingLabel}>{walletStrings.color}</Label>
           </View>
           <View style={styles.settingRight}>
             <View style={[styles.colorBox, { backgroundColor: color }]} />

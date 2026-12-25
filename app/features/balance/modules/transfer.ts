@@ -5,24 +5,24 @@ import { MAX_AMOUNT } from "modules/numbers";
 import { validationStrings } from "constants/strings";
 
 export const transactionValidationSchema = Yup.object({
-  date: Yup.string().required().label("Date"),
+  date: Yup.string().required().label(validationStrings.labels.date),
   amountTo: Yup.number()
-    .typeError("Please enter a valid number for the amount")
-    .required("Please enter the amount to transfer")
-    .moreThan(0, "Amount must be greater than 0")
+    .typeError(validationStrings.invalidAmount)
+    .required(validationStrings.enterTransferAmount)
+    .moreThan(0, validationStrings.amountAboveZero)
     .max(MAX_AMOUNT, validationStrings.amountTooLarge)
-    .label("Amount"),
+    .label(validationStrings.labels.amount),
   amountFrom: Yup.number()
-    .typeError("Please enter a valid number for the amount")
-    .required("Please enter the amount to transfer")
-    .moreThan(0, "Amount must be greater than 0")
+    .typeError(validationStrings.invalidAmount)
+    .required(validationStrings.enterTransferAmount)
+    .moreThan(0, validationStrings.amountAboveZero)
     .max(MAX_AMOUNT, validationStrings.amountTooLarge)
-    .label("Amount"),
-  walletIdTo: Yup.number().required("Please select the wallet").label("Wallet"),
+    .label(validationStrings.labels.amount),
+  walletIdTo: Yup.number().required(validationStrings.selectWallet).label(validationStrings.labels.wallet),
   walletIdFrom: Yup.number()
-    .required("Please select the wallet")
-    .label("Wallet")
-    .test("notEqual", "Can't transfer funds to the same wallet", function (value) {
+    .required(validationStrings.selectWallet)
+    .label(validationStrings.labels.wallet)
+    .test("notEqual", validationStrings.sameWalletTransfer, function (value) {
       const { walletIdTo } = this.parent;
       return value !== walletIdTo;
     }),

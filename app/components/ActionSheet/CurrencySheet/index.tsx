@@ -8,6 +8,7 @@ import Label from "components/Label";
 import { CurrencyType, currencies } from "app/currencies/currencies";
 import SheetHeader from "../components/SheetHeader";
 import { AppTheme, useThemedStyles, useColors } from "app/theme/useThemedStyles";
+import { sheetStrings } from "constants/strings";
 
 type Props = {
   onSelect: (currency: CurrencyType | null) => void;
@@ -72,7 +73,11 @@ const CurrencySheet: FC<Props> = ({ onSelect, selectedCurrencyCode, allowedCurre
         renderItem={renderItem}
         contentContainerStyle={styles.container}
         ListHeaderComponent={() => (
-          <SheetHeader title='Select a currency' onBack={onRemoveCurrency} backText={"Remove"} />
+          <SheetHeader
+            title={sheetStrings.selectCurrency}
+            onBack={onRemoveCurrency}
+            backText={sheetStrings.removeCurrency}
+          />
         )}
         stickyHeaderIndices={[0]}
         keyExtractor={keyExtractor}

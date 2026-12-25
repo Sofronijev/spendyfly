@@ -14,22 +14,22 @@ export type TransactionFromInputs = {
 };
 
 export const transactionValidationSchema = Yup.object({
-  date: Yup.string().required().label("Date"),
+  date: Yup.string().required().label(validationStrings.labels.date),
   amount: Yup.number()
-    .typeError("Please enter a valid number for the amount")
-    .required("Please enter the transaction amount")
-    .moreThan(0, "Amount must be greater than 0")
+    .typeError(validationStrings.invalidAmount)
+    .required(validationStrings.enterTransactionAmount)
+    .moreThan(0, validationStrings.amountAboveZero)
     .max(MAX_AMOUNT, validationStrings.amountTooLarge)
-    .label("Amount"),
-  category: Yup.object().required("Please choose a category").label("Category"),
+    .label(validationStrings.labels.amount),
+  category: Yup.object().required(validationStrings.chooseCategory).label(validationStrings.labels.category),
   type: Yup.object()
     .nullable()
     .when("category", ([category], schema) => {
       if (category?.id === 12) {
-        return schema.required("Balance correction requires selecting an option.");
+        return schema.required(validationStrings.chooseCorrectionOption);
       }
       return schema.notRequired();
     })
-    .label("Type"),
-  walletId: Yup.number().required().label("Wallet"),
+    .label(validationStrings.labels.type),
+  walletId: Yup.number().required().label(validationStrings.labels.wallet),
 });

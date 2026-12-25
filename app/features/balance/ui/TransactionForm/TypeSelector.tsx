@@ -6,6 +6,7 @@ import { AppTheme, useThemedStyles } from "app/theme/useThemedStyles";
 import { useAddTypeMutation } from "app/queries/types";
 import AlertPrompt from "components/AlertPrompt";
 import colors from "constants/colors";
+import { categoryStrings } from "constants/strings";
 
 type Props = {
   selected?: number | undefined;
@@ -18,11 +19,12 @@ type Props = {
 
 type AddButton = {
   id: 0;
-  name: "+ Add";
+  name: string;
+  isAddButton: true;
 };
 
 const isAddButtonType = (obj: Type | AddButton): obj is AddButton => {
-  return obj?.id === 0 && obj?.name === "+ Add";
+  return "isAddButton" in obj;
 };
 
 const TypeSelector: React.FC<Props> = ({
@@ -48,13 +50,14 @@ const TypeSelector: React.FC<Props> = ({
         ...types,
         {
           id: 0,
-          name: "+ Add",
+          name: categoryStrings.addSubcategory,
+          isAddButton: true,
         },
       ]
     : types;
 
   const onAddNew = () => {
-    AlertPrompt.prompt("Add new subcategory name", null, (name: string) => {
+    AlertPrompt.prompt(categoryStrings.newSubcategoryPrompt, null, (name: string) => {
       addType({ categoryId, name });
     });
   };

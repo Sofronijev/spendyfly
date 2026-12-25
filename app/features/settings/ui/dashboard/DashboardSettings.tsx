@@ -6,6 +6,7 @@ import AppSwitch from "components/AppSwitch";
 import { useDashboardOptions } from "app/context/DashboardOptions/DashboardOptionsContext";
 import ShadowBoxView from "components/ShadowBoxView";
 import { AppTheme, useThemedStyles } from "app/theme/useThemedStyles";
+import { settingsStrings } from "constants/strings";
 
 const dashboardItems: {
   title: string;
@@ -13,28 +14,28 @@ const dashboardItems: {
   key: keyof DashboardOptions;
 }[] = [
   {
-    title: "Total balance",
-    description: "Shows your current overall balance across all wallets.",
+    title: settingsStrings.dashboardItems.showTotalBalance.title,
+    description: settingsStrings.dashboardItems.showTotalBalance.description,
     key: "showTotalBalance",
   },
   {
-    title: "Monthly summary",
-    description: "An overview of your income and expenses for the current month.",
+    title: settingsStrings.dashboardItems.showMonthlySummary.title,
+    description: settingsStrings.dashboardItems.showMonthlySummary.description,
     key: "showMonthlySummary",
   },
   {
-    title: "Balance trend",
-    description: "Visualizes how your balance changes over time.",
+    title: settingsStrings.dashboardItems.showBalanceTrend.title,
+    description: settingsStrings.dashboardItems.showBalanceTrend.description,
     key: "showBalanceTrend",
   },
   {
-    title: "Payment reminders",
-    description: "Shows a reminder when a payment is overdue or due today.",
+    title: settingsStrings.dashboardItems.showUpcomingPayments.title,
+    description: settingsStrings.dashboardItems.showUpcomingPayments.description,
     key: "showUpcomingPayments",
   },
   {
-    title: "Recent transactions",
-    description: "Displays your latest transactions at a glance.",
+    title: settingsStrings.dashboardItems.showRecentTransactions.title,
+    description: settingsStrings.dashboardItems.showRecentTransactions.description,
     key: "showRecentTransactions",
   },
 ];
