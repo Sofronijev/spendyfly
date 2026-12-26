@@ -11,12 +11,13 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useTransactionFilters } from "./context/TransactionFiltersContext";
 import { SelectedCategories, SelectedTypes } from "app/features/balance/modules/transactionFilters";
 import { objectKeys } from "modules/utils";
-import { dialogStrings, categoryStrings } from "constants/strings";
+import { useTranslation } from "react-i18next";
 import { useNavigation } from "@react-navigation/native";
 import HeaderTextButton from "components/Header/HeaderTextButton";
 import CustomButton from "components/CustomButton";
 
 const TransactionFilters: FC = () => {
+  const { t } = useTranslation();
   const navigation = useNavigation();
   const styles = useThemedStyles(themeStyles);
   const colors = useColors();
@@ -44,10 +45,10 @@ const TransactionFilters: FC = () => {
 
     navigation.setOptions({
       headerRight: () => (
-        <HeaderTextButton onPress={resetFilters}>{dialogStrings.reset}</HeaderTextButton>
+        <HeaderTextButton onPress={resetFilters}>{t("dialog.reset")}</HeaderTextButton>
       ),
     });
-  }, [navigation]);
+  }, [navigation, t]);
 
   const onCategoriesSelect = useCallback((data: SelectedCategories) => {
     setSelectedCategories(data);
@@ -102,11 +103,11 @@ const TransactionFilters: FC = () => {
     <SafeAreaView edges={["bottom"]} style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={styles.container}>
         <View style={styles.section}>
-          <ListLabel style={styles.sectionLabel}>{categoryStrings.categories}</ListLabel>
+          <ListLabel style={styles.sectionLabel}>{t("category.categories")}</ListLabel>
 
           <TouchableOpacity style={styles.addButton} onPress={pickCategories} activeOpacity={0.7}>
             <MaterialIcons name='add-circle-outline' size={24} color={colors.primary} />
-            <ListLabel style={styles.addButtonText}>{categoryStrings.addCategory}</ListLabel>
+            <ListLabel style={styles.addButtonText}>{t("category.addCategory")}</ListLabel>
           </TouchableOpacity>
         </View>
 
@@ -127,7 +128,7 @@ const TransactionFilters: FC = () => {
       </ScrollView>
 
       <View style={styles.applyButton}>
-        <CustomButton title={dialogStrings.apply} onPress={onApply} />
+        <CustomButton title={t("dialog.apply")} onPress={onApply} />
       </View>
     </SafeAreaView>
   );

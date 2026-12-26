@@ -1,6 +1,6 @@
 import { isToday, parseISO, startOfDay } from "date-fns";
 import { formatIsoDate } from "modules/timeAndDate";
-import { upcomingPaymentStrings } from "constants/strings";
+import { t } from "app/i18n";
 import { getNextDueDate } from "app/modules/upcomingPayments/upcomingPaymentRecurrence";
 
 export const getTodayIsoThreshold = () => formatIsoDate(startOfDay(new Date()));
@@ -30,10 +30,10 @@ export const isScheduleFinished = (
 export const getScheduleEndMessage = (paidCount: number) =>
   paidCount > 0
     ? {
-        title: upcomingPaymentStrings.allPaidOff,
-        subtitle: upcomingPaymentStrings.allPaidOffSubtitle,
+        title: t("upcomingPayment.allPaidOff"),
+        subtitle: t("upcomingPayment.allPaidOffSubtitle"),
       }
     : {
-        title: upcomingPaymentStrings.scheduleEnded,
-        subtitle: upcomingPaymentStrings.scheduleEndedSubtitle,
+        title: t("upcomingPayment.scheduleEnded"),
+        subtitle: t("upcomingPayment.scheduleEndedSubtitle"),
       };

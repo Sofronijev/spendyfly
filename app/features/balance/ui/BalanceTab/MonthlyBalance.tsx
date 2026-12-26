@@ -7,7 +7,7 @@ import { formatDecimalDigits } from "modules/numbers";
 import AppActivityIndicator from "components/AppActivityIndicator";
 import MaterialCommunityIcons from "@react-native-vector-icons/material-design-icons/static";
 import FontAwesome from "@react-native-vector-icons/fontawesome/static";
-import { transactionStrings } from "constants/strings";
+import { useTranslation } from "react-i18next";
 import { format } from "date-fns";
 import { useGetMonthlyBalanceQuery } from "app/queries/transactions";
 import { useGetSelectedWalletQuery } from "app/queries/wallets";
@@ -19,6 +19,7 @@ import { AppTheme, useColors, useThemedStyles } from "app/theme/useThemedStyles"
 const getCurrentMonth = () => format(new Date(), monthYearFormat);
 
 const MonthlyBalance: React.FC = () => {
+  const { t } = useTranslation();
   const [selectedMonth, setSelectedMonth] = useState(getCurrentMonth);
   const { data: selectedWallet, isLoading: selectedWalletLoading } = useGetSelectedWalletQuery();
   const { data, isLoading } = useGetMonthlyBalanceQuery(selectedWallet?.walletId, selectedMonth);
@@ -59,17 +60,17 @@ const MonthlyBalance: React.FC = () => {
       </View>
 
       <View style={styles.row}>
-        <Label style={styles.label}>{transactionStrings.available}</Label>
+        <Label style={styles.label}>{t("transaction.available")}</Label>
         <Label style={[styles.balance, balance < 0 && styles.redBalance]}>
           {formatDecimalDigits(balance, delimiter, decimal)}
         </Label>
       </View>
       <View style={styles.row}>
-        <Label style={styles.label}>{transactionStrings.income}</Label>
+        <Label style={styles.label}>{t("transaction.income")}</Label>
         <Label style={styles.transactions}>{formatDecimalDigits(income, delimiter, decimal)}</Label>
       </View>
       <View style={styles.row}>
-        <Label style={styles.label}>{transactionStrings.expenses}</Label>
+        <Label style={styles.label}>{t("transaction.expenses")}</Label>
         <Label style={styles.transactions}>
           {formatDecimalDigits(expense, delimiter, decimal)}
         </Label>

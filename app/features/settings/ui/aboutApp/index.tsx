@@ -13,12 +13,13 @@ import ShadowBoxView from "components/ShadowBoxView";
 import colors from "constants/colors";
 import React, { FC } from "react";
 import { version } from "../../../../../package.json";
-import { aboutStrings } from "constants/strings";
+import { useTranslation } from "react-i18next";
 
 const AboutScreen: FC = () => {
+  const { t } = useTranslation();
   const styles = useThemedStyles(themeStyles);
   const email = "SpendyFly@gmail.com";
-  const storeName = Platform.OS === "ios" ? aboutStrings.appStore : aboutStrings.playStore;
+  const storeName = Platform.OS === "ios" ? t("about.appStore") : t("about.playStore");
   const appStoreId = "";
   const packageName = "com.misurapps.spendyfly";
 
@@ -36,37 +37,37 @@ const AboutScreen: FC = () => {
     <ScrollView contentContainerStyle={styles.container}>
       <View style={styles.header}>
         <Image source={require("../../../../assets/icon.png")} style={styles.logo} />
-        <Label style={styles.headerTitle}>{aboutStrings.appName}</Label>
-        <Label style={styles.headerSubtitle}>{aboutStrings.version(version)}</Label>
+        <Label style={styles.headerTitle}>{t("about.appName")}</Label>
+        <Label style={styles.headerSubtitle}>{t("about.version", { version })}</Label>
       </View>
 
       <ShadowBoxView style={styles.card}>
-        <Label style={styles.sectionTitle}>{aboutStrings.aboutTitle}</Label>
-        <Label style={styles.text}>{aboutStrings.aboutText}</Label>
+        <Label style={styles.sectionTitle}>{t("about.aboutTitle")}</Label>
+        <Label style={styles.text}>{t("about.aboutText")}</Label>
       </ShadowBoxView>
 
       <ShadowBoxView style={styles.card}>
-        <Label style={styles.sectionTitle}>{aboutStrings.privacyTitle}</Label>
-        <Label style={styles.text}>{aboutStrings.privacyText}</Label>
+        <Label style={styles.sectionTitle}>{t("about.privacyTitle")}</Label>
+        <Label style={styles.text}>{t("about.privacyText")}</Label>
       </ShadowBoxView>
 
       <ShadowBoxView style={styles.card}>
-        <Label style={styles.sectionTitle}>{aboutStrings.builtWithTitle}</Label>
-        <Label style={styles.text}>{aboutStrings.builtWithText}</Label>
+        <Label style={styles.sectionTitle}>{t("about.builtWithTitle")}</Label>
+        <Label style={styles.text}>{t("about.builtWithText")}</Label>
       </ShadowBoxView>
 
       <ShadowBoxView style={styles.card}>
-        <Label style={styles.sectionTitle}>{aboutStrings.feedbackTitle}</Label>
-        <Label style={styles.text}>{aboutStrings.feedbackText}</Label>
+        <Label style={styles.sectionTitle}>{t("about.feedbackTitle")}</Label>
+        <Label style={styles.text}>{t("about.feedbackText")}</Label>
 
         <TouchableOpacity onPress={openEmail} style={styles.button}>
           <Label style={styles.buttonText}>{email}</Label>
         </TouchableOpacity>
 
-        <Label style={styles.text}>{aboutStrings.reviewText(storeName)}</Label>
+        <Label style={styles.text}>{t("about.reviewText", { storeName })}</Label>
 
         <TouchableOpacity onPress={openStoreReview} style={styles.button}>
-          <Label style={styles.buttonText}>{aboutStrings.leaveReview}</Label>
+          <Label style={styles.buttonText}>{t("about.leaveReview")}</Label>
         </TouchableOpacity>
       </ShadowBoxView>
     </ScrollView>

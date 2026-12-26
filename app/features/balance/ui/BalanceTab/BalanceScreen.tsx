@@ -9,7 +9,7 @@ import MonthlyBalance from "./MonthlyBalance";
 import { useSetStartingBalanceMutation, useGetSelectedWalletQuery } from "app/queries/wallets";
 import { useActionSheet } from "components/ActionSheet/ActionSheetContext";
 import { SHEETS } from "components/ActionSheet/ActionSheetManager";
-import { startingBalanceStrings, transactionStrings } from "constants/strings";
+import { useTranslation } from "react-i18next";
 import { AppTheme, useThemedStyles } from "app/theme/useThemedStyles";
 import TotalHistoryChart from "../HistoryChart/TotalHistoryChart";
 import TotalWalletsBalance from "./TotalWalletsBalance";
@@ -23,6 +23,7 @@ import UpcomingPaymentsAlertBanner from "app/features/upcomingPayments/ui/Upcomi
 import { useFloatingTabBarSpace } from "app/navigation/useFloatingTabBarSpace";
 
 const BalanceScreen: React.FC = () => {
+  const { t } = useTranslation();
   const navigation = useAppNavigation();
   const { data: selectedWallet } = useGetSelectedWalletQuery();
   const { setStartingBalance } = useSetStartingBalanceMutation();
@@ -57,8 +58,8 @@ const BalanceScreen: React.FC = () => {
       props: {
         onSetAmount: (amount: number) =>
           setStartingBalance({ id: selectedWallet.walletId, amount }),
-        title: startingBalanceStrings.title,
-        subtitle: startingBalanceStrings.subtitle,
+        title: t("startingBalance.title"),
+        subtitle: t("startingBalance.subtitle"),
       },
     });
   };
@@ -91,14 +92,14 @@ const BalanceScreen: React.FC = () => {
           <View style={tStyles.itemContainer}>
             <RecentTransactions
               isLoading={false}
-              title={transactionStrings.recentTransactions}
+              title={t("transaction.recentTransactions")}
               nullScreen={
                 <NullScreen
                   isLoading={false}
-                  title={transactionStrings.noRecentTransactions.title}
-                  subtitle={transactionStrings.noRecentTransactions.subtitle}
+                  title={t("transaction.noRecentTransactions.title")}
+                  subtitle={t("transaction.noRecentTransactions.subtitle")}
                   icon='wallet'
-                  buttonText={hasStartingBalance ? undefined : transactionStrings.addStartingBalance}
+                  buttonText={hasStartingBalance ? undefined : t("transaction.addStartingBalance")}
                   onPress={onChangeStartingBalance}
                 />
               }
@@ -107,7 +108,7 @@ const BalanceScreen: React.FC = () => {
         ) : (
           <ShadowBoxView style={tStyles.button}>
             <ButtonText
-              title={transactionStrings.viewAllTransactions}
+              title={t("transaction.viewAllTransactions")}
               onPress={() => {
                 navigation.navigate("TransactionSearch");
               }}

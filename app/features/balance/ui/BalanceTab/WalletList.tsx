@@ -21,7 +21,6 @@ import {
 import { useGetNumberSeparatorQuery, useGetShowTotalAmount } from "app/queries/user";
 import { useActionSheet } from "components/ActionSheet/ActionSheetContext";
 import { SHEETS } from "components/ActionSheet/ActionSheetManager";
-import { changeBalanceStrings, transferStrings } from "constants/strings";
 import { useTranslation } from "react-i18next";
 import { AppTheme, useColors, useThemedStyles } from "app/theme/useThemedStyles";
 import TotalAmountToggle from "./TotalAmountToggle";
@@ -71,8 +70,8 @@ const WalletList: React.FC<WalletListProps> = ({ selectedWalletId }) => {
           if (Number(newAmount).toFixed(2) === Number(balance).toFixed(2)) return;
           changeCurrentBalance({ id: walletId, currentAmount: balance, newAmount });
         },
-        title: changeBalanceStrings.title,
-        subtitle: changeBalanceStrings.subtitle,
+        title: t("changeBalance.title"),
+        subtitle: t("changeBalance.subtitle"),
         showOperators: true,
         initialValue: roundDecimals(balance),
       },
@@ -86,8 +85,8 @@ const WalletList: React.FC<WalletListProps> = ({ selectedWalletId }) => {
       navigation.navigate("TransferForm", { walletId });
     } else {
       Alert.alert(
-        transferStrings.notPossibleTitle,
-        transferStrings.notPossibleMessage,
+        t("transfer.notPossibleTitle"),
+        t("transfer.notPossibleMessage"),
       );
     }
   };

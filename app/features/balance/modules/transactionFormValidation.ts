@@ -1,7 +1,7 @@
 import * as Yup from "yup";
 import { Category, Type } from "db";
 import { MAX_AMOUNT } from "modules/numbers";
-import { validationStrings } from "constants/strings";
+import { t } from "app/i18n";
 
 export type TransactionFromInputs = {
   date: string;
@@ -14,22 +14,24 @@ export type TransactionFromInputs = {
 };
 
 export const transactionValidationSchema = Yup.object({
-  date: Yup.string().required().label(validationStrings.labels.date),
+  date: Yup.string().required().label(t("validation.labels.date")),
   amount: Yup.number()
-    .typeError(validationStrings.invalidAmount)
-    .required(validationStrings.enterTransactionAmount)
-    .moreThan(0, validationStrings.amountAboveZero)
-    .max(MAX_AMOUNT, validationStrings.amountTooLarge)
-    .label(validationStrings.labels.amount),
-  category: Yup.object().required(validationStrings.chooseCategory).label(validationStrings.labels.category),
+    .typeError(t("validation.invalidAmount"))
+    .required(t("validation.enterTransactionAmount"))
+    .moreThan(0, t("validation.amountAboveZero"))
+    .max(MAX_AMOUNT, t("validation.amountTooLarge"))
+    .label(t("validation.labels.amount")),
+  category: Yup.object()
+    .required(t("validation.chooseCategory"))
+    .label(t("validation.labels.category")),
   type: Yup.object()
     .nullable()
     .when("category", ([category], schema) => {
       if (category?.id === 12) {
-        return schema.required(validationStrings.chooseCorrectionOption);
+        return schema.required(t("validation.chooseCorrectionOption"));
       }
       return schema.notRequired();
     })
-    .label(validationStrings.labels.type),
-  walletId: Yup.number().required().label(validationStrings.labels.wallet),
+    .label(t("validation.labels.type")),
+  walletId: Yup.number().required().label(t("validation.labels.wallet")),
 });

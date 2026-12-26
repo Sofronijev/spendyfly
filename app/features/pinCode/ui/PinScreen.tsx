@@ -12,9 +12,10 @@ import { usePinCodeStatus } from "./PinCodeStatusProvider";
 import { useGetPinCodeDataQuery } from "app/queries/user";
 import { tapHaptic } from "modules/haptics";
 import { AppTheme, useColors, useThemedStyles } from "app/theme/useThemedStyles";
-import { pinStrings } from "constants/strings";
+import { useTranslation } from "react-i18next";
 
 const PinScreen: FC = () => {
+  const { t } = useTranslation();
   const [pin, setPin] = useState("");
   const [pinError, setPinError] = useState(false);
   const { closePinScreen } = usePinCodeStatus();
@@ -79,7 +80,7 @@ const PinScreen: FC = () => {
   return (
     <View style={styles.container}>
       <View>
-        <Text style={styles.title}>{pinStrings.unlockTitle}</Text>
+        <Text style={styles.title}>{t("pin.unlockTitle")}</Text>
         <Animated.View style={[styles.pinContainer, shakeAnimation]}>
           {pinDots.map((item, index) => (
             <View
@@ -88,7 +89,7 @@ const PinScreen: FC = () => {
             ></View>
           ))}
         </Animated.View>
-        <Text style={styles.pinError}>{pinError ? pinStrings.wrongPin : ""}</Text>
+        <Text style={styles.pinError}>{pinError ? t("pin.wrongPin") : ""}</Text>
       </View>
 
       <View>

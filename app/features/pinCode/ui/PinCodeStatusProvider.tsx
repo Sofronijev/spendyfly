@@ -9,7 +9,7 @@ import React, {
   useState,
 } from "react";
 import { Alert, AppState } from "react-native";
-import { pinStrings } from "constants/strings";
+import { t } from "app/i18n";
 
 type PinCodeStatusProps = {
   pinVisible: boolean;
@@ -20,8 +20,8 @@ type PinCodeStatusProps = {
 
 const pinAlert = () =>
   Alert.alert(
-    pinStrings.loadFailedTitle,
-    pinStrings.loadFailedMessage
+    t("pin.loadFailedTitle"),
+    t("pin.loadFailedMessage")
   );
 
 export const PinCodeStatusContext = createContext<PinCodeStatusProps | null>(null);

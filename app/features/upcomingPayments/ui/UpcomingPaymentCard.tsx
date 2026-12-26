@@ -10,7 +10,7 @@ import { UpcomingPaymentRow } from "app/queries/upcomingPayments";
 import StatusBadge from "components/StatusBadge";
 import { computeTotalCount } from "../modules/computeTotalCount";
 import { getRecurrenceLabel } from "../modules/recurrenceLabel";
-import { upcomingPaymentStrings } from "constants/strings";
+import { useTranslation } from "react-i18next";
 
 type Props = {
   row: UpcomingPaymentRow;
@@ -18,6 +18,7 @@ type Props = {
 };
 
 const UpcomingPaymentCard: React.FC<Props> = ({ row, onPress }) => {
+  const { t } = useTranslation();
   const styles = useThemedStyles(themedStyles);
   const {
     name,
@@ -37,11 +38,13 @@ const UpcomingPaymentCard: React.FC<Props> = ({ row, onPress }) => {
   const totalCount = computeTotalCount(row);
   const summary = [
     getRecurrenceLabel(recurrence, customIntervalValue, customIntervalUnit),
-    endDate ? upcomingPaymentStrings.until(getFormattedDate(endDate, calendarDateFormat)) : null,
+    endDate
+      ? t("upcomingPayment.until", { date: getFormattedDate(endDate, calendarDateFormat) })
+      : null,
     totalCount != null
-      ? upcomingPaymentStrings.paidOfTotal(paidCount, totalCount)
-      : upcomingPaymentStrings.paidCount(paidCount),
-    missedCount > 0 ? upcomingPaymentStrings.missedCount(missedCount) : null,
+      ? t("upcomingPayment.paidOfTotal", { paid: paidCount, total: totalCount })
+      : t("upcomingPayment.paidCount", { count: paidCount }),
+    missedCount > 0 ? t("upcomingPayment.missedCount", { count: missedCount }) : null,
   ].filter((part) => part != null);
 
   const content = (
@@ -52,9 +55,11 @@ const UpcomingPaymentCard: React.FC<Props> = ({ row, onPress }) => {
           <Label numberOfLines={1} style={styles.name}>
             {name}
           </Label>
-          {isActive && completed ? <StatusBadge label={upcomingPaymentStrings.completed} tone='muted' /> : null}
+          {isActive && completed ? (
+            <StatusBadge label={t("upcomingPayment.completed")} tone='muted' />
+          ) : null}
           {isActive && staleSince ? (
-            <StatusBadge label={upcomingPaymentStrings.needsReview} tone='danger' />
+            <StatusBadge label={t("upcomingPayment.needsReview")} tone='danger' />
           ) : null}
         </View>
         {/* Separate labels so a line breaks only between parts */}

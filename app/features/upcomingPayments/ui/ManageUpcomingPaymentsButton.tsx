@@ -1,13 +1,14 @@
 import React from "react";
 import HeaderTextButton from "components/Header/HeaderTextButton";
 import { useAppNavigation } from "navigation/routes";
-import { upcomingPaymentStrings } from "constants/strings";
+import { useTranslation } from "react-i18next";
 
 const ManageUpcomingPaymentsButton: React.FC = () => {
+  const { t } = useTranslation();
   const navigation = useAppNavigation();
   return (
     <HeaderTextButton onPress={() => navigation.navigate("ManageUpcomingPayments")}>
-      {upcomingPaymentStrings.manage}
+      {t("upcomingPayment.manage")}
     </HeaderTextButton>
   );
 };

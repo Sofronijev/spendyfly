@@ -6,7 +6,7 @@ import AppSwitch from "components/AppSwitch";
 import { useDashboardOptions } from "app/context/DashboardOptions/DashboardOptionsContext";
 import ShadowBoxView from "components/ShadowBoxView";
 import { AppTheme, useThemedStyles } from "app/theme/useThemedStyles";
-import { settingsStrings } from "constants/strings";
+import { t } from "app/i18n";
 
 const dashboardItems: {
   title: string;
@@ -14,28 +14,28 @@ const dashboardItems: {
   key: keyof DashboardOptions;
 }[] = [
   {
-    title: settingsStrings.dashboardItems.showTotalBalance.title,
-    description: settingsStrings.dashboardItems.showTotalBalance.description,
+    title: t("settings.dashboardItems.showTotalBalance.title"),
+    description: t("settings.dashboardItems.showTotalBalance.description"),
     key: "showTotalBalance",
   },
   {
-    title: settingsStrings.dashboardItems.showMonthlySummary.title,
-    description: settingsStrings.dashboardItems.showMonthlySummary.description,
+    title: t("settings.dashboardItems.showMonthlySummary.title"),
+    description: t("settings.dashboardItems.showMonthlySummary.description"),
     key: "showMonthlySummary",
   },
   {
-    title: settingsStrings.dashboardItems.showBalanceTrend.title,
-    description: settingsStrings.dashboardItems.showBalanceTrend.description,
+    title: t("settings.dashboardItems.showBalanceTrend.title"),
+    description: t("settings.dashboardItems.showBalanceTrend.description"),
     key: "showBalanceTrend",
   },
   {
-    title: settingsStrings.dashboardItems.showUpcomingPayments.title,
-    description: settingsStrings.dashboardItems.showUpcomingPayments.description,
+    title: t("settings.dashboardItems.showUpcomingPayments.title"),
+    description: t("settings.dashboardItems.showUpcomingPayments.description"),
     key: "showUpcomingPayments",
   },
   {
-    title: settingsStrings.dashboardItems.showRecentTransactions.title,
-    description: settingsStrings.dashboardItems.showRecentTransactions.description,
+    title: t("settings.dashboardItems.showRecentTransactions.title"),
+    description: t("settings.dashboardItems.showRecentTransactions.description"),
     key: "showRecentTransactions",
   },
 ];

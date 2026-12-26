@@ -7,19 +7,21 @@ import { pressableOpacityStyle } from "modules/pressable";
 import { useAppNavigation } from "navigation/routes";
 import { AppTheme, useColors, useThemedStyles } from "app/theme/useThemedStyles";
 import { useUpcomingAlertSummary } from "../modules/useUpcomingAlertSummary";
-import { upcomingPaymentStrings } from "constants/strings";
+import { t } from "app/i18n";
 
 const formatLine = (missed: number, dueToday: number, singleName: string | null): string => {
   if (missed > 0 && dueToday > 0) {
-    return upcomingPaymentStrings.overdueAndDueToday(missed, dueToday);
+    return t("upcomingPayment.overdueAndDueToday", { missed, dueToday });
   }
   if (missed > 0) {
-    return upcomingPaymentStrings.overdue(missed);
+    return t("upcomingPayment.overdue", { count: missed });
   }
   if (dueToday === 1) {
-    return singleName ? upcomingPaymentStrings.namedDueToday(singleName) : upcomingPaymentStrings.oneDueToday;
+    return singleName
+      ? t("upcomingPayment.namedDueToday", { name: singleName })
+      : t("upcomingPayment.oneDueToday");
   }
-  return upcomingPaymentStrings.dueToday(dueToday);
+  return t("upcomingPayment.dueToday", { count: dueToday });
 };
 
 const UpcomingPaymentsAlertBanner: React.FC = () => {

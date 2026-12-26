@@ -7,7 +7,7 @@ import SheetHeader from "../components/SheetHeader";
 import colors from "constants/colors";
 import { colorsArray } from "./sheetColors";
 import { BottomSheetModalMethods } from "@gorhom/bottom-sheet/lib/typescript/types";
-import { sheetStrings } from "constants/strings";
+import { useTranslation } from "react-i18next";
 
 type Data = {
   onSelect: (color: string) => void;
@@ -19,6 +19,7 @@ const BOX_MARGIN = 2;
 const NUM_OF_COLUMNS = 8;
 
 const ColorSheet: FC<Data> = ({ onSelect, selected }) => {
+  const { t } = useTranslation();
   const sheetRef = useRef<BottomSheetModalMethods | null>(null);
 
   const onItemPress = (item: string) => () => {
@@ -50,7 +51,7 @@ const ColorSheet: FC<Data> = ({ onSelect, selected }) => {
         data={colorsArray}
         renderItem={renderItem}
         contentContainerStyle={styles.container}
-        ListHeaderComponent={() => <SheetHeader title={sheetStrings.pickColor} />}
+        ListHeaderComponent={() => <SheetHeader title={t("sheet.pickColor")} />}
         stickyHeaderIndices={[0]}
       />
     </SheetModal>

@@ -1,9 +1,9 @@
 import { CUSTOM_INTERVAL_UNIT_VALUES, RECURRENCE_VALUES } from "db/schema";
-import { recurrenceStrings } from "constants/strings";
+import { t } from "app/i18n";
 import { CustomIntervalUnit, Recurrence } from "./types";
 
 export const RECURRENCE_OPTIONS: { value: Recurrence; label: string }[] = RECURRENCE_VALUES.map(
-  (value) => ({ value, label: recurrenceStrings.recurrence[value] }),
+  (value) => ({ value, label: t(`recurrence.type.${value}`) }),
 );
 
 export const getUnitOptions = (
@@ -11,7 +11,7 @@ export const getUnitOptions = (
 ): { value: CustomIntervalUnit; label: string }[] =>
   CUSTOM_INTERVAL_UNIT_VALUES.map((value) => ({
     value,
-    label: recurrenceStrings.unit[value](customValue || 1),
+    label: t(`recurrence.unit.${value}`, { count: customValue || 1 }),
   }));
 
 const isRecurrence = (value: string): value is Recurrence =>
@@ -23,8 +23,8 @@ export const getRecurrenceLabel = (
   customUnit: CustomIntervalUnit | null,
 ) => {
   if (recurrence === "custom") {
-    if (!customValue || !customUnit) return recurrenceStrings.recurrence.custom;
-    return recurrenceStrings.everyInterval[customUnit](customValue);
+    if (!customValue || !customUnit) return t("recurrence.type.custom");
+    return t(`recurrence.everyInterval.${customUnit}`, { count: customValue });
   }
-  return isRecurrence(recurrence) ? recurrenceStrings.recurrence[recurrence] : recurrence;
+  return isRecurrence(recurrence) ? t(`recurrence.type.${recurrence}`) : recurrence;
 };

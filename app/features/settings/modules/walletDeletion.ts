@@ -1,14 +1,16 @@
 import type { WalletDeletionImpact } from "app/services/walletQueries";
-import { deletionStrings } from "constants/strings";
+import { t } from "app/i18n";
 import { sentences } from "./categoryDeletion";
 
 export const walletDeletionMessage = (impact: WalletDeletionImpact) => {
-  if (!impact.transactions) return deletionStrings.cannotBeUndone;
+  if (!impact.transactions) return t("deletion.cannotBeUndone");
 
   return sentences(
-    deletionStrings.willBeDeleted(impact.transactions, 0),
-    impact.transfers ? deletionStrings.transfersStay : null,
-    impact.unpaidInstances ? deletionStrings.willShowUnpaid(impact.unpaidInstances) : null,
-    deletionStrings.cannotBeUndone,
+    t("deletion.willBeDeleted", {
+      records: t("deletion.transactionCount", { count: impact.transactions }),
+    }),
+    impact.transfers ? t("deletion.transfersStay") : null,
+    impact.unpaidInstances ? t("deletion.willShowUnpaid", { count: impact.unpaidInstances }) : null,
+    t("deletion.cannotBeUndone"),
   );
 };

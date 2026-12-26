@@ -7,7 +7,7 @@ import Label from "components/Label";
 import DatePickerInput from "app/features/balance/ui/TransactionForm/DatePickerInput";
 import { formatIsoDate } from "modules/timeAndDate";
 import { AppTheme, useColors, useThemedStyles } from "app/theme/useThemedStyles";
-import { upcomingPaymentStrings } from "constants/strings";
+import { useTranslation } from "react-i18next";
 
 type Props = {
   endDate: string | null;
@@ -16,6 +16,7 @@ type Props = {
 };
 
 const EndDatePicker: React.FC<Props> = ({ endDate, onChange, minimumDate }) => {
+  const { t } = useTranslation();
   const styles = useThemedStyles(themeStyles);
   const { primary, muted } = useColors();
 
@@ -33,7 +34,7 @@ const EndDatePicker: React.FC<Props> = ({ endDate, onChange, minimumDate }) => {
 
   return (
     <View>
-      <Label style={styles.heading}>{upcomingPaymentStrings.endDate}</Label>
+      <Label style={styles.heading}>{t("upcomingPayment.endDate")}</Label>
       <View style={styles.row}>
         <Pressable style={pressableOpacityStyle(styles.radioRow)} onPress={selectNoEnd}>
           <MaterialIcons
@@ -41,7 +42,7 @@ const EndDatePicker: React.FC<Props> = ({ endDate, onChange, minimumDate }) => {
             size={22}
             color={hasEnd ? muted : primary}
           />
-          <Label style={styles.radioText}>{upcomingPaymentStrings.noEndDate}</Label>
+          <Label style={styles.radioText}>{t("upcomingPayment.noEndDate")}</Label>
         </Pressable>
         <Pressable style={pressableOpacityStyle(styles.radioRow)} onPress={selectHasEnd}>
           <MaterialIcons
@@ -49,7 +50,7 @@ const EndDatePicker: React.FC<Props> = ({ endDate, onChange, minimumDate }) => {
             size={22}
             color={hasEnd ? primary : muted}
           />
-          <Label style={styles.radioText}>{upcomingPaymentStrings.endsOn}</Label>
+          <Label style={styles.radioText}>{t("upcomingPayment.endsOn")}</Label>
         </Pressable>
       </View>
       {hasEnd && (

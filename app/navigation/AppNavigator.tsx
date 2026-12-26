@@ -4,7 +4,7 @@ import HomeNavigator from "./HomeNavigator";
 import colors from "constants/colors";
 import { AppStackParamList } from "./routes";
 import TransactionForm from "app/features/balance/ui/TransactionForm/TransactionForm";
-import { navigationStrings, transactionStrings, transferStrings } from "constants/strings";
+import { useTranslation } from "react-i18next";
 import WalletSettings from "app/features/settings/ui/wallets";
 import TransferForm from "app/features/balance/ui/TransferFrom/TransferForm";
 import TransactionSearch from "app/features/balance/ui/TransactionSearch";
@@ -26,6 +26,7 @@ import UpcomingPaymentsSettings from "app/features/upcomingPayments/ui/UpcomingP
 const Stack = createNativeStackNavigator<AppStackParamList>();
 
 const AppNavigator: React.FC = () => {
+  const { t } = useTranslation();
   const { header } = useColors();
 
   return (
@@ -47,7 +48,7 @@ const AppNavigator: React.FC = () => {
           component={TransactionForm}
           options={{
             animation: "slide_from_bottom",
-            title: transactionStrings.addTransaction,
+            title: t("transaction.addTransaction"),
           }}
         />
         <Stack.Screen
@@ -55,7 +56,7 @@ const AppNavigator: React.FC = () => {
           component={TransactionSearch}
           options={{
             animation: "slide_from_bottom",
-            title: transactionStrings.transactionSearch,
+            title: t("transaction.transactionSearch"),
             headerRight: () => <TransactionFiltersIcon />,
           }}
         />
@@ -64,7 +65,7 @@ const AppNavigator: React.FC = () => {
           component={WalletSettings}
           options={{
             animation: "default",
-            title: navigationStrings.walletSettings,
+            title: t("navigation.walletSettings"),
           }}
         />
         <Stack.Screen
@@ -72,7 +73,7 @@ const AppNavigator: React.FC = () => {
           component={TransferForm}
           options={{
             animation: "slide_from_bottom",
-            title: transferStrings.createTransfer,
+            title: t("transfer.createTransfer"),
           }}
         />
         <Stack.Screen
@@ -80,7 +81,7 @@ const AppNavigator: React.FC = () => {
           component={PinSettings}
           options={{
             animation: "default",
-            title: navigationStrings.pinCode,
+            title: t("navigation.pinCode"),
           }}
         />
         <Stack.Screen
@@ -88,7 +89,7 @@ const AppNavigator: React.FC = () => {
           component={DashboardSettings}
           options={{
             animation: "default",
-            title: navigationStrings.dashboardSettings,
+            title: t("navigation.dashboardSettings"),
           }}
         />
         <Stack.Screen
@@ -96,7 +97,7 @@ const AppNavigator: React.FC = () => {
           component={NumberSeparators}
           options={{
             animation: "default",
-            title: navigationStrings.numberSeparators,
+            title: t("navigation.numberSeparators"),
           }}
         />
         <Stack.Screen
@@ -104,14 +105,14 @@ const AppNavigator: React.FC = () => {
           component={TransactionFilters}
           options={{
             animation: "slide_from_right",
-            title: navigationStrings.filters,
+            title: t("navigation.filters"),
           }}
         />
         <Stack.Screen
           name='CategorySettings'
           component={CategorySettings}
           options={{
-            title: navigationStrings.categorySettings,
+            title: t("navigation.categorySettings"),
           }}
         />
         <Stack.Screen
@@ -119,7 +120,7 @@ const AppNavigator: React.FC = () => {
           component={CategoryForm}
           options={{
             animation: "default",
-            title: navigationStrings.addCategory,
+            title: t("navigation.addCategory"),
           }}
         />
         <Stack.Screen
@@ -127,7 +128,7 @@ const AppNavigator: React.FC = () => {
           component={DatabaseBackupScreen}
           options={{
             animation: "default",
-            title: navigationStrings.backupAndRestore,
+            title: t("navigation.backupAndRestore"),
           }}
         />
         <Stack.Screen
@@ -135,7 +136,7 @@ const AppNavigator: React.FC = () => {
           component={AboutScreen}
           options={{
             animation: "default",
-            title: navigationStrings.about,
+            title: t("navigation.about"),
           }}
         />
         <Stack.Screen
@@ -143,7 +144,9 @@ const AppNavigator: React.FC = () => {
           component={UpcomingPaymentForm}
           options={({ route }) => ({
             animation: "slide_from_bottom",
-            title: route.params?.id ? navigationStrings.editUpcomingPayment : navigationStrings.newUpcomingPayment,
+            title: route.params?.id
+              ? t("navigation.editUpcomingPayment")
+              : t("navigation.newUpcomingPayment"),
           })}
         />
         <Stack.Screen
@@ -151,14 +154,14 @@ const AppNavigator: React.FC = () => {
           component={UpcomingPaymentDetails}
           options={{
             animation: "slide_from_bottom",
-            title: navigationStrings.upcomingPayment,
+            title: t("navigation.upcomingPayment"),
           }}
         />
         <Stack.Screen
           name='ManageUpcomingPayments'
           component={UpcomingPaymentsSettings}
           options={{
-            title: navigationStrings.managePayments,
+            title: t("navigation.managePayments"),
           }}
         />
       </Stack.Navigator>

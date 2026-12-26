@@ -1,4 +1,4 @@
-import { backupStrings } from "constants/strings";
+import { t } from "app/i18n";
 import {
   DatabaseFileError,
   createBackupFileName,
@@ -23,14 +23,14 @@ describe("validateImportedDatabase", () => {
   it("rejects a backup from a newer app version and asks to update", () => {
     const result = validateImportedDatabase(migrations(3), migrations(5));
     expect(result.isValid).toBe(false);
-    expect(result.error).toBe(backupStrings.newerVersion);
+    expect(result.error).toBe(t("backup.newerVersion"));
   });
 
   it("rejects a backup whose migration history differs", () => {
     const imported = [migration(1), migration(2, "other-hash"), migration(3)];
     const result = validateImportedDatabase(migrations(3), imported);
     expect(result.isValid).toBe(false);
-    expect(result.error).toBe(backupStrings.incompatibleVersion);
+    expect(result.error).toBe(t("backup.incompatibleVersion"));
   });
 
   it("rejects an older backup whose history differs", () => {
@@ -45,7 +45,7 @@ describe("describeRestoreFailure", () => {
   it("reassures the user when the data was not touched", () => {
     const error = new DatabaseFileError("That file is not a SpendyFly backup.");
     expect(describeRestoreFailure(error, fallback)).toBe(
-      `That file is not a SpendyFly backup. ${backupStrings.dataNotReplaced}`,
+      `That file is not a SpendyFly backup. ${t("backup.dataNotReplaced")}`,
     );
   });
 
@@ -56,8 +56,12 @@ describe("describeRestoreFailure", () => {
 
   it("shows the fallback instead of technical messages from unknown errors", () => {
     const error = new Error("SQLITE_CORRUPT: database disk image is malformed");
-    expect(describeRestoreFailure(error, fallback)).toBe(`${fallback} ${backupStrings.dataNotReplaced}`);
-    expect(describeRestoreFailure("something", fallback)).toBe(`${fallback} ${backupStrings.dataNotReplaced}`);
+    expect(describeRestoreFailure(error, fallback)).toBe(
+      `${fallback} ${t("backup.dataNotReplaced")}`,
+    );
+    expect(describeRestoreFailure("something", fallback)).toBe(
+      `${fallback} ${t("backup.dataNotReplaced")}`,
+    );
   });
 });
 

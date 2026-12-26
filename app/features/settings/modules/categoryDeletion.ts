@@ -1,44 +1,60 @@
 import type { DeletionImpact } from "app/services/categoryQueries";
-import { deletionStrings } from "constants/strings";
+import { t } from "app/i18n";
 
 export const sentences = (...parts: (string | null)[]) => parts.filter(Boolean).join(" ");
 
 export const hasRecords = (impact: DeletionImpact) =>
   impact.transactions > 0 || impact.upcomingPayments > 0;
 
+const recordsLabel = ({ transactions, upcomingPayments }: DeletionImpact) => {
+  const transactionsLabel = t("deletion.transactionCount", { count: transactions });
+  const paymentsLabel = t("deletion.upcomingPaymentCount", { count: upcomingPayments });
+
+  if (transactions && upcomingPayments) {
+    return t("deletion.bothRecords", {
+      transactions: transactionsLabel,
+      upcomingPayments: paymentsLabel,
+    });
+  }
+  return transactions ? transactionsLabel : paymentsLabel;
+};
+
 export const categoryDeletionMessage = (impact: DeletionImpact) => {
-  if (!hasRecords(impact)) return deletionStrings.cannotBeUndone;
+  if (!hasRecords(impact)) return t("deletion.cannotBeUndone");
 
   return sentences(
-    deletionStrings.willBeDeleted(impact.transactions, impact.upcomingPayments),
-    impact.transactions ? deletionStrings.balancesWillChange : null,
-    impact.unpaidInstances ? deletionStrings.willShowUnpaid(impact.unpaidInstances) : null,
-    deletionStrings.cannotBeUndone,
+    t("deletion.willBeDeleted", { records: recordsLabel(impact) }),
+    impact.transactions ? t("deletion.balancesWillChange") : null,
+    impact.unpaidInstances ? t("deletion.willShowUnpaid", { count: impact.unpaidInstances }) : null,
+    t("deletion.cannotBeUndone"),
   );
 };
 
 export const subcategoryRemovalButtons = ({ transactions, upcomingPayments }: DeletionImpact) => {
   if (transactions && upcomingPayments) {
-    return { keep: deletionStrings.keepAll, delete: deletionStrings.deleteAll };
+    return { keep: t("deletion.keepAll"), delete: t("deletion.deleteAll") };
   }
   return transactions
     ? {
-        keep: deletionStrings.keepTransactions(transactions),
-        delete: deletionStrings.deleteTransactions(transactions),
+        keep: t("deletion.keepTransactions", { count: transactions }),
+        delete: t("deletion.deleteTransactions", { count: transactions }),
       }
     : {
-        keep: deletionStrings.keepPayments(upcomingPayments),
-        delete: deletionStrings.deletePayments(upcomingPayments),
+        keep: t("deletion.keepPayments", { count: upcomingPayments }),
+        delete: t("deletion.deletePayments", { count: upcomingPayments }),
       };
 };
 
 export const subcategoryRemovalMessage = (impact: DeletionImpact) => {
-  const isSingle = impact.transactions + impact.upcomingPayments === 1;
+  const count = impact.transactions + impact.upcomingPayments;
 
   return sentences(
-    deletionStrings.subcategoryRecords(impact.transactions, impact.upcomingPayments, isSingle),
+    t("deletion.subcategoryRecords", { count, records: recordsLabel(impact) }),
     impact.unpaidInstances
-      ? deletionStrings.deletingMarksUnpaid(impact.unpaidInstances, isSingle)
+      ? t("deletion.deletingMarksUnpaid", {
+          count,
+          payments: t("deletion.paidUpcomingPaymentCount", { count: impact.unpaidInstances }),
+        })
       : null,
   );
 };

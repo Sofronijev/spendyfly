@@ -3,7 +3,6 @@ import { Alert, AppState, View } from "react-native";
 import { NavigationContainer } from "@react-navigation/native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import * as SplashScreen from "expo-splash-screen";
-import "app/i18n";
 import { useMigrations } from "drizzle-orm/expo-sqlite/migrator";
 import AlertPromptProvider from "components/AlertPrompt/AlertPrompt";
 import { MutationCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -21,14 +20,14 @@ import { queryKeys } from "app/queries";
 import InitializationRecoveryScreen from "app/features/startup/ui/InitializationRecoveryScreen";
 import { restartApp } from "modules/restartApp";
 import { runAutoBackupIfDue } from "app/features/settings/modules/autoBackup";
-import { errorStrings } from "constants/strings";
+import { t } from "app/i18n";
 
 // Forms close before the mutation settles, so a failed save would otherwise go unnoticed
 const queryClient = new QueryClient({
   mutationCache: new MutationCache({
     onError: (error) => {
       console.error(error);
-      Alert.alert(errorStrings.saveFailed, errorStrings.tryAgain);
+      Alert.alert(t("error.saveFailed"), t("error.tryAgain"));
     },
   }),
 });

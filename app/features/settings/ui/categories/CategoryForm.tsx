@@ -22,7 +22,8 @@ import {
 import { useFormik } from "formik";
 import { Category, NewCategory } from "db";
 import StyledLabelInput from "components/StyledLabelInput";
-import { categoryStrings, commonStrings } from "constants/strings";
+import { useTranslation } from "react-i18next";
+import { t } from "app/i18n";
 import CategoryIcon from "components/CategoryIcon";
 import { AppTheme, useColors, useThemedStyles } from "app/theme/useThemedStyles";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -51,12 +52,13 @@ type Props = {
 type TransactionTypeOption = { label: string; value: Category["transactionType"] };
 
 const transactionType: Record<Category["transactionType"], TransactionTypeOption> = {
-  income: { label: categoryStrings.income, value: "income" },
-  expense: { label: categoryStrings.expense, value: "expense" },
-  custom: { label: categoryStrings.expense, value: "custom" },
+  income: { label: t("category.income"), value: "income" },
+  expense: { label: t("category.expense"), value: "expense" },
+  custom: { label: t("category.expense"), value: "custom" },
 };
 
 const CategoryForm: React.FC<Props> = ({ navigation, route }) => {
+  const { t } = useTranslation();
   const editCategoryId = route.params?.id;
   const { categoriesById } = useGetCategories();
   const { addCategory } = useAddCategoryMutation();
@@ -92,14 +94,14 @@ const CategoryForm: React.FC<Props> = ({ navigation, route }) => {
     };
 
     navigation.setOptions({
-      title: categoryStrings.editCategory,
+      title: t("category.editCategory"),
       headerRight: () => (
         <HeaderIcon onPress={onDeleteCategory}>
           <Ionicons name='trash-sharp' size={24} color={colors.white} />
         </HeaderIcon>
       ),
     });
-  }, [categoryToEdit, editCategoryId, deleteCategory, navigation]);
+  }, [categoryToEdit, editCategoryId, deleteCategory, navigation, t]);
 
   const onCategorySubmit = async (values: CategorySchema) => {
     Keyboard.dismiss();
@@ -196,9 +198,9 @@ const CategoryForm: React.FC<Props> = ({ navigation, route }) => {
 
   const onEditType = (typeId: number, name: string) => {
     Keyboard.dismiss();
-    AlertPrompt.prompt(categoryStrings.editSubcategoryPrompt, null, editTypeName(name, typeId), {
+    AlertPrompt.prompt(t("category.editSubcategoryPrompt"), null, editTypeName(name, typeId), {
       defaultValue: name,
-      placeholder: categoryStrings.subcategoryPlaceholder,
+      placeholder: t("category.subcategoryPlaceholder"),
     });
   };
 
@@ -250,8 +252,8 @@ const CategoryForm: React.FC<Props> = ({ navigation, route }) => {
 
   const onAddType = () => {
     Keyboard.dismiss();
-    AlertPrompt.prompt(categoryStrings.createSubcategoryPrompt, null, onNewTypeName, {
-      placeholder: categoryStrings.subcategoryPlaceholder,
+    AlertPrompt.prompt(t("category.createSubcategoryPrompt"), null, onNewTypeName, {
+      placeholder: t("category.subcategoryPlaceholder"),
     });
   };
 
@@ -305,7 +307,7 @@ const CategoryForm: React.FC<Props> = ({ navigation, route }) => {
                 <StyledLabelInput
                   value={values.name}
                   onChangeText={handleChange("name")}
-                  placeholder={categoryStrings.categoryPlaceholder}
+                  placeholder={t("category.categoryPlaceholder")}
                 />
                 <InputErrorLabel text={errors.name} isVisible={!!errors.name} />
               </View>
@@ -320,7 +322,7 @@ const CategoryForm: React.FC<Props> = ({ navigation, route }) => {
           {isTransactionTypeChanged && (
             <View style={styles.infoBox}>
               <MaterialIcons name='info-outline' size={16} color={muted} />
-              <Label style={styles.infoLabel}>{categoryStrings.typeChangeInfo}</Label>
+              <Label style={styles.infoLabel}>{t("category.typeChangeInfo")}</Label>
             </View>
           )}
         </View>
@@ -329,7 +331,7 @@ const CategoryForm: React.FC<Props> = ({ navigation, route }) => {
           <View style={styles.subheaderRow}>
             <View style={styles.subheaderLeft}>
               <MaterialIcons name='category' size={20} color={muted} />
-              <Label style={styles.sectionLabel}>{categoryStrings.subcategories}</Label>
+              <Label style={styles.sectionLabel}>{t("category.subcategories")}</Label>
               {values.types && values.types.length > 0 && (
                 <View style={styles.badge}>
                   <Label style={styles.badgeText}>{values.types.length}</Label>
@@ -375,14 +377,14 @@ const CategoryForm: React.FC<Props> = ({ navigation, route }) => {
           ) : (
             <View style={styles.emptyState}>
               <MaterialIcons name='inventory-2' size={32} color={muted} />
-              <Label style={styles.emptyText}>{categoryStrings.noSubcategories}</Label>
-              <Label style={styles.emptySubtext}>{categoryStrings.noSubcategoriesHint}</Label>
+              <Label style={styles.emptyText}>{t("category.noSubcategories")}</Label>
+              <Label style={styles.emptySubtext}>{t("category.noSubcategoriesHint")}</Label>
             </View>
           )}
         </View>
 
         <View style={styles.buttonContainer}>
-          <CustomButton title={commonStrings.save} onPress={onSubmit} />
+          <CustomButton title={t("common.save")} onPress={onSubmit} />
         </View>
       </ScrollView>
     </KeyboardAvoidingView>

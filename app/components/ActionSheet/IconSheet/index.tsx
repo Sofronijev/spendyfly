@@ -10,7 +10,7 @@ import { IconData, IconSheetIcons } from "./icons";
 import { AppTheme, useThemedStyles } from "app/theme/useThemedStyles";
 
 import CategoryIcon from "components/CategoryIcon";
-import { sheetStrings } from "constants/strings";
+import { useTranslation } from "react-i18next";
 
 type Data = {
   onSelect: (color: IconData) => void;
@@ -22,6 +22,7 @@ const PADDING = 16;
 const NUM_OF_COLUMNS = 6;
 
 const IconSheet: FC<Data> = ({ onSelect, selected, color = colors.black }) => {
+  const { t } = useTranslation();
   const sheetRef = useRef<BottomSheetModalMethods | null>(null);
   const styles = useThemedStyles(themedStyles);
   const { height } = useWindowDimensions();
@@ -70,7 +71,7 @@ const IconSheet: FC<Data> = ({ onSelect, selected, color = colors.black }) => {
         renderItem={renderItem}
         keyExtractor={(item) => `${item.iconFamily}-${item.iconName}`}
         contentContainerStyle={styles.container}
-        ListHeaderComponent={() => <SheetHeader title={sheetStrings.chooseIcon} />}
+        ListHeaderComponent={() => <SheetHeader title={t("sheet.chooseIcon")} />}
         stickyHeaderIndices={[0]}
       />
     </SheetModal>

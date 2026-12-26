@@ -10,7 +10,7 @@ import { BottomSheetModalMethods } from "@gorhom/bottom-sheet/lib/typescript/typ
 import CheckMark from "components/CheckMark";
 import { useColors } from "app/theme/useThemedStyles";
 import { useAppNavigation } from "navigation/routes";
-import { sheetStrings, categoryStrings } from "constants/strings";
+import { useTranslation } from "react-i18next";
 
 type Data =
   | {
@@ -39,6 +39,7 @@ const TransactionBottomSheet: FC<Data> = ({
   forForm,
   excludeIncome,
 }) => {
+  const { t } = useTranslation();
   const sheetRef = useRef<BottomSheetModalMethods | null>(null);
   const { data: categories } = useGetCategories();
 
@@ -47,7 +48,7 @@ const TransactionBottomSheet: FC<Data> = ({
 
   const addNewButton: CategoriesWithType = {
     id: 0,
-    name: categoryStrings.newCategory,
+    name: t("category.newCategory"),
     type: "system",
     iconFamily: "Ionicons",
     iconName: "add-outline",
@@ -137,8 +138,8 @@ const TransactionBottomSheet: FC<Data> = ({
         contentContainerStyle={styles.container}
         ListHeaderComponent={() => (
           <SheetHeader
-            title={multiple ? sheetStrings.pickCategories : sheetStrings.pickCategory}
-            nextText={multiple ? sheetStrings.choose : undefined}
+            title={multiple ? t("sheet.pickCategories") : t("sheet.pickCategory")}
+            nextText={multiple ? t("sheet.choose") : undefined}
             onNext={onChooseMultiple}
           />
         )}

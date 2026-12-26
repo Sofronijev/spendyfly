@@ -4,18 +4,19 @@ import AppActivityIndicator from "components/AppActivityIndicator";
 import WalletSettingsItem from "./WalletSettingsItem";
 import { useCreateWalletMutation, useGetWalletsWithBalance } from "app/queries/wallets";
 import AlertPrompt from "components/AlertPrompt";
-import { walletStrings } from "constants/strings";
+import { useTranslation } from "react-i18next";
 import FloatingActionButton from "components/FloatingActionButton";
 import { useFloatingButtonSpace } from "components/FloatingActionButton/useFloatingButtonSpace";
 
 const WalletSettings: React.FC = () => {
+  const { t } = useTranslation();
   const { data: wallets, isLoading: isWalletsLoading } = useGetWalletsWithBalance();
   const { createWallet, isLoading: isCreatingLoading } = useCreateWalletMutation();
   const { contentPaddingBottom } = useFloatingButtonSpace();
   const canDeleteWallet = wallets.length > 1;
 
   const onAddNewPress = () => {
-    AlertPrompt.prompt(walletStrings.namePrompt, null, (walletName) => {
+    AlertPrompt.prompt(t("wallet.namePrompt"), null, (walletName) => {
       createWallet({ walletName });
     });
   };
@@ -29,7 +30,7 @@ const WalletSettings: React.FC = () => {
         )}
         contentContainerStyle={[styles.list, { paddingBottom: contentPaddingBottom }]}
       />
-      <FloatingActionButton label={walletStrings.newWallet} onPress={onAddNewPress} />
+      <FloatingActionButton label={t("wallet.newWallet")} onPress={onAddNewPress} />
       <AppActivityIndicator isLoading={isWalletsLoading || isCreatingLoading} />
     </View>
   );

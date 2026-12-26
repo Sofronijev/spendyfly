@@ -19,7 +19,7 @@ import {
   createTimestamp,
   describeRestoreFailure,
 } from "./backupHelpers";
-import { backupStrings } from "constants/strings";
+import { t } from "app/i18n";
 
 export type DatabaseFileResult = {
   success: boolean;
@@ -124,12 +124,12 @@ export const verifyDatabaseIntegrity = async (database: SQLiteDatabase) => {
   );
 
   if (integrity?.integrity_check !== "ok") {
-    throw new DatabaseFileError(backupStrings.fileDamaged);
+    throw new DatabaseFileError(t("backup.fileDamaged"));
   }
 
   const foreignKeyErrors = await database.getAllAsync("PRAGMA foreign_key_check;");
   if (foreignKeyErrors.length > 0) {
-    throw new DatabaseFileError(backupStrings.recordsBroken);
+    throw new DatabaseFileError(t("backup.recordsBroken"));
   }
 };
 
@@ -181,7 +181,7 @@ export const copyDatabase = async (source: SQLiteDatabase, destination: SQLiteDa
     : await pageCountsMatch(source, destination);
 
   if (!copied) {
-    throw new DatabaseFileError(backupStrings.databaseInUse);
+    throw new DatabaseFileError(t("backup.databaseInUse"));
   }
 };
 
@@ -214,13 +214,13 @@ const assertSpendyFlyDatabase = async (database: SQLiteDatabase) => {
     );
     tables = new Set(rows.map((row) => row.name));
   } catch {
-    throw new DatabaseFileError(backupStrings.notDatabaseFile);
+    throw new DatabaseFileError(t("backup.notDatabaseFile"));
   }
 
   const missing = REQUIRED_TABLES.filter((table) => !tables.has(table));
   if (missing.length > 0) {
     console.warn("Rejected a database file, missing tables:", missing.join(", "));
-    throw new DatabaseFileError(backupStrings.notBackupFile);
+    throw new DatabaseFileError(t("backup.notBackupFile"));
   }
 };
 
@@ -236,7 +236,7 @@ const assertNotFromNewerVersion = async (database: SQLiteDatabase) => {
   const newestInFile = Number(row?.newest ?? 0);
 
   if (newestInFile > newestKnown) {
-    throw new DatabaseFileError(backupStrings.newerVersion);
+    throw new DatabaseFileError(t("backup.newerVersion"));
   }
 };
 
@@ -266,7 +266,7 @@ export const startOverWithFreshDatabase = async (): Promise<DatabaseFileResult> 
   if (!defaultDatabaseDirectory) {
     return {
       success: false,
-      message: backupStrings.dataLocationMissing,
+      message: t("backup.dataLocationMissing"),
     };
   }
 
@@ -292,14 +292,14 @@ export const startOverWithFreshDatabase = async (): Promise<DatabaseFileResult> 
 
     return {
       success: true,
-      message: backupStrings.startingFresh,
+      message: t("backup.startingFresh"),
     };
   } catch (error) {
     console.error("Failed to start over with a fresh database", error);
 
     return {
       success: false,
-      message: backupStrings.setAsideFailed,
+      message: t("backup.setAsideFailed"),
     };
   }
 };
@@ -350,7 +350,7 @@ export const installDatabase = async (
     if (rolledBack) throw error;
 
     throw new DatabaseFileError(
-      backupStrings.partialRestore,
+      t("backup.partialRestore"),
       false,
     );
   } finally {
@@ -409,7 +409,7 @@ const foldWalIntoCopy = async (fileName: string) => {
 
 export const shareSnapshot = (file: File) =>
   Sharing.shareAsync(file.uri, {
-    dialogTitle: backupStrings.shareDialogTitle,
+    dialogTitle: t("backup.shareDialogTitle"),
     mimeType: SNAPSHOT_MIME_TYPE,
     UTI: "public.database",
   });
@@ -433,7 +433,7 @@ const snapshotByCopyingFile = async (fileName: string): Promise<DatabaseFileResu
   if (!liveFile) {
     return {
       success: false,
-      message: backupStrings.noDataToSave,
+      message: t("backup.noDataToSave"),
     };
   }
 
@@ -457,7 +457,7 @@ const snapshotByCopyingFile = async (fileName: string): Promise<DatabaseFileResu
     deleteQuietly(snapshotFile);
     deleteQuietly(snapshotWal);
 
-    return { success: false, message: backupStrings.copyFailed };
+    return { success: false, message: t("backup.copyFailed") };
   }
 };
 
@@ -471,7 +471,7 @@ export const createDatabaseSnapshot = async (): Promise<DatabaseFileResult> => {
     if (!(await Sharing.isAvailableAsync())) {
       return {
         success: false,
-        message: backupStrings.sharingUnavailable,
+        message: t("backup.sharingUnavailable"),
       };
     }
 
@@ -508,7 +508,7 @@ export const createDatabaseSnapshot = async (): Promise<DatabaseFileResult> => {
       message:
         error instanceof DatabaseFileError
           ? error.message
-          : backupStrings.snapshotFailed,
+          : t("backup.snapshotFailed"),
     };
   } finally {
     await closeQuietly(snapshotDatabase);
@@ -527,7 +527,7 @@ export const restoreDatabaseSnapshot = async (
     const source = picked ?? (await pickBackupFile());
 
     if (!source) {
-      return { success: false, canceled: true, message: backupStrings.restoreCanceled };
+      return { success: false, canceled: true, message: t("backup.restoreCanceled") };
     }
 
     // The source may itself be in the cache, so spare it from the purge.
@@ -542,13 +542,13 @@ export const restoreDatabaseSnapshot = async (
     await migrate(drizzle(candidateDatabase, { schema }), migrations);
     await verifyDatabaseIntegrity(candidateDatabase);
 
-    return await installDatabase(candidateDatabase, backupStrings.restored);
+    return await installDatabase(candidateDatabase, t("backup.restored"));
   } catch (error) {
     console.error("Failed to restore a database snapshot", error);
 
     return {
       success: false,
-      message: describeRestoreFailure(error, backupStrings.loadFailed),
+      message: describeRestoreFailure(error, t("backup.loadFailed")),
     };
   } finally {
     await closeQuietly(candidateDatabase);

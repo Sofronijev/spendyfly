@@ -13,13 +13,14 @@ import { useGetNumberSeparatorQuery } from "app/queries/user";
 import { AppTheme, useColors, useThemedStyles } from "app/theme/useThemedStyles";
 import { isIncomeTransaction } from "app/features/balance/modules/transaction";
 import { CategoryNumber } from "modules/categories";
-import { transferStrings } from "constants/strings";
+import { useTranslation } from "react-i18next";
 
 type Props = {
   transaction: TransactionListItem;
 };
 
 const TransactionsRow: React.FC<Props> = ({ transaction }) => {
+  const { t } = useTranslation();
   const navigation = useAppNavigation();
   const { categoriesById } = useGetCategories();
   const { decimal, delimiter } = useGetNumberSeparatorQuery();
@@ -52,7 +53,7 @@ const TransactionsRow: React.FC<Props> = ({ transaction }) => {
     }
   };
 
-  const rowLabel = transaction.transfer_id ? transferStrings.transferLabel : category.name;
+  const rowLabel = transaction.transfer_id ? t("transfer.transferLabel") : category.name;
   const rowType =
     transaction.categoryId === CategoryNumber.balanceCorrection && category.type === "system"
       ? ""

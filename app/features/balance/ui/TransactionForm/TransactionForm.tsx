@@ -18,7 +18,7 @@ import { RouteProp } from "@react-navigation/native";
 import Ionicons from "@react-native-vector-icons/ionicons/static";
 import HeaderIcon from "components/Header/HeaderIcon";
 import { deleteTransactionAlert, formatFormAmountValue } from "../../modules/transaction";
-import { transactionStrings, commonStrings } from "constants/strings";
+import { useTranslation } from "react-i18next";
 import CustomButton from "components/CustomButton";
 import WalletPicker from "./WalletPicker";
 import { getCategoryIcon } from "components/CategoryIcon";
@@ -59,6 +59,7 @@ type Props = {
 };
 
 const TransactionForm: React.FC<Props> = ({ navigation, route }) => {
+  const { t } = useTranslation();
   const editTransactionId = route.params?.id;
   const upcomingPaymentInstanceId = route.params?.upcomingPaymentInstanceId;
   const [hasSubmittedForm, setHasSubmittedForm] = useState(false);
@@ -158,14 +159,14 @@ const TransactionForm: React.FC<Props> = ({ navigation, route }) => {
     };
 
     navigation.setOptions({
-      title: transactionStrings.editTransaction,
+      title: t("transaction.editTransaction"),
       headerRight: () => (
         <HeaderIcon onPress={onDelete}>
           <Ionicons name='trash-sharp' size={24} color={colors.white} />
         </HeaderIcon>
       ),
     });
-  }, [editedTransaction, editTransactionId, deleteTransaction, navigation]);
+  }, [editedTransaction, editTransactionId, deleteTransaction, navigation, t]);
 
   const typeOptions = values.category?.id ? categoriesById[values.category.id]?.types ?? [] : [];
 
@@ -317,7 +318,7 @@ const TransactionForm: React.FC<Props> = ({ navigation, route }) => {
                 isCategoryDisabled && styles.disabledText,
               ]}
             >
-              {values.category?.name ?? transactionStrings.selectCategory}
+              {values.category?.name ?? t("transaction.selectCategory")}
             </Label>
           </TouchableOpacity>
           {values.category?.id && !isCategoryDisabled && (
@@ -333,14 +334,14 @@ const TransactionForm: React.FC<Props> = ({ navigation, route }) => {
         <InputErrorLabel text={errors.category} isVisible={!!errors.category} />
         <InputErrorLabel text={errors.type} isVisible={!!errors.type} />
         <StyledLabelInput
-          placeholder={transactionStrings.commentPlaceholder}
+          placeholder={t("transaction.commentPlaceholder")}
           style={styles.input}
           maxLength={300}
           value={values.description}
           onChangeText={handleChange("description")}
         />
         {isEditingSystemTransaction && (
-          <Label style={styles.systemText}>{transactionStrings.balanceCorrectionLimited}</Label>
+          <Label style={styles.systemText}>{t("transaction.balanceCorrectionLimited")}</Label>
         )}
         {!isEditingSystemTransaction && (
           <View style={styles.input}>
@@ -356,7 +357,7 @@ const TransactionForm: React.FC<Props> = ({ navigation, route }) => {
           </View>
         )}
         <CustomButton
-          title={commonStrings.save}
+          title={t("common.save")}
           onPress={onSubmit}
           style={styles.button}
           disabled={isSubmitting}

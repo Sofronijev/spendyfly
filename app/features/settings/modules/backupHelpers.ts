@@ -1,4 +1,4 @@
-import { backupStrings } from "constants/strings";
+import { t } from "app/i18n";
 
 /** An error whose message is safe to show the user as-is. */
 export class DatabaseFileError extends Error {
@@ -14,11 +14,11 @@ export class DatabaseFileError extends Error {
 export const describeRestoreFailure = (error: unknown, fallback: string) => {
   if (error instanceof DatabaseFileError) {
     return error.dataIntact
-      ? `${error.message} ${backupStrings.dataNotReplaced}`
+      ? `${error.message} ${t("backup.dataNotReplaced")}`
       : error.message;
   }
 
-  return `${fallback} ${backupStrings.dataNotReplaced}`;
+  return `${fallback} ${t("backup.dataNotReplaced")}`;
 };
 
 export const createTimestamp = () => new Date().toISOString().replace(/[:.]/g, "-");
@@ -51,7 +51,7 @@ export function validateImportedDatabase(
   if (importedMigrations.length > currentMigrations.length) {
     return {
       isValid: false,
-      error: backupStrings.newerVersion,
+      error: t("backup.newerVersion"),
     };
   }
 
@@ -59,7 +59,7 @@ export function validateImportedDatabase(
     if (importedMigrations[i].hash !== currentMigrations[i].hash) {
       return {
         isValid: false,
-        error: backupStrings.incompatibleVersion,
+        error: t("backup.incompatibleVersion"),
       };
     }
   }

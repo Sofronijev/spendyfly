@@ -8,12 +8,13 @@ import {
   useGetNextMonthInstances,
   useGetThisMonthInstances,
 } from "app/queries/upcomingPayments";
-import { upcomingPaymentStrings } from "constants/strings";
+import { useTranslation } from "react-i18next";
 import { useFloatingTabBarSpace } from "app/navigation/useFloatingTabBarSpace";
 import UpcomingMonthCard from "./UpcomingMonthCard";
 import UpcomingLaterCard from "./UpcomingLaterCard";
 
 const UpcomingPaymentsMonth: React.FC = () => {
+  const { t } = useTranslation();
   const styles = useThemedStyles(themedStyles);
   const navigation = useAppNavigation();
   const bottomPadding = useFloatingTabBarSpace();
@@ -28,9 +29,9 @@ const UpcomingPaymentsMonth: React.FC = () => {
       <View style={styles.container}>
         <NullScreen
           icon='calendar'
-          title={upcomingPaymentStrings.emptyMonth.title}
-          subtitle={upcomingPaymentStrings.emptyMonth.subtitle}
-          buttonText={upcomingPaymentStrings.emptyMonth.button}
+          title={t("upcomingPayment.emptyMonth.title")}
+          subtitle={t("upcomingPayment.emptyMonth.subtitle")}
+          buttonText={t("upcomingPayment.emptyMonth.button")}
           onPress={() => navigation.navigate("UpcomingPayment")}
         />
       </View>
@@ -42,10 +43,10 @@ const UpcomingPaymentsMonth: React.FC = () => {
       style={styles.container}
       contentContainerStyle={[styles.content, { paddingBottom: bottomPadding }]}
     >
-      <UpcomingMonthCard title={upcomingPaymentStrings.thisMonth} month='this' instances={rows} />
+      <UpcomingMonthCard title={t("upcomingPayment.thisMonth")} month='this' instances={rows} />
       {nextRows.length > 0 ? (
         <UpcomingMonthCard
-          title={upcomingPaymentStrings.nextMonth}
+          title={t("upcomingPayment.nextMonth")}
           month='next'
           instances={nextRows}
         />

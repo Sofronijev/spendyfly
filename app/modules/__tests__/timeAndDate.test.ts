@@ -1,4 +1,4 @@
-import { dateAndTimeStrings } from "constants/strings";
+import { t } from "app/i18n";
 import {
   dueDateShortLabel,
   formatBackupDate,
@@ -30,9 +30,9 @@ describe("formatDayString", () => {
   beforeEach(() => setNow("2026-12-07T10:00:00"));
 
   it("names today and yesterday", () => {
-    expect(formatDayString("2026-12-07T23:59:00")).toBe(dateAndTimeStrings.today);
-    expect(formatDayString("2026-12-06T00:00:00")).toBe(dateAndTimeStrings.yesterday);
-    expect(formatDayString("2026-12-06T23:59:00")).toBe(dateAndTimeStrings.yesterday);
+    expect(formatDayString("2026-12-07T23:59:00")).toBe(t("dateAndTime.today"));
+    expect(formatDayString("2026-12-06T00:00:00")).toBe(t("dateAndTime.yesterday"));
+    expect(formatDayString("2026-12-06T23:59:00")).toBe(t("dateAndTime.yesterday"));
   });
 
   it("shows the date for anything else", () => {
@@ -45,8 +45,8 @@ describe("formatBackupDate", () => {
   beforeEach(() => setNow("2026-12-07T10:00:00"));
 
   it("names today and yesterday and keeps the time", () => {
-    expect(formatBackupDate("2026-12-07T18:42:00")).toBe(`${dateAndTimeStrings.today}, 18:42`);
-    expect(formatBackupDate("2026-12-06T09:05:00")).toBe(`${dateAndTimeStrings.yesterday}, 09:05`);
+    expect(formatBackupDate("2026-12-07T18:42:00")).toBe(`${t("dateAndTime.today")}, 18:42`);
+    expect(formatBackupDate("2026-12-06T09:05:00")).toBe(`${t("dateAndTime.yesterday")}, 09:05`);
   });
 
   it("shows the full date for older backups", () => {

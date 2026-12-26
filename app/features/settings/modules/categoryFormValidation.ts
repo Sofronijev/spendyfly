@@ -1,26 +1,26 @@
 import * as Yup from "yup";
 import { Category } from "db";
-import { validationStrings } from "constants/strings";
+import { t } from "app/i18n";
 
 export const categorySchema = Yup.object({
   name: Yup.string()
     .trim()
-    .min(1, validationStrings.nameRequired)
-    .max(255, validationStrings.nameTooLong)
-    .required(validationStrings.nameRequired),
+    .min(1, t("validation.nameRequired"))
+    .max(255, t("validation.nameTooLong"))
+    .required(t("validation.nameRequired")),
   transactionType: Yup.mixed<Category["transactionType"]>().required(),
   iconFamily: Yup.mixed<"FontAwesome" | "FontAwesome5" | "MaterialCommunityIcons" | "Ionicons">()
     .oneOf(
       ["FontAwesome", "FontAwesome5", "MaterialCommunityIcons", "Ionicons"],
-      validationStrings.invalidIconFamily
+      t("validation.invalidIconFamily")
     )
-    .required(validationStrings.iconFamilyRequired),
+    .required(t("validation.iconFamilyRequired")),
   iconName: Yup.string()
     .trim()
-    .min(1, validationStrings.iconNameRequired)
+    .min(1, t("validation.iconNameRequired"))
     .max(255)
-    .required(validationStrings.iconNameRequired),
-  iconColor: Yup.string().trim().required(validationStrings.iconColorRequired),
+    .required(t("validation.iconNameRequired")),
+  iconColor: Yup.string().trim().required(t("validation.iconColorRequired")),
   types: Yup.array().of(
     Yup.object({
       name: Yup.string().trim().defined(),

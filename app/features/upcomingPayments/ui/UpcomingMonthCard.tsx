@@ -5,7 +5,7 @@ import ShadowBoxView from "components/ShadowBoxView";
 import ButtonText from "components/ButtonText";
 import { AppTheme, useThemedStyles } from "app/theme/useThemedStyles";
 import { UpcomingMonthRow } from "app/queries/upcomingPayments";
-import { upcomingPaymentStrings } from "constants/strings";
+import { useTranslation } from "react-i18next";
 import UpcomingPaymentRow from "./UpcomingPaymentRow";
 import UpcomingSummary from "./UpcomingSummary";
 import { groupInstancesByPayment } from "../modules/groupInstancesByPayment";
@@ -17,6 +17,7 @@ type Props = {
 };
 
 const UpcomingMonthCard: React.FC<Props> = ({ title, month, instances }) => {
+  const { t } = useTranslation();
   const styles = useThemedStyles(themedStyles);
   const rows = groupInstancesByPayment(instances);
   // Next month starts as its summary only, so this month stays the focus
@@ -26,7 +27,7 @@ const UpcomingMonthCard: React.FC<Props> = ({ title, month, instances }) => {
     <ShadowBoxView style={styles.container}>
       <Label style={styles.title}>{title}</Label>
       {rows.length === 0 ? (
-        <Label style={styles.emptyText}>{upcomingPaymentStrings.allCaughtUp}</Label>
+        <Label style={styles.emptyText}>{t("upcomingPayment.allCaughtUp")}</Label>
       ) : (
         <>
           <UpcomingSummary rows={instances} size={month === "this" ? "large" : "small"} />
@@ -35,7 +36,7 @@ const UpcomingMonthCard: React.FC<Props> = ({ title, month, instances }) => {
           {month === "next" && (
             <ButtonText
               title={
-                isExpanded ? upcomingPaymentStrings.hidePayments : upcomingPaymentStrings.showPayments
+                isExpanded ? t("upcomingPayment.hidePayments") : t("upcomingPayment.showPayments")
               }
               onPress={() => setIsExpanded((expanded) => !expanded)}
               style={styles.toggle}

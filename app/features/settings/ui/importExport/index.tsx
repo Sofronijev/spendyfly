@@ -19,11 +19,14 @@ import Label from "components/Label";
 import { AppTheme, useThemedStyles } from "app/theme/useThemedStyles";
 import CustomButton from "components/CustomButton";
 import { restartApp } from "modules/restartApp";
-import { backupStrings, errorStrings, alertButtonStrings } from "constants/strings";
+import { useTranslation } from "react-i18next";
+
+const backupTips = ["olderVersions", "newerVersion", "saveFirst", "switchingPhones"] as const;
 
 type BackupAction = "export" | "import" | "restoreLatest" | "restorePrevious" | "retry";
 
 export const DatabaseBackupScreen = () => {
+  const { t } = useTranslation();
   const [activeAction, setActiveAction] = useState<BackupAction | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [autoBackups, setAutoBackups] = useState<AutoBackupStatus | null>(null);
@@ -54,10 +57,10 @@ export const DatabaseBackupScreen = () => {
       const result = await run();
 
       if (!result.success) {
-        Alert.alert(errorStrings.title, result.message, [{ text: alertButtonStrings.ok }]);
+        Alert.alert(t("error.title"), result.message, [{ text: t("alertButton.ok") }]);
       }
     } catch {
-      Alert.alert(errorStrings.title, backupStrings.exportFailed, [{ text: alertButtonStrings.ok }]);
+      Alert.alert(t("error.title"), t("backup.exportFailed"), [{ text: t("alertButton.ok") }]);
     } finally {
       setActiveAction(null);
     }
@@ -73,10 +76,10 @@ export const DatabaseBackupScreen = () => {
       if (result.success) {
         promptRestart(result.message);
       } else {
-        Alert.alert(errorStrings.title, result.message, [{ text: alertButtonStrings.ok }]);
+        Alert.alert(t("error.title"), result.message, [{ text: t("alertButton.ok") }]);
       }
     } catch {
-      Alert.alert(errorStrings.title, backupStrings.importFailed, [{ text: alertButtonStrings.ok }]);
+      Alert.alert(t("error.title"), t("backup.importFailed"), [{ text: t("alertButton.ok") }]);
     } finally {
       setActiveAction(null);
     }
@@ -85,15 +88,17 @@ export const DatabaseBackupScreen = () => {
   // No way to skip it: the app keeps showing old data, and after a delete it has no tables.
   const promptRestart = (message: string) =>
     Alert.alert(
-      backupStrings.doneTitle,
-      backupStrings.restartMessage(message),
+      t("backup.doneTitle"),
+      t("backup.restartMessage", { message }),
       [
         {
-          text: backupStrings.restart,
+          text: t("backup.restart"),
           onPress: () => {
             restartApp().catch((error) => {
               console.error("Failed to restart SpendyFly", error);
-              Alert.alert(errorStrings.title, backupStrings.restartFailed, [{ text: alertButtonStrings.ok }]);
+              Alert.alert(t("error.title"), t("backup.restartFailed"), [
+                { text: t("alertButton.ok") },
+              ]);
             });
           },
         },
@@ -103,12 +108,12 @@ export const DatabaseBackupScreen = () => {
 
   const confirmImport = () =>
     Alert.alert(
-      backupStrings.replaceTitle,
-      backupStrings.replaceMessage,
+      t("backup.replaceTitle"),
+      t("backup.replaceMessage"),
       [
-        { text: alertButtonStrings.cancel, style: "cancel" },
+        { text: t("alertButton.cancel"), style: "cancel" },
         {
-          text: backupStrings.chooseFile,
+          text: t("backup.chooseFile"),
           style: "destructive",
           onPress: () => runImport("import", importBackup),
         },
@@ -119,15 +124,19 @@ export const DatabaseBackupScreen = () => {
     const savedAt = backup.savedAt ? formatBackupDate(backup.savedAt) : null;
 
     Alert.alert(
-      backupStrings.autoRestoreTitle,
-      backupStrings.autoRestoreMessage(savedAt),
+      t("backup.autoRestoreTitle"),
+      savedAt
+        ? t("backup.autoRestoreMessageFrom", { date: savedAt })
+        : t("backup.autoRestoreMessage"),
       [
-        { text: alertButtonStrings.cancel, style: "cancel" },
+        { text: t("alertButton.cancel"), style: "cancel" },
         {
-          text: backupStrings.restore,
+          text: t("backup.restore"),
           style: "destructive",
           onPress: () =>
-            runImport(action, () => restoreDatabaseSnapshot({ uri: backup.uri, name: backup.name })),
+            runImport(action, () =>
+              restoreDatabaseSnapshot({ uri: backup.uri, name: backup.name }),
+            ),
         },
       ],
     );
@@ -149,13 +158,13 @@ export const DatabaseBackupScreen = () => {
         <View style={styles.autoBackupInfo}>
           <Label style={styles.autoBackupLabel}>{label}</Label>
           <Label style={styles.autoBackupDate}>
-            {backup.savedAt ? formatBackupDate(backup.savedAt) : backupStrings.unknownDate}
+            {backup.savedAt ? formatBackupDate(backup.savedAt) : t("backup.unknownDate")}
           </Label>
         </View>
         <CustomButton
           onPress={() => confirmAutoRestore(action, backup)}
           disabled={isBusy}
-          title={backupStrings.restore}
+          title={t("backup.restore")}
           isLoading={activeAction === action}
           size='small'
           outline
@@ -167,25 +176,25 @@ export const DatabaseBackupScreen = () => {
 
   const stuckMessage = () => {
     if (autoBackups?.isLowOnStorage) {
-      return backupStrings.lowStorage;
+      return t("backup.lowStorage");
     }
     const savedAt = autoBackups?.latest?.savedAt;
     return savedAt
-      ? backupStrings.stuckSince(formatBackupDate(savedAt))
-      : backupStrings.neverWorked;
+      ? t("backup.stuckSince", { date: formatBackupDate(savedAt) })
+      : t("backup.neverWorked");
   };
 
   const handleDeleteAllData = () => {
     Alert.alert(
-      backupStrings.deleteAllTitle,
-      backupStrings.deleteAllMessage,
+      t("backup.deleteAllTitle"),
+      t("backup.deleteAllMessage"),
       [
         {
-          text: alertButtonStrings.cancel,
+          text: t("alertButton.cancel"),
           style: "cancel",
         },
         {
-          text: alertButtonStrings.delete,
+          text: t("alertButton.delete"),
           style: "destructive",
           onPress: async () => {
             setIsDeleting(true);
@@ -195,10 +204,12 @@ export const DatabaseBackupScreen = () => {
               if (result.success) {
                 promptRestart(result.message);
               } else {
-                Alert.alert(errorStrings.title, result.message, [{ text: alertButtonStrings.ok }]);
+                Alert.alert(t("error.title"), result.message, [{ text: t("alertButton.ok") }]);
               }
             } catch {
-              Alert.alert(errorStrings.title, backupStrings.deleteFailed, [{ text: alertButtonStrings.ok }]);
+              Alert.alert(t("error.title"), t("backup.deleteFailed"), [
+                { text: t("alertButton.ok") },
+              ]);
             } finally {
               setIsDeleting(false);
             }
@@ -211,38 +222,39 @@ export const DatabaseBackupScreen = () => {
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <ShadowBoxView style={styles.section}>
-        <Label style={styles.sectionTitle}>{backupStrings.automaticBackup}</Label>
-        <Label style={styles.description}>{backupStrings.automaticBackupDescription}</Label>
+        <Label style={styles.sectionTitle}>{t("backup.automaticBackup")}</Label>
+        <Label style={styles.description}>{t("backup.automaticBackupDescription")}</Label>
         {hasBackupProblem && (
           <View style={styles.stuckBox}>
             <Label style={styles.warning}>{stuckMessage()}</Label>
             <CustomButton
               onPress={retryAutoBackup}
               disabled={isBusy}
-              title={backupStrings.tryAgain}
+              title={t("backup.tryAgain")}
               isLoading={activeAction === "retry"}
               size='small'
               outline
             />
           </View>
         )}
-        {autoBackups &&
-          !hasBackupProblem &&
-          !autoBackups.latest &&
-          !autoBackups.previous && (
-            <Label style={styles.autoBackupDate}>{backupStrings.noAutomaticBackup}</Label>
-          )}
-        {renderAutoBackupRow(backupStrings.latest, "restoreLatest", autoBackups?.latest ?? null)}
-        {renderAutoBackupRow(backupStrings.previous, "restorePrevious", autoBackups?.previous ?? null)}
+        {autoBackups && !hasBackupProblem && !autoBackups.latest && !autoBackups.previous && (
+          <Label style={styles.autoBackupDate}>{t("backup.noAutomaticBackup")}</Label>
+        )}
+        {renderAutoBackupRow(t("backup.latest"), "restoreLatest", autoBackups?.latest ?? null)}
+        {renderAutoBackupRow(
+          t("backup.previous"),
+          "restorePrevious",
+          autoBackups?.previous ?? null,
+        )}
       </ShadowBoxView>
 
       <ShadowBoxView style={styles.section}>
-        <Label style={styles.sectionTitle}>{backupStrings.saveTitle}</Label>
-        <Label style={styles.description}>{backupStrings.saveDescription}</Label>
+        <Label style={styles.sectionTitle}>{t("backup.saveTitle")}</Label>
+        <Label style={styles.description}>{t("backup.saveDescription")}</Label>
         <CustomButton
           onPress={() => runExport("export", createDatabaseSnapshot)}
           disabled={isBusy}
-          title={backupStrings.saveButton}
+          title={t("backup.saveButton")}
           isLoading={activeAction === "export"}
           type='primary'
           size='small'
@@ -250,12 +262,12 @@ export const DatabaseBackupScreen = () => {
       </ShadowBoxView>
 
       <ShadowBoxView style={styles.section}>
-        <Label style={styles.sectionTitle}>{backupStrings.loadTitle}</Label>
-        <Label style={styles.description}>{backupStrings.loadDescription}</Label>
+        <Label style={styles.sectionTitle}>{t("backup.loadTitle")}</Label>
+        <Label style={styles.description}>{t("backup.loadDescription")}</Label>
         <CustomButton
           onPress={confirmImport}
           disabled={isBusy}
-          title={backupStrings.loadButton}
+          title={t("backup.loadButton")}
           isLoading={activeAction === "import"}
           size='small'
           outline
@@ -263,22 +275,22 @@ export const DatabaseBackupScreen = () => {
       </ShadowBoxView>
 
       <View style={styles.info}>
-        <Label style={styles.infoTitle}>{backupStrings.goodToKnow}</Label>
-        {backupStrings.tips.map((tip) => (
+        <Label style={styles.infoTitle}>{t("backup.goodToKnow")}</Label>
+        {backupTips.map((tip) => (
           <Label key={tip} style={styles.infoText}>
-            {tip}
+            {t(`backup.tips.${tip}`)}
           </Label>
         ))}
       </View>
 
-      <Label style={styles.dangerZoneTitle}>{backupStrings.dangerZone}</Label>
+      <Label style={styles.dangerZoneTitle}>{t("backup.dangerZone")}</Label>
       <ShadowBoxView style={styles.section}>
-        <Label style={styles.sectionTitle}>{backupStrings.deleteAllData}</Label>
-        <Label style={styles.description}>{backupStrings.deleteAllDescription}</Label>
+        <Label style={styles.sectionTitle}>{t("backup.deleteAllData")}</Label>
+        <Label style={styles.description}>{t("backup.deleteAllDescription")}</Label>
         <CustomButton
           onPress={handleDeleteAllData}
           disabled={isBusy}
-          title={backupStrings.deleteAllData}
+          title={t("backup.deleteAllData")}
           isLoading={isDeleting}
           type='danger'
           size='small'

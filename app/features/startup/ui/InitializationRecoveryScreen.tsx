@@ -22,7 +22,7 @@ import {
 import { importBackup as restoreRecoveryBackup } from "app/features/settings/modules/exportImport";
 import { getAutoBackups } from "app/features/settings/modules/autoBackup";
 import { formatBackupDate } from "modules/timeAndDate";
-import { recoveryStrings, alertButtonStrings } from "constants/strings";
+import { useTranslation } from "react-i18next";
 
 type RecoveryAction = "retry" | "saveCopy" | "restore" | "autoRestore" | "startOver" | "support";
 
@@ -42,6 +42,7 @@ const InitializationRecoveryScreen: React.FC<InitializationRecoveryScreenProps> 
   errorCode,
   errorDetail,
 }) => {
+  const { t } = useTranslation();
   const { theme } = useAppTheme();
   const [activeAction, setActiveAction] = useState<RecoveryAction | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -72,7 +73,9 @@ const InitializationRecoveryScreen: React.FC<InitializationRecoveryScreenProps> 
     } catch (error) {
       console.error("Failed to restart SpendyFly", error);
       showMessage(
-        succeededWith ? recoveryStrings.restoredRestartFailed(succeededWith) : recoveryStrings.restartFailed,
+        succeededWith
+          ? t("recovery.restoredRestartFailed", { restoredMessage: succeededWith })
+          : t("recovery.restartFailed"),
         !succeededWith,
       );
     } finally {
@@ -89,7 +92,7 @@ const InitializationRecoveryScreen: React.FC<InitializationRecoveryScreenProps> 
       if (!result.success) showMessage(result.message, true);
     } catch (error) {
       console.error("Recovery action failed", error);
-      showMessage(recoveryStrings.actionFailed, true);
+      showMessage(t("recovery.actionFailed"), true);
     } finally {
       setActiveAction(null);
     }
@@ -112,7 +115,7 @@ const InitializationRecoveryScreen: React.FC<InitializationRecoveryScreenProps> 
       if (result.success) restoredWith = result.message;
     } catch (error) {
       console.error("Recovery restore failed", error);
-      showMessage(recoveryStrings.actionFailed, true);
+      showMessage(t("recovery.actionFailed"), true);
     } finally {
       setActiveAction(null);
     }
@@ -132,12 +135,14 @@ const InitializationRecoveryScreen: React.FC<InitializationRecoveryScreenProps> 
     if (!autoBackup) return;
 
     Alert.alert(
-      recoveryStrings.autoRestoreTitle,
-      recoveryStrings.autoRestoreMessage(autoBackupDate),
+      t("recovery.autoRestoreTitle"),
+      autoBackupDate
+        ? t("recovery.autoRestoreMessageFrom", { date: autoBackupDate })
+        : t("recovery.autoRestoreMessage"),
       [
-        { text: alertButtonStrings.cancel, style: "cancel" },
+        { text: t("alertButton.cancel"), style: "cancel" },
         {
-          text: recoveryStrings.restore,
+          text: t("recovery.restore"),
           style: "destructive",
           onPress: () =>
             runRestoreAction("autoRestore", () =>
@@ -150,23 +155,23 @@ const InitializationRecoveryScreen: React.FC<InitializationRecoveryScreenProps> 
 
   const confirmRestore = () => {
     Alert.alert(
-      recoveryStrings.loadBackupTitle,
-      recoveryStrings.loadBackupMessage,
+      t("recovery.loadBackupTitle"),
+      t("recovery.loadBackupMessage"),
       [
-        { text: alertButtonStrings.cancel, style: "cancel" },
-        { text: recoveryStrings.chooseFile, style: "destructive", onPress: runRestore },
+        { text: t("alertButton.cancel"), style: "cancel" },
+        { text: t("recovery.chooseFile"), style: "destructive", onPress: runRestore },
       ],
     );
   };
 
   const confirmStartOver = () => {
     Alert.alert(
-      recoveryStrings.startFreshTitle,
-      recoveryStrings.startFreshMessage,
+      t("recovery.startFreshTitle"),
+      t("recovery.startFreshMessage"),
       [
-        { text: alertButtonStrings.cancel, style: "cancel" },
-        { text: recoveryStrings.saveCopyFirst, onPress: runSaveCopy },
-        { text: recoveryStrings.startFresh, style: "destructive", onPress: runStartOver },
+        { text: t("alertButton.cancel"), style: "cancel" },
+        { text: t("recovery.saveCopyFirst"), onPress: runSaveCopy },
+        { text: t("recovery.startFresh"), style: "destructive", onPress: runStartOver },
       ],
     );
   };
@@ -175,16 +180,16 @@ const InitializationRecoveryScreen: React.FC<InitializationRecoveryScreenProps> 
     setActiveAction("support");
     clearMessage();
 
-    const subject = encodeURIComponent(recoveryStrings.emailSubject(errorCode));
+    const subject = encodeURIComponent(t("recovery.emailSubject", { errorCode }));
     // Some mail apps drop an over-long mailto link.
-    const detail = (errorDetail ?? recoveryStrings.emailNoDetail).slice(0, 300);
-    const body = encodeURIComponent(recoveryStrings.emailBody(errorCode, detail));
+    const detail = (errorDetail ?? t("recovery.emailNoDetail")).slice(0, 300);
+    const body = encodeURIComponent(t("recovery.emailBody", { errorCode, detail }));
 
     try {
       await Linking.openURL(`mailto:${SUPPORT_EMAIL}?subject=${subject}&body=${body}`);
     } catch (error) {
       console.error("Failed to open email app", error);
-      showMessage(recoveryStrings.emailFailed(SUPPORT_EMAIL), true);
+      showMessage(t("recovery.emailFailed", { email: SUPPORT_EMAIL }), true);
     } finally {
       setActiveAction(null);
     }
@@ -199,13 +204,13 @@ const InitializationRecoveryScreen: React.FC<InitializationRecoveryScreenProps> 
         <View style={styles.card}>
           <View style={styles.titleRow}>
             <Feather name='alert-triangle' size={20} color={theme.colors.danger} />
-            <Text style={styles.title}>{recoveryStrings.title}</Text>
+            <Text style={styles.title}>{t("recovery.title")}</Text>
           </View>
           <Text style={styles.technicalSummary}>
-            {isMigrationError ? recoveryStrings.migrationSummary : recoveryStrings.openSummary}
+            {isMigrationError ? t("recovery.migrationSummary") : t("recovery.openSummary")}
           </Text>
           <Text style={styles.description}>
-            {isMigrationError ? recoveryStrings.migrationDescription : recoveryStrings.openDescription}
+            {isMigrationError ? t("recovery.migrationDescription") : t("recovery.openDescription")}
           </Text>
 
           {message && (
@@ -216,40 +221,46 @@ const InitializationRecoveryScreen: React.FC<InitializationRecoveryScreenProps> 
 
           <View style={styles.actions}>
             <CustomButton
-              title={recoveryStrings.tryAgain}
+              title={t("recovery.tryAgain")}
               onPress={() => runRetry()}
               disabled={isBusy}
               isLoading={activeAction === "retry"}
             />
             {autoBackup && (
               <CustomButton
-                title={recoveryStrings.restoreAutoBackup(autoBackupDate)}
+                title={
+                  autoBackupDate
+                    ? t("recovery.restoreAutoBackupFrom", { date: autoBackupDate })
+                    : t("recovery.restoreAutoBackup")
+                }
                 onPress={confirmAutoRestore}
                 disabled={isBusy}
                 isLoading={activeAction === "autoRestore"}
               />
             )}
             <CustomButton
-              title={recoveryStrings.chooseBackupFile}
+              title={t("recovery.chooseBackupFile")}
               onPress={confirmRestore}
               disabled={isBusy}
               isLoading={activeAction === "restore"}
             />
           </View>
-          <Text style={styles.groupHint}>{recoveryStrings.tryAgainHint}</Text>
+          <Text style={styles.groupHint}>{t("recovery.tryAgainHint")}</Text>
 
-          <Text style={styles.groupTitle}>{recoveryStrings.supportTitle}</Text>
-          <Text style={styles.groupHint}>{recoveryStrings.supportHint(SUPPORT_EMAIL)}</Text>
+          <Text style={styles.groupTitle}>{t("recovery.supportTitle")}</Text>
+          <Text style={styles.groupHint}>
+            {t("recovery.supportHint", { email: SUPPORT_EMAIL })}
+          </Text>
           <View style={styles.actions}>
             <CustomButton
-              title={recoveryStrings.saveCopy}
+              title={t("recovery.saveCopy")}
               onPress={runSaveCopy}
               disabled={isBusy}
               isLoading={activeAction === "saveCopy"}
               outline
             />
             <CustomButton
-              title={recoveryStrings.emailSupport}
+              title={t("recovery.emailSupport")}
               onPress={emailSupport}
               disabled={isBusy}
               isLoading={activeAction === "support"}
@@ -259,11 +270,11 @@ const InitializationRecoveryScreen: React.FC<InitializationRecoveryScreenProps> 
 
           {!isMigrationError && (
             <>
-              <Text style={styles.groupTitle}>{recoveryStrings.lastResort}</Text>
-              <Text style={styles.groupHint}>{recoveryStrings.lastResortHint}</Text>
+              <Text style={styles.groupTitle}>{t("recovery.lastResort")}</Text>
+              <Text style={styles.groupHint}>{t("recovery.lastResortHint")}</Text>
               <View style={styles.actions}>
                 <CustomButton
-                  title={recoveryStrings.startFreshButton}
+                  title={t("recovery.startFreshButton")}
                   onPress={confirmStartOver}
                   disabled={isBusy}
                   isLoading={activeAction === "startOver"}
@@ -274,7 +285,7 @@ const InitializationRecoveryScreen: React.FC<InitializationRecoveryScreenProps> 
             </>
           )}
 
-          <Text style={styles.errorCode}>{recoveryStrings.errorCode(errorCode)}</Text>
+          <Text style={styles.errorCode}>{t("recovery.errorCode", { code: errorCode })}</Text>
           {errorDetail && (
             <Text style={styles.errorCode} selectable>
               {errorDetail.slice(0, 300)}
