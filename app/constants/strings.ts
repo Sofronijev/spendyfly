@@ -80,19 +80,6 @@ export const transactionStrings = {
   balanceCorrectionLimited: "Balance correction is a built-in category with limited editing.",
 };
 
-export const balanceStrings = {
-  total: "Total",
-  walletCount: (count: number) => `${count} ${count === 1 ? "wallet" : "wallets"}`,
-  noWallets: "No wallets yet",
-  currentBalance: "Current balance",
-  transfer: "Transfer",
-  adjust: "Adjust",
-  balanceTrend: "Balance trend",
-  days: (count: number) => `${count} d`,
-  balanceChange: (amount: string) => `Balance change: ${amount}`,
-  noMonthData: "No data for this month",
-};
-
 export const transferStrings = {
   createTransfer: "Create transfer",
   editTransfer: "Edit transfer",

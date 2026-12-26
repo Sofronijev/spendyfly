@@ -21,7 +21,8 @@ import {
 import { useGetNumberSeparatorQuery, useGetShowTotalAmount } from "app/queries/user";
 import { useActionSheet } from "components/ActionSheet/ActionSheetContext";
 import { SHEETS } from "components/ActionSheet/ActionSheetManager";
-import { changeBalanceStrings, balanceStrings, transferStrings } from "constants/strings";
+import { changeBalanceStrings, transferStrings } from "constants/strings";
+import { useTranslation } from "react-i18next";
 import { AppTheme, useColors, useThemedStyles } from "app/theme/useThemedStyles";
 import TotalAmountToggle from "./TotalAmountToggle";
 import { useDashboardOptions } from "app/context/DashboardOptions/DashboardOptionsContext";
@@ -40,6 +41,7 @@ const findWalletIndex = (walletId: number, wallets: Wallet[]) => {
   return index < 0 ? undefined : index;
 };
 const WalletList: React.FC<WalletListProps> = ({ selectedWalletId }) => {
+  const { t } = useTranslation();
   const { width } = useWindowDimensions();
   const navigation = useAppNavigation();
   const { data: wallets } = useGetWalletsWithBalance();
@@ -98,7 +100,7 @@ const WalletList: React.FC<WalletListProps> = ({ selectedWalletId }) => {
             <Label style={styles.walletName}>{item.walletName}</Label>
             {!options.showTotalBalance && <TotalAmountToggle />}
           </View>
-          <Label style={styles.balanceLabel}>{balanceStrings.currentBalance}</Label>
+          <Label style={styles.balanceLabel}>{t("balance.currentBalance")}</Label>
           <View style={styles.balanceRow}>
             <Label
               style={[
@@ -124,7 +126,7 @@ const WalletList: React.FC<WalletListProps> = ({ selectedWalletId }) => {
             style={tStyles.buttonContainer}
           >
             <MaterialIcons name='swap-horiz' size={18} color={colors.primary} />
-            <Label style={tStyles.button}>{balanceStrings.transfer}</Label>
+            <Label style={tStyles.button}>{t("balance.transfer")}</Label>
           </TouchableOpacity>
           <TouchableOpacity
             activeOpacity={0.7}
@@ -132,7 +134,7 @@ const WalletList: React.FC<WalletListProps> = ({ selectedWalletId }) => {
             onPress={() => onBalancePress(item.walletId, item.currentBalance)}
           >
             <MaterialIcons name='tune' size={18} color={colors.primary} />
-            <Label style={tStyles.button}>{balanceStrings.adjust}</Label>
+            <Label style={tStyles.button}>{t("balance.adjust")}</Label>
           </TouchableOpacity>
         </View>
       </View>

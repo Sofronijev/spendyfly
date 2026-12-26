@@ -3,6 +3,7 @@ import { Alert, AppState, View } from "react-native";
 import { NavigationContainer } from "@react-navigation/native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import * as SplashScreen from "expo-splash-screen";
+import "app/i18n";
 import { useMigrations } from "drizzle-orm/expo-sqlite/migrator";
 import AlertPromptProvider from "components/AlertPrompt/AlertPrompt";
 import { MutationCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -101,12 +102,12 @@ const AppContent = () => {
         <GestureHandlerRootView style={{ flex: 1 }}>
           <SafeAreaProvider>
             <PinCodeStatusProvider>
-                <NavigationContainer theme={theme}>
-                  <ActionSheetProvider>
-                    <RootNavigator />
-                  </ActionSheetProvider>
-                  <AlertPromptProvider />
-                </NavigationContainer>
+              <NavigationContainer theme={theme}>
+                <ActionSheetProvider>
+                  <RootNavigator />
+                </ActionSheetProvider>
+                <AlertPromptProvider />
+              </NavigationContainer>
             </PinCodeStatusProvider>
           </SafeAreaProvider>
         </GestureHandlerRootView>

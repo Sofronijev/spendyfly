@@ -1,5 +1,5 @@
-const IS_DEV = process.env.APP_VARIANT === 'development';
-const IS_PREVIEW = process.env.APP_VARIANT === 'preview';
+const IS_DEV = process.env.APP_VARIANT === "development";
+const IS_PREVIEW = process.env.APP_VARIANT === "preview";
 
 const getUniqueIdentifier = (base) => {
   if (IS_DEV) return `${base}.dev`;
@@ -8,70 +8,71 @@ const getUniqueIdentifier = (base) => {
 };
 
 const getAppName = () => {
-  if (IS_DEV) return 'SpendyFly (Dev)';
-  if (IS_PREVIEW) return 'SpendyFly (Preview)';
-  return 'SpendyFly';
+  if (IS_DEV) return "SpendyFly (Dev)";
+  if (IS_PREVIEW) return "SpendyFly (Preview)";
+  return "SpendyFly";
 };
 
 export default {
   expo: {
     name: getAppName(),
-    slug: 'spendy-fly',
-    version: '1.2.0',
-    orientation: 'portrait',
-    icon: './app/assets/ios-light.png',
+    slug: "spendy-fly",
+    version: "1.2.0",
+    orientation: "portrait",
+    icon: "./app/assets/ios-light.png",
     runtimeVersion: {
-      policy: 'appVersion',
+      policy: "appVersion",
     },
     updates: {
-      url: 'https://u.expo.dev/6928b3f1-f181-4c14-a110-d718064f777c',
+      url: "https://u.expo.dev/6928b3f1-f181-4c14-a110-d718064f777c",
       fallbackToCacheTimeout: 0,
     },
-    assetBundlePatterns: ['**/*'],
+    assetBundlePatterns: ["**/*"],
     ios: {
       supportsTablet: true,
-      bundleIdentifier: getUniqueIdentifier('com.sofronijev.spendyFly'),
+      bundleIdentifier: getUniqueIdentifier("com.sofronijev.spendyFly"),
       infoPlist: {
         ITSAppUsesNonExemptEncryption: false,
       },
     },
     android: {
       adaptiveIcon: {
-        foregroundImage: './app/assets/adaptive-icon.png',
-        backgroundColor: '#EEF5F1',
+        foregroundImage: "./app/assets/adaptive-icon.png",
+        backgroundColor: "#EEF5F1",
       },
-      icon: './app/assets/ios-light.png',
-      softwareKeyboardLayoutMode: 'pan',
-      package: getUniqueIdentifier('com.misurapps.spendyfly'),
+      icon: "./app/assets/ios-light.png",
+      softwareKeyboardLayoutMode: "pan",
+      package: getUniqueIdentifier("com.misurapps.spendyfly"),
     },
     web: {
-      favicon: './app/assets/adaptive-icon.png',
+      favicon: "./app/assets/adaptive-icon.png",
     },
     extra: {
       eas: {
-        projectId: '6928b3f1-f181-4c14-a110-d718064f777c',
+        projectId: "6928b3f1-f181-4c14-a110-d718064f777c",
       },
     },
     experiments: {
       reactCompiler: true,
     },
     plugins: [
-      'expo-secure-store',
+      "expo-secure-store",
       [
-        'expo-splash-screen',
+        "expo-splash-screen",
         {
-          image: './app/assets/splash-icon.png',
-          backgroundColor: '#FFFFFF',
+          image: "./app/assets/splash-icon.png",
+          backgroundColor: "#FFFFFF",
           dark: {
-            backgroundColor: '#162A26',
+            backgroundColor: "#162A26",
           },
           imageWidth: 220,
         },
       ],
-      '@react-native-community/datetimepicker',
-      'expo-sharing',
-      'expo-sqlite',
-      'expo-status-bar',
+      "@react-native-community/datetimepicker",
+      "expo-sharing",
+      "expo-sqlite",
+      "expo-status-bar",
+      "expo-localization",
     ],
   },
 };
