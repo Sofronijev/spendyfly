@@ -1,4 +1,5 @@
 import "intl-pluralrules";
+import { setDefaultOptions } from "date-fns";
 import { getLocales } from "expo-localization";
 import i18next from "i18next";
 import { initReactI18next } from "react-i18next";
@@ -18,5 +19,10 @@ i18next.use(initReactI18next).init({
   },
   interpolation: { escapeValue: false },
 });
+
+const activeLanguage = Object.entries(languages).find(
+  ([code]) => code === i18next.resolvedLanguage,
+);
+setDefaultOptions({ locale: activeLanguage?.[1].dateLocale });
 
 export { t } from "i18next";

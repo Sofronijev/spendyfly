@@ -16,7 +16,10 @@ export const parseMonth = (month: string) => parse(month, monthYearFormat, new D
 export const shiftMonth = (month: string, amount: number) =>
   format(addMonths(parseMonth(month), amount), monthYearFormat);
 
-export const getMonthAndYear = (month: string) => format(parseMonth(month), "MMMM y");
+export const getMonthAndYear = (month: string) => {
+  const label = format(parseMonth(month), "MMMM y");
+  return label.charAt(0).toUpperCase() + label.slice(1);
+};
 
 export const getMonth = (date: Date) => format(date, "MMMM");
 
