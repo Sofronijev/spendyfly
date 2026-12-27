@@ -16,11 +16,11 @@ Then open the installed **SpendyFly** debug build on the device. The first time,
 | Situation | Run |
 |---|---|
 | Everyday work (debug build already installed) | `yarn start`, then open **SpendyFly** (not Expo Go) |
-| First time, after adding a native package, or after `yarn apk` | `npx expo prebuild --clean -p android`, then `yarn android` |
+| First time, or after adding a native package | `npx expo prebuild --clean -p android`, then `yarn android` |
 | Test like a real user (release, no Metro) | `yarn apk` |
 
 - **Don't use Expo Go.** Icons come from `@react-native-vector-icons/*` static fonts, which are bundled into the native build. Expo Go doesn't have them, so icons render blank.
-- **After every `yarn apk`, run `prebuild --clean` before `yarn android`.** `yarn apk` regenerates `android/` with the Preview package name. Without the clean prebuild, the debug build would overwrite the Preview app and its data.
+- **If `yarn apk` fails, run `npx expo prebuild --clean -p android` before `yarn android`.** `yarn apk` regenerates `android/` with the Preview package name and switches it back only at the end. If it stops halfway, the debug build would overwrite the Preview app and its data.
 
 ## Commands
 
@@ -41,6 +41,7 @@ Then open the installed **SpendyFly** debug build on the device. The first time,
 | `yarn test` | Run the Jest unit tests once. Always use this (or `yarn test:watch`), not `jest` directly: the script sets `TZ=Europe/Belgrade`, which the date tests need. |
 | `yarn test:watch` | Run the Jest unit tests in watch mode. |
 | `yarn test:tz` | Run only the `*.tz.test.ts` tests, in `America/New_York` (see [Testing](#testing)). |
+| `yarn lint` | Run ESLint on the whole repo, the same rules as CI. |
 
 ## Build Variants
 
@@ -136,6 +137,26 @@ Limits:
 `yarn test` pins `TZ=Europe/Belgrade`, and many tests use Belgrade offsets (`+01:00`) in their data on purpose, so the whole suite can't run in another zone. Code that has to work in any zone (parsing months, day boundaries) gets its tests in a `*.tz.test.ts` file: `yarn test` runs it in Belgrade and `yarn test:tz` runs it again in New York, west of UTC, where a date parsed as UTC falls on the previous day. Build expected values with local date functions there, never with a hard-coded offset.
 
 Setting `process.env.TZ` inside a test doesn't change the zone in Jest, which is why this is a separate script.
+
+## Translations
+
+Texts live in `app/i18n/locales/`, one file per language, grouped by feature. English (`en.ts`) is the source: its keys give `t()` its types.
+
+**Add or change a text**
+
+1. Edit it in `en.ts` and in every other language file. Use `{{param}}` for dynamic text and `_one` / `_few` / `_many` / `_other` key endings for plurals, chosen by `count`.
+2. In a component use `t` from `useTranslation()`, elsewhere import `t` from `app/i18n`.
+3. Run `yarn test`: it fails if a language is missing a key, a parameter or a plural form, or if the two Serbian scripts differ.
+
+**Add a language**
+
+1. Add `app/i18n/locales/<code>.ts` with the same keys as `en.ts`.
+2. Register it in `app/i18n/languages.ts` with its name, texts and `date-fns` locale. The language list in settings reads from there.
+3. Add its month names to `app/i18n/__tests__/dateLocale.test.ts`.
+
+**Default names.** The seeded wallets, categories and types keep their English names in the database. `app/modules/seedNames.ts` translates them when they are read and maps an untouched name back when it is saved, so a name changed by the user is never translated.
+
+The language is chosen at startup: the one saved in settings, then the phone's language, then English. Changing it in settings restarts the app.
 
 ## Architecture
 
