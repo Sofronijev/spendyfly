@@ -646,6 +646,10 @@ export const srLatn = {
     startFreshButton: "Počni od nule",
     errorCode: "Kod greške: {{code}}",
   },
+  seedWallets: {
+    "1": "Lični",
+    "2": "Štednja",
+  },
   seedCategories: {
     "1": "Primanja",
     "2": "Pokloni",

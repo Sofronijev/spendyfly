@@ -1,7 +1,7 @@
 import { changeLanguage } from "i18next";
 import { eq } from "drizzle-orm";
 import { db } from "db";
-import { categories, types } from "db/schema";
+import { categories, transactions, types, wallet } from "db/schema";
 import { en } from "app/i18n/locales/en";
 import {
   addCategory,
@@ -10,7 +10,14 @@ import {
 } from "app/services/categoryQueries";
 import { getTransactionById } from "app/services/transactionQueries";
 import { getTypeByCategoryId } from "app/services/typeQueries";
+import { addTransferTransactions } from "app/services/transferQueries";
 import { getUpcomingPaymentById } from "app/services/upcomingPaymentQueries";
+import { getSelectedWalletInfo } from "app/services/userQueries";
+import {
+  createNewWallet,
+  getAllWalletsWithBalance,
+  setWalletName,
+} from "app/services/walletQueries";
 import { insertTransaction, insertUpcomingPayment } from "tests/shared/dbSeed";
 import { useTestDb } from "tests/shared/testDb";
 
@@ -120,5 +127,76 @@ describe("names of the default categories", () => {
 
     const added = (await getAllCategoriesWithTypes()).at(-1);
     expect(added).toMatchObject({ name: "Food", types: [{ name: "Groceries" }] });
+  });
+});
+
+describe("names of the default wallets", () => {
+  useTestDb();
+
+  beforeEach(() => changeLanguage("sr-Latn"));
+  afterEach(() => changeLanguage("en"));
+
+  const PERSONAL = 1;
+
+  const storedNames = () =>
+    db
+      .select({ name: wallet.walletName })
+      .from(wallet)
+      .all()
+      .map((row) => row.name);
+  const shownNames = async () => (await getAllWalletsWithBalance()).map((row) => row.walletName);
+
+  it("lists exactly the names the migrations insert", () => {
+    expect(storedNames()).toEqual(Object.values(en.seedWallets));
+  });
+
+  it("are translated everywhere they are read", async () => {
+    await addTransferTransactions({
+      date: "2026-03-05",
+      amountFrom: 10,
+      amountTo: 10,
+      walletIdFrom: PERSONAL,
+      walletIdTo: 2,
+    });
+
+    expect(await shownNames()).toEqual(["Lični", "Štednja"]);
+    expect((await getSelectedWalletInfo())?.selectedWallet?.walletName).toBe("Lični");
+    expect(
+      db
+        .select()
+        .from(transactions)
+        .all()
+        .map((row) => row.description),
+    ).toEqual(["Prenos u novčanik Štednja", "Prenos iz novčanika Lični"]);
+  });
+
+  it("stay in English in the database when the name is saved untouched", async () => {
+    await setWalletName(PERSONAL, "Lični");
+    expect(storedNames()).toEqual(["Personal", "Savings"]);
+  });
+
+  it("keep the user's name in every language, until the default is brought back", async () => {
+    await setWalletName(PERSONAL, "Keš");
+    expect(await shownNames()).toEqual(["Keš", "Štednja"]);
+    await changeLanguage("en");
+    expect(await shownNames()).toEqual(["Keš", "Savings"]);
+
+    await changeLanguage("sr-Latn");
+    await setWalletName(PERSONAL, "Lični ");
+    expect(storedNames()).toEqual(["Personal", "Savings"]);
+  });
+
+  it("leave alone the user's own name that matches the translation, and an empty rename", async () => {
+    db.update(wallet).set({ walletName: "Lični" }).where(eq(wallet.walletId, PERSONAL)).run();
+
+    await setWalletName(PERSONAL, "Lični");
+    await setWalletName(PERSONAL, "  ");
+
+    expect(storedNames()).toEqual(["Lični", "Savings"]);
+  });
+
+  it("don't affect a wallet the user added under the same name", async () => {
+    await createNewWallet("Personal");
+    expect(await shownNames()).toEqual(["Lični", "Štednja", "Personal"]);
   });
 });

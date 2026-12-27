@@ -615,7 +615,11 @@ export const en = {
     startFreshButton: "Start Fresh",
     errorCode: "Error code: {{code}}",
   },
-  // Must match the names in drizzle/0003 and 0004, see modules/seedNames
+  // Must match the names in drizzle/0002, 0003 and 0004, see modules/seedNames
+  seedWallets: {
+    "1": "Personal",
+    "2": "Savings",
+  },
   seedCategories: {
     "1": "Earnings",
     "2": "Giving",
