@@ -399,6 +399,7 @@ export const de = {
     pinCode: "PIN-Code",
     about: "Info",
     aboutApp: "Über die App",
+    rateApp: "App bewerten",
     dashboardItems: {
       showTotalBalance: {
         title: "Gesamtsaldo",
@@ -521,8 +522,6 @@ export const de = {
   about: {
     appName: "SpendyFly",
     version: "Version {{version}}",
-    appStore: "App Store",
-    playStore: "Play Store",
     aboutTitle: "Über die App",
     aboutText:
       "Die App ist entstanden, um die eigenen Finanzen auf einfache Weise im Blick zu behalten.\n\nSie war zuerst nur für den persönlichen Gebrauch gedacht und wurde später für alle veröffentlicht, denen sie bei Budget und Ausgaben helfen kann.\n\nDas ganze Projekt wurde von einer einzigen Person gestaltet und entwickelt: Miloš S.\n\nEin besonderer Dank geht an meine Frau, die als Wissenschaftlerin an Fruchtfliegen forscht, für ihre Hilfe bei Name und Logo der App.",
@@ -534,15 +533,12 @@ export const de = {
       "Die App basiert auf modernen Open-Source-Technologien:\n\n• React Native und Expo\n• SQLite und Drizzle ORM\n• React Navigation\n• TanStack Query\n• Formik und Yup",
     feedbackTitle: "Feedback und Support",
     feedbackText: "Hast du Vorschläge, Feedback oder ein Problem? Schreib mir gern:",
-    reviewText:
-      "\nWenn dir die App gefällt, freue ich mich sehr über eine Bewertung im {{storeName}}!",
-    leaveReview: "Bewertung schreiben",
   },
-  translationReport: {
-    title: "Übersetzungsfehler melden",
-    emailSubject: "SpendyFly: Übersetzungsfehler ({{language}})",
+  problemReport: {
+    title: "Problem melden",
+    emailSubject: "SpendyFly: Problem",
     emailBody:
-      "Wo ist der Fehler (Bildschirm oder Text):\n\n\nSo sollte es heißen:\n\n\nSprache: {{language}}\nApp-Version: {{version}}",
+      "Was stimmt nicht (Fehler in der App, schlechte Übersetzung oder etwas anderes):\n\n\nAuf welchem Bildschirm:\n\n\nSprache: {{language}}\nApp-Version: {{version}}\nHandy: {{system}}",
   },
   pin: {
     never: "Nie",

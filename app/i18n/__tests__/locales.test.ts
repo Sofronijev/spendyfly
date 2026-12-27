@@ -83,4 +83,29 @@ describe("Serbian plurals", () => {
     expect(t("dateAndTime.inDays", { count: 21, lng: "sr-Latn" })).toBe("za 21 dan");
     expect(t("dateAndTime.inDays", { count: 3, lng: "sr-Latn" })).toBe("za 3 dana");
   });
+
+  it("picks the same forms in Cyrillic", () => {
+    expect(t("dateAndTime.inDays", { count: 21, lng: "sr-Cyrl" })).toBe("за 21 дан");
+    expect(t("deletion.transactionCount", { count: 3, lng: "sr-Cyrl" })).toBe("3 трансакције");
+  });
+});
+
+const CYRILLIC = [..."абвгдђежзијклљмнњопрстћуфхцчџш"];
+const LATIN = "a b v g d đ e ž z i j k l lj m n nj o p r s t ć u f h c č dž š".split(" ");
+
+const toLatin = (text: string) =>
+  text.replace(/[\u0400-\u04ff]/g, (letter) => {
+    const lower = letter.toLowerCase();
+    const latin = LATIN[CYRILLIC.indexOf(lower)] ?? letter;
+    return letter === lower ? latin : latin.charAt(0).toUpperCase() + latin.slice(1);
+  });
+
+describe("Serbian scripts", () => {
+  it("have the same text in Cyrillic and Latin", () => {
+    const cyrillic = flatten(languages["sr-Cyrl"].translation);
+
+    expect(cyrillic.map(([key, text]) => [key, toLatin(text)])).toEqual(
+      flatten(languages["sr-Latn"].translation),
+    );
+  });
 });

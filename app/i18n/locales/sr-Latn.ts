@@ -430,6 +430,7 @@ export const srLatn = {
     pinCode: "PIN kod",
     about: "Informacije",
     aboutApp: "O aplikaciji",
+    rateApp: "Oceni aplikaciju",
     dashboardItems: {
       showTotalBalance: {
         title: "Ukupno stanje",
@@ -545,8 +546,6 @@ export const srLatn = {
   about: {
     appName: "SpendyFly",
     version: "Verzija {{version}}",
-    appStore: "App Store",
-    playStore: "Play Store",
     aboutTitle: "O aplikaciji",
     aboutText:
       "Aplikacija je nastala iz želje da se lične finansije prate na jednostavan način.\n\nPrvo je bila namenjena samo ličnoj upotrebi, a kasnije je objavljena za sve kojima može da pomogne oko budžeta i troškova.\n\nCeo projekat, od dizajna do koda, radi jedna osoba: Miloš S.\n\nPosebna zahvalnost mojoj supruzi, koja se naučno bavi vinskim mušicama, za pomoć oko imena i logotipa.",
@@ -558,14 +557,12 @@ export const srLatn = {
       "Aplikacija koristi savremene tehnologije otvorenog koda:\n\n• React Native i Expo\n• SQLite i Drizzle ORM\n• React Navigation\n• TanStack Query\n• Formik i Yup",
     feedbackTitle: "Utisci i podrška",
     feedbackText: "Predlozi, utisci i prijave grešaka su dobrodošli:",
-    reviewText: "\nAko se aplikacija pokazala korisnom, recenzija u prodavnici {{storeName}} mnogo znači!",
-    leaveReview: "Ostavi recenziju",
   },
-  translationReport: {
-    title: "Prijavi grešku u prevodu",
-    emailSubject: "SpendyFly: greška u prevodu ({{language}})",
+  problemReport: {
+    title: "Prijavi problem",
+    emailSubject: "SpendyFly: problem",
     emailBody:
-      "Gde je greška (ekran ili tekst):\n\n\nKako bi trebalo da piše:\n\n\nJezik: {{language}}\nVerzija aplikacije: {{version}}",
+      "Šta nije u redu (greška u aplikaciji, loš prevod ili nešto drugo):\n\n\nNa kom ekranu:\n\n\nJezik: {{language}}\nVerzija aplikacije: {{version}}\nTelefon: {{system}}",
   },
   pin: {
     never: "Nikad",

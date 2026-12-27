@@ -1,12 +1,13 @@
 jest.mock("expo-localization", () => ({ getLocales: jest.fn() }));
 
-const loadWithDeviceLanguage = (languageCode: string) => {
+const loadWithDeviceLanguage = (deviceLanguage: string) => {
+  const [languageCode, languageScriptCode = null] = deviceLanguage.split("-");
   let dates: typeof import("modules/timeAndDate") | undefined;
   jest.isolateModules(() => {
     const localization = jest.requireMock<{ getLocales: jest.Mock<unknown, []> }>(
       "expo-localization",
     );
-    localization.getLocales.mockReturnValue([{ languageCode }]);
+    localization.getLocales.mockReturnValue([{ languageCode, languageScriptCode }]);
     dates = jest.requireActual<typeof import("modules/timeAndDate")>("modules/timeAndDate");
   });
   if (!dates) throw new Error("timeAndDate was not loaded");
@@ -16,7 +17,8 @@ const loadWithDeviceLanguage = (languageCode: string) => {
 describe("dates in the app language", () => {
   it.each([
     ["en", "August 2026", "05 Aug"],
-    ["sr", "Avgust 2026", "05 avg"],
+    ["sr", "Август 2026", "05 авг"],
+    ["sr-Latn", "Avgust 2026", "05 avg"],
     ["de", "August 2026", "05 Aug."],
     ["es", "Agosto 2026", "05 ago"],
     ["fr", "Août 2026", "05 août"],

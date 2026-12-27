@@ -445,6 +445,7 @@ export const ru = {
     pinCode: "PIN-код",
     about: "Информация",
     aboutApp: "О приложении",
+    rateApp: "Оценить приложение",
     dashboardItems: {
       showTotalBalance: {
         title: "Общий баланс",
@@ -561,8 +562,6 @@ export const ru = {
   about: {
     appName: "SpendyFly",
     version: "Версия {{version}}",
-    appStore: "App Store",
-    playStore: "Google Play",
     aboutTitle: "О приложении",
     aboutText:
       "Приложение создано, чтобы вести учёт личных финансов было просто.\n\nСначала оно предназначалось только для личного использования, а потом было опубликовано для всех, кому оно поможет следить за бюджетом и расходами.\n\nЭто проект одного человека: дизайн и разработка — Miloš S.\n\nОсобая благодарность моей жене, учёной, которая изучает плодовых мушек, за помощь с названием и логотипом.",
@@ -574,14 +573,12 @@ export const ru = {
       "Приложение создано на современных технологиях с открытым исходным кодом:\n\n• React Native и Expo\n• SQLite и Drizzle ORM\n• React Navigation\n• TanStack Query\n• Formik и Yup",
     feedbackTitle: "Отзывы и поддержка",
     feedbackText: "Есть предложения, отзыв или вы заметили ошибку? Напишите мне:",
-    reviewText: "\nЕсли приложение вам нравится, отзыв в {{storeName}} очень поможет!",
-    leaveReview: "Оставить отзыв",
   },
-  translationReport: {
-    title: "Сообщить об ошибке в переводе",
-    emailSubject: "SpendyFly: ошибка в переводе ({{language}})",
+  problemReport: {
+    title: "Сообщить о проблеме",
+    emailSubject: "SpendyFly: проблема",
     emailBody:
-      "Где ошибка (экран или текст):\n\n\nКак должно быть:\n\n\nЯзык: {{language}}\nВерсия приложения: {{version}}",
+      "Что не так (ошибка в приложении, плохой перевод или что-то другое):\n\n\nНа каком экране:\n\n\nЯзык: {{language}}\nВерсия приложения: {{version}}\nТелефон: {{system}}",
   },
   pin: {
     never: "Никогда",

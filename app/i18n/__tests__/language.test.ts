@@ -5,11 +5,12 @@ jest.mock("modules/localStorage", () => ({
 }));
 
 const startWith = (saved: string | null, deviceLanguage: string) => {
+  const [languageCode, languageScriptCode = null] = deviceLanguage.split("-");
   let activeLanguage: string | undefined;
   jest.isolateModules(() => {
     jest
       .requireMock<{ getLocales: jest.Mock<unknown, []> }>("expo-localization")
-      .getLocales.mockReturnValue([{ languageCode: deviceLanguage }]);
+      .getLocales.mockReturnValue([{ languageCode, languageScriptCode }]);
     jest
       .requireMock<{ getFromLocalStorage: jest.Mock<unknown, []> }>("modules/localStorage")
       .getFromLocalStorage.mockReturnValue(saved);
@@ -21,7 +22,9 @@ const startWith = (saved: string | null, deviceLanguage: string) => {
 describe("language at startup", () => {
   it.each([
     ["en", "en"],
-    ["sr", "sr-Latn"],
+    ["sr", "sr-Cyrl"],
+    ["sr-Cyrl", "sr-Cyrl"],
+    ["sr-Latn", "sr-Latn"],
     ["de", "de"],
     ["es", "es"],
     ["fr", "fr"],
@@ -40,6 +43,6 @@ describe("language at startup", () => {
   });
 
   it("follows the phone when the saved language is not supported", () => {
-    expect(startWith("xx", "sr")).toBe("sr-Latn");
+    expect(startWith("xx", "sr-Latn")).toBe("sr-Latn");
   });
 });

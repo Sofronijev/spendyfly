@@ -445,6 +445,7 @@ export const uk = {
     pinCode: "PIN-код",
     about: "Інформація",
     aboutApp: "Про застосунок",
+    rateApp: "Оцінити застосунок",
     dashboardItems: {
       showTotalBalance: {
         title: "Загальний баланс",
@@ -561,8 +562,6 @@ export const uk = {
   about: {
     appName: "SpendyFly",
     version: "Версія {{version}}",
-    appStore: "App Store",
-    playStore: "Google Play",
     aboutTitle: "Про застосунок",
     aboutText:
       "Застосунок створено, щоб вести облік особистих фінансів було просто.\n\nСпочатку він призначався лише для власного користування, а потім був опублікований для всіх, кому він допоможе стежити за бюджетом і витратами.\n\nЦе проєкт однієї людини: дизайн і розробка — Miloš S.\n\nОкрема подяка моїй дружині, науковиці, яка досліджує плодових мушок, за допомогу з назвою та логотипом.",
@@ -574,14 +573,12 @@ export const uk = {
       "Застосунок створено на сучасних технологіях із відкритим кодом:\n\n• React Native і Expo\n• SQLite і Drizzle ORM\n• React Navigation\n• TanStack Query\n• Formik і Yup",
     feedbackTitle: "Відгуки та підтримка",
     feedbackText: "Маєте пропозиції, відгук або помітили помилку? Напишіть мені:",
-    reviewText: "\nЯкщо застосунок вам подобається, відгук у {{storeName}} дуже допоможе!",
-    leaveReview: "Залишити відгук",
   },
-  translationReport: {
-    title: "Повідомити про помилку в перекладі",
-    emailSubject: "SpendyFly: помилка в перекладі ({{language}})",
+  problemReport: {
+    title: "Повідомити про проблему",
+    emailSubject: "SpendyFly: проблема",
     emailBody:
-      "Де помилка (екран або текст):\n\n\nЯк має бути:\n\n\nМова: {{language}}\nВерсія застосунку: {{version}}",
+      "Що не так (помилка в застосунку, невдалий переклад або щось інше):\n\n\nНа якому екрані:\n\n\nМова: {{language}}\nВерсія застосунку: {{version}}\nТелефон: {{system}}",
   },
   pin: {
     never: "Ніколи",
