@@ -1,5 +1,6 @@
 import {
   formatInitialTransferEditData,
+  selectTransferWallet,
   transactionValidationSchema as transferValidationSchema,
 } from "app/features/balance/modules/transfer";
 import { makeTransaction, makeTransfer } from "tests/shared/fixtures";
@@ -48,6 +49,30 @@ describe("transfer validation", () => {
       expect.objectContaining({ walletIdTo: expect.any(String) }),
     );
     expect(errors({ walletIdFrom: undefined })).toHaveProperty("walletIdFrom");
+  });
+});
+
+describe("selectTransferWallet", () => {
+  const wallets = [
+    { walletId: 1, currencyCode: "RSD" },
+    { walletId: 2, currencyCode: "EUR" },
+    { walletId: 3, currencyCode: "RSD" },
+    { walletId: 4, currencyCode: "EUR" },
+  ];
+
+  it("uses one amount for both sides after switching to a wallet with the same currency", () => {
+    expect(selectTransferWallet(values(), "walletIdTo", 3, wallets)).toEqual(
+      values({ walletIdTo: "3", amountTo: 100 }),
+    );
+    expect(selectTransferWallet(values(), "walletIdFrom", 4, wallets)).toEqual(
+      values({ walletIdFrom: "4", amountTo: 100 }),
+    );
+  });
+
+  it("keeps both amounts while the currencies differ", () => {
+    expect(selectTransferWallet(values(), "walletIdTo", 4, wallets)).toEqual(
+      values({ walletIdTo: "4" }),
+    );
   });
 });
 

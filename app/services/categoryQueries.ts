@@ -104,7 +104,7 @@ export const addCategory = async (data: NewCategory) => {
     const formattedTypes = newTypes.map((type) => {
       typeOrder += 10;
       return {
-        name: type.name,
+        name: type.name.trim(),
         type: type.type,
         categoryId,
         sortOrder: typeOrder,
@@ -200,7 +200,7 @@ export const editCategory = async (data: EditCategory) => {
         .values(
           newTypes.map((t) => ({
             categoryId: id,
-            name: t.name,
+            name: t.name.trim(),
             type: t.type,
           }))
         )

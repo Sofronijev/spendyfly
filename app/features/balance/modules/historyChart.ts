@@ -11,12 +11,10 @@ type HistoryChartData = {
 };
 
 export const getMixedGridLines = (min: number, max: number, totalSections = 6) => {
-  // Step je uniforman: najveći apsolutni range / polovinu sekcija
-  // Prvo odredi koliki deo je ispod i iznad nule proporcionalno
   const absMin = Math.abs(min);
   const totalRange = absMin + max;
 
-  // Proporcija sekcija ispod i iznad nule
+  // Sections are split below and above zero in proportion to the range.
   // Keep at least one section on each side, otherwise max / 0 makes the step Infinity.
   const negativeSections = Math.min(
     totalSections - 1,
@@ -24,7 +22,7 @@ export const getMixedGridLines = (min: number, max: number, totalSections = 6) =
   );
   const positiveSections = totalSections - negativeSections;
 
-  // Uniforman step
+  // One step for both sides, so the grid lines are evenly spaced.
   const step = Math.max(absMin / negativeSections, max / positiveSections);
 
   const minValue = -step * negativeSections;

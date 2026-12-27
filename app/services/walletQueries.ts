@@ -170,7 +170,6 @@ export const getWalletBalanceHistory = async (walletId: number, days: number = 3
 
   const runningBalanceStart = (walletData[0]?.startingBalance ?? 0) + (startingTx[0]?.sum ?? 0);
 
-  // Uzmi sve transakcije za period od startDate do danas
   const periodTransactions = await db
     .select({
       amount: transactions.amount,
@@ -186,14 +185,12 @@ export const getWalletBalanceHistory = async (walletId: number, days: number = 3
     )
     .orderBy(transactions.date);
 
-  // Grupisanje transakcija po danu
   const transactionsByDate = new Map<string, number>();
   periodTransactions.forEach((transaction) => {
     const day = format(new Date(transaction.date), "yyyy-MM-dd");
     transactionsByDate.set(day, (transactionsByDate.get(day) ?? 0) + transaction.amount);
   });
 
-  //  Generiši running total za poslednjih 'days' dana
   let runningBalance = runningBalanceStart;
   const result = [];
 

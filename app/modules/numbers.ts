@@ -43,17 +43,16 @@ export const formatLabelNumber = (label: string, decimal = ",") => {
     formatted = absNumber.toFixed(2);
   }
 
-  // vrati znak negativnosti ako je potrebno
   if (yNumber < 0 && yNumber !== 0) {
     formatted = "-" + formatted;
   }
 
   formatted = formatted
-    // 1. ukloni ceo decimalni deo ako je .00k / .00m
+    // 1. drop the decimals when they are .00k / .00m
     .replace(/\.00([km])$/, "$1")
-    // 2. ukloni trailing nule tipa .20k → .2k
+    // 2. drop trailing zeros: .20k → .2k
     .replace(/\.(\d*[1-9])0+([km])$/, ".$1$2")
-    // 3. zameni decimalnu tačku zarezom
+    // 3. use the chosen decimal separator
     .replace(/\./g, decimal);
 
   return formatted;
@@ -67,14 +66,10 @@ export const getRoundedUpperBound = (number: number) => {
     return Math.ceil(abs) * sign;
   }
 
-  // red veličine (10, 100, 1000, ...)
+  // Order of magnitude (10, 100, 1000, ...)
   const magnitude = Math.pow(10, Math.floor(Math.log10(abs)));
 
-  // korak za zaokruživanje:
-  // 10  → 1
-  // 100 → 10
-  // 1000 → 100
-  // 10000 → 1000
+  // Rounding step: 10 → 1, 100 → 10, 1000 → 100
   const step = magnitude / 10;
 
   return Math.ceil(abs / step) * step * sign;

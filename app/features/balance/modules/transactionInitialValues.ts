@@ -1,6 +1,7 @@
 import { CategoriesWithType, TransactionWithDetails, Wallet } from "db";
 import { formatIsoDate } from "modules/timeAndDate";
 import { UpcomingPaymentInstanceContext } from "app/queries/upcomingPayments";
+import { withoutTypes } from "modules/categories";
 import { sameCurrency } from "modules/currency";
 import { TransactionFromInputs } from "./transactionFormValidation";
 
@@ -59,7 +60,7 @@ export const formatPayInitialValues = (
     date: formatIsoDate(today),
     amount: isSameCurrency && ctx.expectedAmount != null ? ctx.expectedAmount : 0,
     description: ctx.paymentDescription ?? "",
-    category,
+    category: category && withoutTypes(category),
     type,
     walletId: chosenWallet ? `${chosenWallet.walletId}` : "",
     linkedUpcomingInstanceId: ctx.instanceId,

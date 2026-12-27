@@ -65,7 +65,7 @@ const SheetModal: FC<PropsWithChildren<Props>> = ({
       onDismiss={onDismissAction}
       backdropComponent={renderBackdrop}
       handleStyle={styles.handle}
-      // Mora da ima BottomSheetView ili neki drugi kao container da bi radio
+      // Works only when the content is inside BottomSheetView or a similar container
       enableDynamicSizing={!snapPoints}
       detached
       bottomInset={bottom ?? 40}

@@ -20,7 +20,12 @@ import { AppStackParamList } from "navigation/routes";
 import Label from "components/Label";
 import { useTranslation } from "react-i18next";
 import { useGetWalletsWithBalance, WalletType } from "app/queries/wallets";
-import { formatInitialTransferEditData, transactionValidationSchema } from "../../modules/transfer";
+import {
+  formatInitialTransferEditData,
+  selectTransferWallet,
+  transactionValidationSchema,
+  TransferFromInputs,
+} from "../../modules/transfer";
 import {
   useAddTransferMutation,
   useDeleteTransferMutation,
@@ -29,20 +34,13 @@ import {
 } from "app/queries/transfers";
 import HeaderIcon from "components/Header/HeaderIcon";
 import AppActivityIndicator from "components/AppActivityIndicator";
+import { sameCurrency } from "modules/currency";
 import { formatIsoDate } from "modules/timeAndDate";
 import AmountInput from "../AmountInput";
 import { useActionSheet } from "components/ActionSheet/ActionSheetContext";
 import { SHEETS } from "components/ActionSheet/ActionSheetManager";
 import { AppTheme, useThemedStyles } from "app/theme/useThemedStyles";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-
-export type TransferFromInputs = {
-  date: string;
-  amountTo: number;
-  amountFrom: number;
-  walletIdTo: string;
-  walletIdFrom: string;
-};
 
 const getWalletById = (wallets: WalletType[], walletId: number | null) =>
   wallets.find((wallet) => wallet.walletId === walletId);
@@ -112,7 +110,7 @@ const TransferForm: React.FC = () => {
     navigation.goBack();
   };
 
-  const { values, setFieldValue, handleSubmit, errors } =
+  const { values, setFieldValue, setValues, handleSubmit, errors } =
     useFormik<TransferFromInputs>({
       initialValues: editTransferData
         ? formatInitialTransferEditData(editTransferData)
@@ -131,14 +129,15 @@ const TransferForm: React.FC = () => {
   const walletFrom = getWalletById(wallets, +values.walletIdFrom);
   const walletTo = getWalletById(wallets, +values.walletIdTo);
 
-  const isDifferentCurrency = walletTo && walletFrom?.currencyCode !== walletTo?.currencyCode;
+  const isDifferentCurrency =
+    walletTo && !sameCurrency(walletFrom?.currencyCode, walletTo.currencyCode);
 
   const onDateChange = (date: string) => {
     setFieldValue("date", date);
   };
 
-  const onWalletSelect = (fieldName: string) => (walletId: number) => {
-    setFieldValue(fieldName, walletId);
+  const onWalletSelect = (field: "walletIdFrom" | "walletIdTo") => (walletId: number) => {
+    setValues(selectTransferWallet(values, field, walletId, wallets));
   };
 
   const onSubmit = () => {

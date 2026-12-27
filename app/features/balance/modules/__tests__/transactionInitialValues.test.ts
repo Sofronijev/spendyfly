@@ -83,11 +83,24 @@ describe("formatPayInitialValues", () => {
 
   it("fills category, type, description, date and the linked instance", () => {
     const values = pay(context(), [wallet(2, "EUR")]);
-    expect(values.category).toBe(category);
+    expect(values.category).toMatchObject({ id: 5, name: "Bills" });
     expect(values.type).toBe(water);
     expect(values.description).toBe("Electricity bill");
     expect(values.date).toBe("2026-12-07T10:15:00+01:00");
     expect(values.linkedUpcomingInstanceId).toBe(77);
+  });
+
+  it("stays the same when a subcategory is added, so the form doesn't reset", () => {
+    const withNewType = { ...category, types: [...category.types, makeType({ id: 52 })] };
+    const wallets = [wallet(2, "EUR")];
+    expect(
+      formatPayInitialValues(context(), {
+        wallets,
+        categoriesById: { 5: withNewType },
+        selectedWalletId: undefined,
+        today,
+      }),
+    ).toEqual(pay(context(), wallets));
   });
 
   it("has no type when the payment has none or the type is gone", () => {

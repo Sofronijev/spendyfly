@@ -16,6 +16,7 @@ export const addType = async (data: NewType) => {
     tx.insert(types)
       .values({
         ...data,
+        name: data.name.trim(),
         type: "custom",
         sortOrder: nextSortOrder,
       })

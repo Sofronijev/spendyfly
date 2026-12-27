@@ -14,6 +14,7 @@ import {
   getCategoryDeletionImpact,
   getTypeDeletionImpact,
 } from "app/services/categoryQueries";
+import { addType } from "app/services/typeQueries";
 import {
   failWrites,
   insertPaidInstance,
@@ -117,6 +118,35 @@ describe("editCategory", () => {
 
       expect(allTransactions()).toMatchObject([{ amount: 50, type_id: null }]);
     });
+  });
+});
+
+describe("names of new subcategories", () => {
+  useTestDb();
+
+  // Keyboards add a space after a suggested word
+  const newType = { id: null, name: "Bonus ", type: "custom" as const };
+  const lastTypeName = () => db.select().from(types).orderBy(asc(types.id)).all().at(-1)?.name;
+
+  it("are saved without spaces around them when added from a transaction", async () => {
+    await addType({ categoryId: EARNINGS, name: "Bonus " });
+    expect(lastTypeName()).toBe("Bonus");
+  });
+
+  it("are saved without spaces around them when added to an existing category", async () => {
+    await editCategory({ id: EARNINGS, name: "Earnings", types: [...earningsTypes(), newType] });
+    expect(lastTypeName()).toBe("Bonus");
+  });
+
+  it("are saved without spaces around them when added with a new category", async () => {
+    await addCategory({
+      name: "Pets",
+      iconFamily: "Ionicons",
+      iconName: "paw",
+      iconColor: "#000000",
+      types: [newType],
+    });
+    expect(lastTypeName()).toBe("Bonus");
   });
 });
 

@@ -32,7 +32,7 @@ export const formatAllWalletTotals = (wallets: Wallet[]) => {
   >();
 
   wallets.forEach((wallet) => {
-    const key = wallet.currencyCode || "NO_CURRENCY"; // za opciju ako nije izabrana valuta
+    const key = wallet.currencyCode || "NO_CURRENCY";
 
     const prev = grouped.get(key);
 

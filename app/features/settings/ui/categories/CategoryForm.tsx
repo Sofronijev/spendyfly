@@ -238,6 +238,8 @@ const CategoryForm: React.FC<Props> = ({ navigation, route }) => {
   };
 
   const onNewTypeName = (name: string) => {
+    if (!name.trim()) return;
+
     setFieldValue("types", [
       ...(values.types ?? []),
       {

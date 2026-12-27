@@ -170,7 +170,7 @@ const TransactionForm: React.FC<Props> = ({ navigation, route }) => {
 
   const typeOptions = values.category?.id ? categoriesById[values.category.id]?.types ?? [] : [];
 
-  // Zbog problema sa validacijom dodao sam async/await, da bi se sacekala promena
+  // Awaited so the next validation sees the changed category
   const onSelectCategory = async (categoryId: number) => {
     const category = categoriesById[categoryId];
     await setFieldValue("category", category);

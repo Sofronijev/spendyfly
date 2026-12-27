@@ -59,6 +59,7 @@ const TypeSelector: React.FC<Props> = ({
 
   const onAddNew = () => {
     AlertPrompt.prompt(t("category.newSubcategoryPrompt"), null, (name: string) => {
+      if (!name.trim()) return;
       addType({ categoryId, name });
     });
   };

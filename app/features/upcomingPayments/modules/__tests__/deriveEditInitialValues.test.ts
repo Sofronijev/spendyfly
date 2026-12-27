@@ -29,7 +29,7 @@ describe("deriveEditInitialValues", () => {
       date: "2026-01-15T14:30:00+01:00",
       amount: 0,
       description: "",
-      category,
+      category: expect.objectContaining({ id: 5, name: "Bills" }),
       type: category.types[0],
       currencyCode: "",
       currencySymbol: "",
@@ -39,6 +39,13 @@ describe("deriveEditInitialValues", () => {
       customIntervalUnit: "week",
       endDate: "2026-06-01T00:00:00+02:00",
     });
+  });
+
+  it("stays the same when a subcategory is added, so the form doesn't reset", () => {
+    const withNewType = { ...category, types: [...category.types, makeType({ id: 52 })] };
+    expect(deriveEditInitialValues(payment(), { 5: withNewType })).toEqual(
+      deriveEditInitialValues(payment(), { 5: category }),
+    );
   });
 
   it("keeps a fixed amount and the currency", () => {

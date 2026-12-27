@@ -1,4 +1,5 @@
 import { CategoriesWithType } from "db";
+import { withoutTypes } from "modules/categories";
 import { formatIsoDate } from "modules/timeAndDate";
 import { UpcomingPaymentDetailRow } from "app/queries/upcomingPayments";
 import { UpcomingPaymentFormInputs } from "./upcomingPaymentFormValidation";
@@ -15,7 +16,7 @@ export const deriveEditInitialValues = (
     date: formatIsoDate(new Date(payment.firstDueDate)),
     amount: payment.amount ?? 0,
     description: payment.description ?? "",
-    category,
+    category: category && withoutTypes(category),
     type,
     currencyCode: payment.currencyCode ?? "",
     currencySymbol: payment.currencySymbol ?? "",
