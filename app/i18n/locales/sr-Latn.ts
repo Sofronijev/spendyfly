@@ -56,10 +56,10 @@ export const srLatn = {
     addCategory: "Nova kategorija",
     backupAndRestore: "Rezervna kopija",
     about: "O aplikaciji",
-    newUpcomingPayment: "Novo planirano plaćanje",
+    newUpcomingPayment: "Novo plaćanje",
     editUpcomingPayment: "Izmena plaćanja",
     upcomingPayment: "Planirano plaćanje",
-    managePayments: "Upravljanje plaćanjima",
+    managePayments: "Sva plaćanja",
   },
   transaction: {
     available: "Raspoloživo:",

@@ -42,10 +42,10 @@ const UpcomingSummary: React.FC<Props> = ({ rows, size }) => {
       ) : null}
       <View style={styles.counts}>
         {counts.map((part, index) => (
-          <React.Fragment key={part.text}>
-            {index > 0 && <Label style={styles.dot}>·</Label>}
-            <Label style={part.style}>{part.text}</Label>
-          </React.Fragment>
+          <Label key={part.text} style={part.style}>
+            {part.text}
+            {index < counts.length - 1 && <Label style={styles.dot}> ·</Label>}
+          </Label>
         ))}
       </View>
     </View>
@@ -76,7 +76,8 @@ const themedStyles = (theme: AppTheme) =>
     counts: {
       flexDirection: "row",
       alignItems: "center",
-      gap: 6,
+      flexWrap: "wrap",
+      columnGap: 4,
     },
     missed: {
       fontSize: 14,

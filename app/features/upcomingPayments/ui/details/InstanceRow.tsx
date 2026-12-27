@@ -133,7 +133,9 @@ const themeStyles = (theme: AppTheme) =>
     left: {
       flexDirection: "row",
       alignItems: "center",
-      gap: 10,
+      flexWrap: "wrap",
+      columnGap: 10,
+      rowGap: 4,
       flex: 1,
     },
     date: {

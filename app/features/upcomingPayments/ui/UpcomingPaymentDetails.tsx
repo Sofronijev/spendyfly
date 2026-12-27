@@ -459,7 +459,9 @@ const themeStyles = (theme: AppTheme) =>
     nameRow: {
       flexDirection: "row",
       alignItems: "center",
-      gap: 8,
+      flexWrap: "wrap",
+      columnGap: 8,
+      rowGap: 2,
     },
     name: {
       fontSize: 18,
@@ -494,15 +496,18 @@ const themeStyles = (theme: AppTheme) =>
     amount: {
       fontSize: 16,
       fontWeight: "bold",
+      textAlign: "right",
     },
     amountColumn: {
       alignItems: "flex-end",
+      maxWidth: "45%",
     },
     amountVariable: {
       color: theme.colors.grey,
     },
     estimateBasis: {
       fontSize: 11,
+      textAlign: "right",
       color: theme.colors.muted,
       marginTop: 2,
     },
@@ -528,6 +533,7 @@ const themeStyles = (theme: AppTheme) =>
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
+      gap: 12,
     },
     nextText: {
       flex: 1,
@@ -535,7 +541,9 @@ const themeStyles = (theme: AppTheme) =>
     nextDateRow: {
       flexDirection: "row",
       alignItems: "center",
-      gap: 8,
+      flexWrap: "wrap",
+      columnGap: 8,
+      rowGap: 2,
     },
     nextDate: {
       fontSize: 16,

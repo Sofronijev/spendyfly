@@ -81,6 +81,7 @@ const styles = StyleSheet.create({
   text: {
     color: colors.white,
     textTransform: "uppercase",
+    textAlign: "center",
     fontWeight: "bold",
   },
 });

@@ -180,9 +180,11 @@ const themedStyles = (theme: AppTheme) =>
     },
     titleContainer: {
       marginBottom: 8,
-      marginLeft: 16,
+      marginHorizontal: 16,
       flexDirection: "row",
-      gap: 16,
+      flexWrap: "wrap",
+      columnGap: 16,
+      rowGap: 8,
       alignItems: "center",
     },
     title: {
