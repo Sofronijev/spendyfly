@@ -14,16 +14,14 @@ export type TransactionFromInputs = {
 };
 
 export const transactionValidationSchema = Yup.object({
-  date: Yup.string().required().label(t("validation.labels.date")),
+  date: Yup.string().required(),
   amount: Yup.number()
     .typeError(t("validation.invalidAmount"))
     .required(t("validation.enterTransactionAmount"))
     .moreThan(0, t("validation.amountAboveZero"))
-    .max(MAX_AMOUNT, t("validation.amountTooLarge"))
-    .label(t("validation.labels.amount")),
+    .max(MAX_AMOUNT, t("validation.amountTooLarge")),
   category: Yup.object()
-    .required(t("validation.chooseCategory"))
-    .label(t("validation.labels.category")),
+    .required(t("validation.chooseCategory")),
   type: Yup.object()
     .nullable()
     .when("category", ([category], schema) => {
@@ -31,7 +29,6 @@ export const transactionValidationSchema = Yup.object({
         return schema.required(t("validation.chooseCorrectionOption"));
       }
       return schema.notRequired();
-    })
-    .label(t("validation.labels.type")),
-  walletId: Yup.number().required().label(t("validation.labels.wallet")),
+    }),
+  walletId: Yup.number().required(),
 });

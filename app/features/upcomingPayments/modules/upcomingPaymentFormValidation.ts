@@ -21,17 +21,15 @@ export type UpcomingPaymentFormInputs = {
 };
 
 export const upcomingPaymentValidationSchema = Yup.object({
-  date: Yup.string().required().label(t("validation.labels.date")),
+  date: Yup.string().required(),
   amount: Yup.number()
     .typeError(t("validation.invalidAmount"))
     .min(0, t("validation.amountNotNegative"))
-    .max(MAX_AMOUNT, t("validation.amountTooLarge"))
-    .label(t("validation.labels.amount")),
+    .max(MAX_AMOUNT, t("validation.amountTooLarge")),
   category: Yup.object()
-    .required(t("validation.chooseCategory"))
-    .label(t("validation.labels.category")),
-  type: Yup.object().nullable().notRequired().label(t("validation.labels.type")),
-  currencyCode: Yup.string().trim().label(t("validation.labels.currency")),
+    .required(t("validation.chooseCategory")),
+  type: Yup.object().nullable().notRequired(),
+  currencyCode: Yup.string().trim(),
   currencySymbol: Yup.string(),
   name: Yup.string().trim().required(t("validation.enterName")).max(255),
   recurrence: Yup.string()

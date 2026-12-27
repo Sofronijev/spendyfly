@@ -5,25 +5,21 @@ import { MAX_AMOUNT } from "modules/numbers";
 import { t } from "app/i18n";
 
 export const transactionValidationSchema = Yup.object({
-  date: Yup.string().required().label(t("validation.labels.date")),
+  date: Yup.string().required(),
   amountTo: Yup.number()
     .typeError(t("validation.invalidAmount"))
     .required(t("validation.enterTransferAmount"))
     .moreThan(0, t("validation.amountAboveZero"))
-    .max(MAX_AMOUNT, t("validation.amountTooLarge"))
-    .label(t("validation.labels.amount")),
+    .max(MAX_AMOUNT, t("validation.amountTooLarge")),
   amountFrom: Yup.number()
     .typeError(t("validation.invalidAmount"))
     .required(t("validation.enterTransferAmount"))
     .moreThan(0, t("validation.amountAboveZero"))
-    .max(MAX_AMOUNT, t("validation.amountTooLarge"))
-    .label(t("validation.labels.amount")),
+    .max(MAX_AMOUNT, t("validation.amountTooLarge")),
   walletIdTo: Yup.number()
-    .required(t("validation.selectWallet"))
-    .label(t("validation.labels.wallet")),
+    .required(t("validation.selectWallet")),
   walletIdFrom: Yup.number()
     .required(t("validation.selectWallet"))
-    .label(t("validation.labels.wallet"))
     .test("notEqual", t("validation.sameWalletTransfer"), function (value) {
       const { walletIdTo } = this.parent;
       return value !== walletIdTo;
