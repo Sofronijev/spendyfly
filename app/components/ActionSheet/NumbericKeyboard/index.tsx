@@ -14,7 +14,7 @@ import CustomButton from "components/CustomButton";
 import FontAwesome5, {
   FontAwesome5SolidIconName,
 } from "@react-native-vector-icons/fontawesome5/static";
-import { numericKeyboardStrings } from "constants/strings";
+import { useTranslation } from "react-i18next";
 import SheetHeader from "../components/SheetHeader";
 import { tapHaptic } from "modules/haptics";
 import { BottomSheetModalMethods } from "@gorhom/bottom-sheet/lib/typescript/types";
@@ -80,6 +80,7 @@ const NumericKeyboard: FC<Props> = ({
   subtitle,
   showOperators,
 }) => {
+  const { t } = useTranslation();
   const sheetRef = useRef<BottomSheetModalMethods | null>(null);
   const { decimal, delimiter } = useGetNumberSeparatorQuery();
   const styles = useThemedStyles(themeStyles);
@@ -122,7 +123,7 @@ const NumericKeyboard: FC<Props> = ({
   const onSave = () => {
     const result = evaluateAmountInput(input, decimal);
     if ("error" in result) {
-      setFailedSave({ input, message: numericKeyboardStrings[result.error] });
+      setFailedSave({ input, message: t(`numericKeyboard.${result.error}`) });
       return;
     }
 
@@ -172,7 +173,7 @@ const NumericKeyboard: FC<Props> = ({
   return (
     <SheetModal sheetRef={sheetRef} onDismiss={onDismiss}>
       <BottomSheetView style={{ flex: 1 }}>
-        <SheetHeader title={title ?? numericKeyboardStrings.setAmount} subtitle={subtitle} />
+        <SheetHeader title={title ?? t("numericKeyboard.setAmount")} subtitle={subtitle} />
         <View style={styles.container}>
           <View>
             <Label numberOfLines={2} style={styles.input}>
@@ -196,7 +197,7 @@ const NumericKeyboard: FC<Props> = ({
               </View>
             ))}
           </View>
-          <CustomButton onPress={onSave} title={numericKeyboardStrings.confirm} />
+          <CustomButton onPress={onSave} title={t("numericKeyboard.confirm")} />
         </View>
       </BottomSheetView>
     </SheetModal>

@@ -46,6 +46,7 @@
 - Customizable dashboard: show or hide the total balance, monthly summary, balance trend chart, upcoming payment alerts and recent transactions
 - Hide balances with one tap when someone is looking at the screen
 - Light, dark and auto theme, configurable number separators
+- Available in 9 languages: follows the phone's language or the one chosen in settings
 - Left-handed mode: floating action buttons move to the left side of the screen
 - Fully offline: no account, no backend, no tracking
 
@@ -59,6 +60,7 @@
 | Forms | Formik + Yup |
 | Navigation | React Navigation v7 (stack, bottom tabs with a custom floating tab bar, modal screens) |
 | UI | Reanimated, Gesture Handler, Bottom Sheet, react-native-gifted-charts |
+| Localization | i18next, react-i18next, expo-localization, date-fns locales |
 | Testing | Jest (jest-expo), in-memory SQLite for database tests, typed test data factories |
 | Code quality | ESLint (Expo config, React Hooks, TanStack Query rules) |
 | CI | GitHub Actions on every push and pull request |
@@ -75,6 +77,7 @@ UI → Formik → React Query hooks (app/queries) → services (app/services) �
 - **Logic out of components.** Decisions like recurrence dates, balance history, form initial values and validation live in plain functions in `modules/`, so they can be unit tested without rendering anything.
 - **Recurring payments as stored dues.** Each due date is its own row, generated through the end of next month and caught up when the app starts. Changing a schedule keeps missed dues, and an edited amount applies only to dues from today on, so past payments never change.
 - **Custom tab bar.** The bottom tabs use a floating pill bar instead of the default one. A sliding indicator animates on the UI thread with Reanimated CSS transitions. One hook gives every tab screen and the add-transaction button the same bottom space above the bar and the system navigation.
+- **Typed translations.** Every text is a typed key, so a mistyped key fails type checking. Default category and wallet names stay in English in the database and are translated when read, so switching the language needs no migration and names changed by the user are kept.
 - **Build variants.** `APP_VARIANT` gives the Preview build its own package name, so it installs next to the Play Store version with its own database.
 - **OTA updates.** JS-only fixes ship through EAS Update, pinned to the app's runtime version so a bundle never reaches incompatible native code. The release process is documented in [RELEASING.md](RELEASING.md).
 
@@ -94,6 +97,7 @@ Tests in two layers:
 - Transaction, transfer and upcoming payment forms: initial values and validation
 - Number parsing and formatting, currency and date helpers
 - Backup import: rejecting backups from a newer app version or with a different migration history
+- Translations: every language has the same keys, the same parameters and all the plural forms it needs
 
 **Database tests** run the real services, Drizzle queries and app migrations against an in-memory SQLite database, with no mocked queries. A small adapter puts Node's built-in `node:sqlite` in place of expo-sqlite, so foreign keys, cascades and transactions behave as they do on the device.
 
@@ -107,8 +111,11 @@ A [GitHub Actions workflow](.github/workflows/ci.yml) runs on every push to `mas
 - **Typecheck** with `tsc --noEmit`
 - **Lint** with ESLint: Expo config (including React Hooks rules) plus TanStack Query rules. Every `@ts-expect-error` is a warning, so suppressed type errors stay visible on the pull request
 - **Tests** with `yarn test`
+- **Translations:** fails if a language is missing a text, and warns when an English text changed but the same text in other languages didn't
 - **Time zone tests** with `yarn test:tz`, in America/New_York
 - **Migrations in sync:** regenerates Drizzle migrations and fails if `db/schema.ts` changed without a committed migration, which would otherwise break the database on users' devices after an update
+
+Every check runs even if an earlier one fails. On a pull request the results are posted as comments with the output of each check; for every run they are also in the workflow summary.
 
 ## Getting Started
 

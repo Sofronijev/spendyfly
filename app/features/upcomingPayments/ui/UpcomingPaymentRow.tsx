@@ -14,7 +14,7 @@ import { UpcomingMonthRow } from "app/queries/upcomingPayments";
 import { isInstanceMissed } from "../modules/upcomingPaymentStatus";
 import { formatExpectedAmount } from "../modules/formatPaymentAmount";
 import { GroupedInstance } from "../modules/groupInstancesByPayment";
-import { upcomingPaymentStrings } from "constants/strings";
+import { useTranslation } from "react-i18next";
 import { useSkipInstanceSheet } from "./useSkipInstanceSheet";
 
 type Props = {
@@ -23,6 +23,7 @@ type Props = {
 };
 
 const UpcomingPaymentRow: React.FC<Props> = ({ row, month }) => {
+  const { t } = useTranslation();
   const styles = useThemedStyles(themedStyles);
   const { decimal, delimiter } = useGetNumberSeparatorQuery();
   const navigation = useAppNavigation();
@@ -47,8 +48,8 @@ const UpcomingPaymentRow: React.FC<Props> = ({ row, month }) => {
   const moreCount = instanceCount - 1;
   const moreLabel =
     month === "this"
-      ? upcomingPaymentStrings.moreThisMonth(moreCount)
-      : upcomingPaymentStrings.moreNextMonth(moreCount);
+      ? t("upcomingPayment.moreThisMonth", { count: moreCount })
+      : t("upcomingPayment.moreNextMonth", { count: moreCount });
 
   const openDetail = () => {
     navigation.navigate("UpcomingPaymentDetails", { id: upcomingPaymentId });
@@ -70,16 +71,16 @@ const UpcomingPaymentRow: React.FC<Props> = ({ row, month }) => {
           </Label>
           {moreCount > 0 && (
             <Label style={styles.morePill} accessibilityLabel={moreLabel}>
-              {upcomingPaymentStrings.morePill(moreCount)}
+              {t("upcomingPayment.morePill", { count: moreCount })}
             </Label>
           )}
         </View>
         <View style={styles.metaRow}>
           <Label style={styles.dueDate} numberOfLines={1}>
-            {`Due ${dueDateShortLabel(dueDate)}`}
+            {t("upcomingPayment.due", { date: dueDateShortLabel(dueDate) })}
           </Label>
-          {isStale && <StatusBadge label={upcomingPaymentStrings.needsReview} tone='danger' />}
-          {isMissed && <StatusBadge label='Missed' tone='danger' />}
+          {isStale && <StatusBadge label={t("upcomingPayment.needsReview")} tone='danger' />}
+          {isMissed && <StatusBadge label={t("upcomingPayment.missed")} tone='danger' />}
         </View>
       </View>
       <View style={styles.rightColumn}>
@@ -87,9 +88,13 @@ const UpcomingPaymentRow: React.FC<Props> = ({ row, month }) => {
           {amountLabel.text}
         </Label>
         <View style={styles.actions}>
-          <ButtonText title='Pay' onPress={openPaySheet} buttonStyle={styles.actionText} />
           <ButtonText
-            title={upcomingPaymentStrings.skip}
+            title={t("upcomingPayment.pay")}
+            onPress={openPaySheet}
+            buttonStyle={styles.actionText}
+          />
+          <ButtonText
+            title={t("upcomingPayment.skip")}
             type='muted'
             onPress={() => openSkipSheet(id)}
             buttonStyle={styles.actionText}
@@ -151,6 +156,7 @@ const themedStyles = (theme: AppTheme) =>
     rightColumn: {
       alignItems: "flex-end",
       paddingHorizontal: 10,
+      maxWidth: "45%",
     },
     amount: {
       fontSize: 16,
@@ -161,7 +167,10 @@ const themedStyles = (theme: AppTheme) =>
     },
     actions: {
       flexDirection: "row",
-      gap: 16,
+      flexWrap: "wrap",
+      justifyContent: "flex-end",
+      columnGap: 16,
+      rowGap: 4,
       marginTop: 4,
     },
     actionText: {

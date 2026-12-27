@@ -8,10 +8,11 @@ import { useGetTransactionsInfiniteQuery } from "app/queries/transactions";
 import { useGetSelectedWalletQuery } from "app/queries/wallets";
 import { AppTheme, useThemedStyles } from "app/theme/useThemedStyles";
 import { useTransactionFilters } from "./context/TransactionFiltersContext";
-import { transactionStrings } from "constants/strings";
+import { useTranslation } from "react-i18next";
 import { objectKeys } from "modules/utils";
 
 const TransactionSearch = () => {
+  const { t } = useTranslation();
   const { filters, filtersCounter } = useTransactionFilters();
   const { data: selectedWallet } = useGetSelectedWalletQuery();
   const {
@@ -39,8 +40,8 @@ const TransactionSearch = () => {
         <NullScreen
           icon='search'
           isLoading={false}
-          title={transactionStrings.noTransactions.title}
-          subtitle={transactionStrings.noTransactions.subtitle}
+          title={t("transaction.noTransactions.title")}
+          subtitle={t("transaction.noTransactions.subtitle")}
         />
       </View>
     );
@@ -52,8 +53,8 @@ const TransactionSearch = () => {
         <NullScreen
           icon='wallet'
           isLoading={false}
-          title={transactionStrings.noTransactionSearch.title}
-          subtitle={transactionStrings.noTransactionSearch.subtitle}
+          title={t("transaction.noTransactionSearch.title")}
+          subtitle={t("transaction.noTransactionSearch.subtitle")}
         />
       </View>
     );

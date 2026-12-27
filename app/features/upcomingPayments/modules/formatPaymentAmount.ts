@@ -1,5 +1,5 @@
 import { formatDecimalDigits } from "modules/numbers";
-import { upcomingPaymentStrings } from "constants/strings";
+import { t } from "app/i18n";
 
 type Options = {
   delimiter: string;
@@ -27,7 +27,7 @@ export const formatExpectedAmount = (
   if (estimatedAmount != null) {
     return { text: `~${formatPaymentAmount(estimatedAmount, opts)}`, isEstimate: true };
   }
-  return { text: upcomingPaymentStrings.varies, isEstimate: true };
+  return { text: t("upcomingPayment.varies"), isEstimate: true };
 };
 
 type InstanceAmountRow = {

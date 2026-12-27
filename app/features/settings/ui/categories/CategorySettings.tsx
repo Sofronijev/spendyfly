@@ -10,7 +10,7 @@ import TypeSelector from "app/features/balance/ui/TransactionForm/TypeSelector";
 import { useAppNavigation } from "navigation/routes";
 import { showDeleteCategoryAlert } from "../../modules";
 import { getCategoryDeletionImpact } from "app/services/categoryQueries";
-import { categoryStrings } from "constants/strings";
+import { useTranslation } from "react-i18next";
 import { addColorOpacity } from "modules/colorHelper";
 import { pressableOpacityStyle } from "modules/pressable";
 import FloatingActionButton from "components/FloatingActionButton";
@@ -19,6 +19,7 @@ import { useFloatingButtonSpace } from "components/FloatingActionButton/useFloat
 const keyExtractor = (item: number) => `${item}`;
 
 const CategorySettings: React.FC = () => {
+  const { t } = useTranslation();
   const { categoriesById, categoriesAllId } = useGetCategories();
   const { deleteCategory } = useDeleteCategoryMutation();
   const { text, disabled } = useColors();
@@ -41,8 +42,8 @@ const CategorySettings: React.FC = () => {
     const openFormScreen = () => {
       if (isSystemCategory) {
         Alert.alert(
-          "Cannot edit this category",
-          "This category is required to correctly track your balance and can’t be edited or deleted.",
+          t("category.systemCategoryTitle"),
+          t("category.systemCategoryMessage"),
         );
       } else {
         navigation.navigate("CategoryForm", { id });
@@ -112,7 +113,7 @@ const CategorySettings: React.FC = () => {
         showsVerticalScrollIndicator={false}
       />
       <FloatingActionButton
-        label={categoryStrings.newCategory}
+        label={t("category.newCategory")}
         onPress={() => navigation.navigate("CategoryForm")}
       />
     </View>

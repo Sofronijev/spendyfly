@@ -22,6 +22,7 @@ import {
 import { importBackup as restoreRecoveryBackup } from "app/features/settings/modules/exportImport";
 import { getAutoBackups } from "app/features/settings/modules/autoBackup";
 import { formatBackupDate } from "modules/timeAndDate";
+import { useTranslation } from "react-i18next";
 
 type RecoveryAction = "retry" | "saveCopy" | "restore" | "autoRestore" | "startOver" | "support";
 
@@ -41,6 +42,7 @@ const InitializationRecoveryScreen: React.FC<InitializationRecoveryScreenProps> 
   errorCode,
   errorDetail,
 }) => {
+  const { t } = useTranslation();
   const { theme } = useAppTheme();
   const [activeAction, setActiveAction] = useState<RecoveryAction | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -72,8 +74,8 @@ const InitializationRecoveryScreen: React.FC<InitializationRecoveryScreenProps> 
       console.error("Failed to restart SpendyFly", error);
       showMessage(
         succeededWith
-          ? `${succeededWith} Please close SpendyFly and open it again to see your data.`
-          : "SpendyFly could not restart on its own. Please close the app and open it again.",
+          ? t("recovery.restoredRestartFailed", { restoredMessage: succeededWith })
+          : t("recovery.restartFailed"),
         !succeededWith,
       );
     } finally {
@@ -90,7 +92,7 @@ const InitializationRecoveryScreen: React.FC<InitializationRecoveryScreenProps> 
       if (!result.success) showMessage(result.message, true);
     } catch (error) {
       console.error("Recovery action failed", error);
-      showMessage("That did not work. Please try again.", true);
+      showMessage(t("recovery.actionFailed"), true);
     } finally {
       setActiveAction(null);
     }
@@ -113,7 +115,7 @@ const InitializationRecoveryScreen: React.FC<InitializationRecoveryScreenProps> 
       if (result.success) restoredWith = result.message;
     } catch (error) {
       console.error("Recovery restore failed", error);
-      showMessage("That did not work. Please try again.", true);
+      showMessage(t("recovery.actionFailed"), true);
     } finally {
       setActiveAction(null);
     }
@@ -133,12 +135,14 @@ const InitializationRecoveryScreen: React.FC<InitializationRecoveryScreenProps> 
     if (!autoBackup) return;
 
     Alert.alert(
-      "Restore automatic backup?",
-      `This replaces everything currently on this phone with the automatic backup${autoBackupDate ? ` from ${autoBackupDate}` : ""}.\n\nAnything added since then will be lost.`,
+      t("recovery.autoRestoreTitle"),
+      autoBackupDate
+        ? t("recovery.autoRestoreMessageFrom", { date: autoBackupDate })
+        : t("recovery.autoRestoreMessage"),
       [
-        { text: "Cancel", style: "cancel" },
+        { text: t("alertButton.cancel"), style: "cancel" },
         {
-          text: "Restore",
+          text: t("recovery.restore"),
           style: "destructive",
           onPress: () =>
             runRestoreAction("autoRestore", () =>
@@ -151,23 +155,23 @@ const InitializationRecoveryScreen: React.FC<InitializationRecoveryScreenProps> 
 
   const confirmRestore = () => {
     Alert.alert(
-      "Load a backup?",
-      "This replaces everything currently on this phone with what is in the backup file you choose.\n\nIf you might still need what is on the phone now, save a copy of it first.",
+      t("recovery.loadBackupTitle"),
+      t("recovery.loadBackupMessage"),
       [
-        { text: "Cancel", style: "cancel" },
-        { text: "Choose file", style: "destructive", onPress: runRestore },
+        { text: t("alertButton.cancel"), style: "cancel" },
+        { text: t("recovery.chooseFile"), style: "destructive", onPress: runRestore },
       ],
     );
   };
 
   const confirmStartOver = () => {
     Alert.alert(
-      "Start fresh?",
-      "SpendyFly will open with nothing in it. Your transactions, wallets and categories will not be in the app any more.\n\nYour old data is kept on this phone rather than deleted. Send a copy to support first so it can be repaired and loaded back later.",
+      t("recovery.startFreshTitle"),
+      t("recovery.startFreshMessage"),
       [
-        { text: "Cancel", style: "cancel" },
-        { text: "Save a copy first", onPress: runSaveCopy },
-        { text: "Start fresh", style: "destructive", onPress: runStartOver },
+        { text: t("alertButton.cancel"), style: "cancel" },
+        { text: t("recovery.saveCopyFirst"), onPress: runSaveCopy },
+        { text: t("recovery.startFresh"), style: "destructive", onPress: runStartOver },
       ],
     );
   };
@@ -176,18 +180,16 @@ const InitializationRecoveryScreen: React.FC<InitializationRecoveryScreenProps> 
     setActiveAction("support");
     clearMessage();
 
-    const subject = encodeURIComponent(`SpendyFly startup problem (${errorCode})`);
+    const subject = encodeURIComponent(t("recovery.emailSubject", { errorCode }));
     // Some mail apps drop an over-long mailto link.
-    const detail = (errorDetail ?? "none").slice(0, 300);
-    const body = encodeURIComponent(
-      `SpendyFly could not start.\n\nError code: ${errorCode}\nDetails: ${detail}\n\nPlease attach the SpendyFly_backup file you saved with "Save A Copy", if you have one.\n\nWhat happened before the problem:\n`,
-    );
+    const detail = (errorDetail ?? t("recovery.emailNoDetail")).slice(0, 300);
+    const body = encodeURIComponent(t("recovery.emailBody", { errorCode, detail }));
 
     try {
       await Linking.openURL(`mailto:${SUPPORT_EMAIL}?subject=${subject}&body=${body}`);
     } catch (error) {
       console.error("Failed to open email app", error);
-      showMessage(`Could not open an email app. Please email ${SUPPORT_EMAIL}.`, true);
+      showMessage(t("recovery.emailFailed", { email: SUPPORT_EMAIL }), true);
     } finally {
       setActiveAction(null);
     }
@@ -202,17 +204,13 @@ const InitializationRecoveryScreen: React.FC<InitializationRecoveryScreenProps> 
         <View style={styles.card}>
           <View style={styles.titleRow}>
             <Feather name='alert-triangle' size={20} color={theme.colors.danger} />
-            <Text style={styles.title}>SpendyFly couldn&apos;t load your data</Text>
+            <Text style={styles.title}>{t("recovery.title")}</Text>
           </View>
           <Text style={styles.technicalSummary}>
-            {isMigrationError
-              ? "The database could not be updated to the latest version."
-              : "The database file could not be opened."}
+            {isMigrationError ? t("recovery.migrationSummary") : t("recovery.openSummary")}
           </Text>
           <Text style={styles.description}>
-            {isMigrationError
-              ? "Your data is still here and most likely fine. Don't uninstall the app or clear its storage, or your data is gone for good."
-              : "Your data is still here. Nothing has been deleted, but don't uninstall the app or clear its storage, or it's gone for good. Usually happens when the app is closed or the phone loses power while saving, when storage runs low, or when a phone-cleaner app interferes."}
+            {isMigrationError ? t("recovery.migrationDescription") : t("recovery.openDescription")}
           </Text>
 
           {message && (
@@ -223,7 +221,7 @@ const InitializationRecoveryScreen: React.FC<InitializationRecoveryScreenProps> 
 
           <View style={styles.actions}>
             <CustomButton
-              title='Try Again'
+              title={t("recovery.tryAgain")}
               onPress={() => runRetry()}
               disabled={isBusy}
               isLoading={activeAction === "retry"}
@@ -232,8 +230,8 @@ const InitializationRecoveryScreen: React.FC<InitializationRecoveryScreenProps> 
               <CustomButton
                 title={
                   autoBackupDate
-                    ? `Restore Automatic Backup (${autoBackupDate})`
-                    : "Restore Automatic Backup"
+                    ? t("recovery.restoreAutoBackupFrom", { date: autoBackupDate })
+                    : t("recovery.restoreAutoBackup")
                 }
                 onPress={confirmAutoRestore}
                 disabled={isBusy}
@@ -241,32 +239,28 @@ const InitializationRecoveryScreen: React.FC<InitializationRecoveryScreenProps> 
               />
             )}
             <CustomButton
-              title='Choose A Backup File'
+              title={t("recovery.chooseBackupFile")}
               onPress={confirmRestore}
               disabled={isBusy}
               isLoading={activeAction === "restore"}
             />
           </View>
-          <Text style={styles.groupHint}>
-            Try again first. Loading a backup brings everything back to how it was when the backup
-            was made, so anything added since then will be lost.
-          </Text>
+          <Text style={styles.groupHint}>{t("recovery.tryAgainHint")}</Text>
 
-          <Text style={styles.groupTitle}>Send your data to support</Text>
+          <Text style={styles.groupTitle}>{t("recovery.supportTitle")}</Text>
           <Text style={styles.groupHint}>
-            No backup? Save a copy first, then email it to {SUPPORT_EMAIL} as an attachment. We
-            will try to repair it and send it back for you to load.
+            {t("recovery.supportHint", { email: SUPPORT_EMAIL })}
           </Text>
           <View style={styles.actions}>
             <CustomButton
-              title='Save A Copy'
+              title={t("recovery.saveCopy")}
               onPress={runSaveCopy}
               disabled={isBusy}
               isLoading={activeAction === "saveCopy"}
               outline
             />
             <CustomButton
-              title='Email Support'
+              title={t("recovery.emailSupport")}
               onPress={emailSupport}
               disabled={isBusy}
               isLoading={activeAction === "support"}
@@ -276,11 +270,11 @@ const InitializationRecoveryScreen: React.FC<InitializationRecoveryScreenProps> 
 
           {!isMigrationError && (
             <>
-              <Text style={styles.groupTitle}>Last resort</Text>
-              <Text style={styles.groupHint}>Starts empty. Your old data stays on the phone.</Text>
+              <Text style={styles.groupTitle}>{t("recovery.lastResort")}</Text>
+              <Text style={styles.groupHint}>{t("recovery.lastResortHint")}</Text>
               <View style={styles.actions}>
                 <CustomButton
-                  title='Start Fresh'
+                  title={t("recovery.startFreshButton")}
                   onPress={confirmStartOver}
                   disabled={isBusy}
                   isLoading={activeAction === "startOver"}
@@ -291,7 +285,7 @@ const InitializationRecoveryScreen: React.FC<InitializationRecoveryScreenProps> 
             </>
           )}
 
-          <Text style={styles.errorCode}>Error code: {errorCode}</Text>
+          <Text style={styles.errorCode}>{t("recovery.errorCode", { code: errorCode })}</Text>
           {errorDetail && (
             <Text style={styles.errorCode} selectable>
               {errorDetail.slice(0, 300)}

@@ -19,6 +19,7 @@ import {
   createTimestamp,
   describeRestoreFailure,
 } from "./backupHelpers";
+import { t } from "app/i18n";
 
 export type DatabaseFileResult = {
   success: boolean;
@@ -123,14 +124,12 @@ export const verifyDatabaseIntegrity = async (database: SQLiteDatabase) => {
   );
 
   if (integrity?.integrity_check !== "ok") {
-    throw new DatabaseFileError("That file is damaged, so SpendyFly cannot open it.");
+    throw new DatabaseFileError(t("backup.fileDamaged"));
   }
 
   const foreignKeyErrors = await database.getAllAsync("PRAGMA foreign_key_check;");
   if (foreignKeyErrors.length > 0) {
-    throw new DatabaseFileError(
-      "Some records in that file are broken, so SpendyFly cannot open it.",
-    );
+    throw new DatabaseFileError(t("backup.recordsBroken"));
   }
 };
 
@@ -182,9 +181,7 @@ export const copyDatabase = async (source: SQLiteDatabase, destination: SQLiteDa
     : await pageCountsMatch(source, destination);
 
   if (!copied) {
-    throw new DatabaseFileError(
-      "The database could not be copied because it is still in use. Close and reopen SpendyFly, then try again.",
-    );
+    throw new DatabaseFileError(t("backup.databaseInUse"));
   }
 };
 
@@ -217,13 +214,13 @@ const assertSpendyFlyDatabase = async (database: SQLiteDatabase) => {
     );
     tables = new Set(rows.map((row) => row.name));
   } catch {
-    throw new DatabaseFileError("That file is not a database file.");
+    throw new DatabaseFileError(t("backup.notDatabaseFile"));
   }
 
   const missing = REQUIRED_TABLES.filter((table) => !tables.has(table));
   if (missing.length > 0) {
     console.warn("Rejected a database file, missing tables:", missing.join(", "));
-    throw new DatabaseFileError("That file is not a SpendyFly backup.");
+    throw new DatabaseFileError(t("backup.notBackupFile"));
   }
 };
 
@@ -239,9 +236,7 @@ const assertNotFromNewerVersion = async (database: SQLiteDatabase) => {
   const newestInFile = Number(row?.newest ?? 0);
 
   if (newestInFile > newestKnown) {
-    throw new DatabaseFileError(
-      "That backup was made with a newer version of SpendyFly. Please update the app, then try again.",
-    );
+    throw new DatabaseFileError(t("backup.newerVersion"));
   }
 };
 
@@ -271,7 +266,7 @@ export const startOverWithFreshDatabase = async (): Promise<DatabaseFileResult> 
   if (!defaultDatabaseDirectory) {
     return {
       success: false,
-      message: "SpendyFly could not find where your data is stored.",
+      message: t("backup.dataLocationMissing"),
     };
   }
 
@@ -297,14 +292,14 @@ export const startOverWithFreshDatabase = async (): Promise<DatabaseFileResult> 
 
     return {
       success: true,
-      message: "Starting fresh. Restarting SpendyFly…",
+      message: t("backup.startingFresh"),
     };
   } catch (error) {
     console.error("Failed to start over with a fresh database", error);
 
     return {
       success: false,
-      message: "SpendyFly could not put your old data aside. Please try again.",
+      message: t("backup.setAsideFailed"),
     };
   }
 };
@@ -355,7 +350,7 @@ export const installDatabase = async (
     if (rolledBack) throw error;
 
     throw new DatabaseFileError(
-      "Something went wrong partway through, so the data on this phone may be incomplete. Load a backup file to put it right.",
+      t("backup.partialRestore"),
       false,
     );
   } finally {
@@ -414,7 +409,7 @@ const foldWalIntoCopy = async (fileName: string) => {
 
 export const shareSnapshot = (file: File) =>
   Sharing.shareAsync(file.uri, {
-    dialogTitle: "Save your SpendyFly data",
+    dialogTitle: t("backup.shareDialogTitle"),
     mimeType: SNAPSHOT_MIME_TYPE,
     UTI: "public.database",
   });
@@ -438,7 +433,7 @@ const snapshotByCopyingFile = async (fileName: string): Promise<DatabaseFileResu
   if (!liveFile) {
     return {
       success: false,
-      message: "There is no data on this device to save.",
+      message: t("backup.noDataToSave"),
     };
   }
 
@@ -462,7 +457,7 @@ const snapshotByCopyingFile = async (fileName: string): Promise<DatabaseFileResu
     deleteQuietly(snapshotFile);
     deleteQuietly(snapshotWal);
 
-    return { success: false, message: "Your data could not be copied." };
+    return { success: false, message: t("backup.copyFailed") };
   }
 };
 
@@ -476,7 +471,7 @@ export const createDatabaseSnapshot = async (): Promise<DatabaseFileResult> => {
     if (!(await Sharing.isAvailableAsync())) {
       return {
         success: false,
-        message: "Sharing files is not available on this device.",
+        message: t("backup.sharingUnavailable"),
       };
     }
 
@@ -513,7 +508,7 @@ export const createDatabaseSnapshot = async (): Promise<DatabaseFileResult> => {
       message:
         error instanceof DatabaseFileError
           ? error.message
-          : "The copy could not be made. Your existing data was not changed.",
+          : t("backup.snapshotFailed"),
     };
   } finally {
     await closeQuietly(snapshotDatabase);
@@ -532,7 +527,7 @@ export const restoreDatabaseSnapshot = async (
     const source = picked ?? (await pickBackupFile());
 
     if (!source) {
-      return { success: false, canceled: true, message: "Restore canceled." };
+      return { success: false, canceled: true, message: t("backup.restoreCanceled") };
     }
 
     // The source may itself be in the cache, so spare it from the purge.
@@ -547,13 +542,13 @@ export const restoreDatabaseSnapshot = async (
     await migrate(drizzle(candidateDatabase, { schema }), migrations);
     await verifyDatabaseIntegrity(candidateDatabase);
 
-    return await installDatabase(candidateDatabase, "Your data was restored.");
+    return await installDatabase(candidateDatabase, t("backup.restored"));
   } catch (error) {
     console.error("Failed to restore a database snapshot", error);
 
     return {
       success: false,
-      message: describeRestoreFailure(error, "SpendyFly could not load that file."),
+      message: describeRestoreFailure(error, t("backup.loadFailed")),
     };
   } finally {
     await closeQuietly(candidateDatabase);

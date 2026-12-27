@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import Dialog from "react-native-dialog";
 import { AlertEmitter, Prompt, PromptButtons } from "./index";
 import { useColors } from "app/theme/useThemedStyles";
+import { useTranslation } from "react-i18next";
 
 const initialState: Prompt = {
   title: "",
@@ -15,6 +16,7 @@ const initialState: Prompt = {
 };
 
 const AlertPrompt: React.FC = () => {
+  const { t } = useTranslation();
   const [data, setData] = useState<Prompt>(initialState);
   const [value, setValue] = useState("");
   const [visible, setVisible] = useState(false);
@@ -78,7 +80,12 @@ const AlertPrompt: React.FC = () => {
     if (data.callbackOrButtons) {
       if (typeof data.callbackOrButtons === "function") {
         return (
-          <Dialog.Button label='OK' onPress={onSave} disabled={!isValid} color={buttonColor} />
+          <Dialog.Button
+            label={t("alertButton.ok")}
+            onPress={onSave}
+            disabled={!isValid}
+            color={buttonColor}
+          />
         );
       }
 
@@ -102,7 +109,7 @@ const AlertPrompt: React.FC = () => {
         });
       }
     }
-    return <Dialog.Button label='OK' onPress={close} />;
+    return <Dialog.Button label={t("alertButton.ok")} onPress={close} />;
   };
 
   const onChangeText = (text: string) => {
@@ -141,7 +148,11 @@ const AlertPrompt: React.FC = () => {
         style={{ color: themeColors.text }}
       />
       {isDefaultUI() && (
-        <Dialog.Button label='Cancel' onPress={close} bold={Platform.OS === "ios"} />
+        <Dialog.Button
+          label={t("alertButton.cancel")}
+          onPress={close}
+          bold={Platform.OS === "ios"}
+        />
       )}
       {renderButtons && renderButtons()}
     </Dialog.Container>

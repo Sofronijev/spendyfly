@@ -10,11 +10,13 @@ import {
 import { formatIsoDate } from "modules/timeAndDate";
 import { CategoryNumber, typeIds } from "modules/categories";
 import { MAX_AMOUNT } from "modules/numbers";
+import { getStoredWalletName, getWalletName } from "modules/seedNames";
 import { addDays, format } from "date-fns";
 import { getBalanceHistoryRange } from "app/features/balance/modules/balanceHistory";
+import { t } from "app/i18n";
 
-export const getAllWalletsWithBalance = () =>
-  db
+export const getAllWalletsWithBalance = async () => {
+  const rows = await db
     .select({
       ...getTableColumns(wallet),
       currentBalance:
@@ -31,6 +33,8 @@ export const getAllWalletsWithBalance = () =>
       wallet.currencyCode,
       wallet.currencySymbol
     );
+  return rows.map((row) => ({ ...row, walletName: getWalletName(row.walletId, row.walletName) }));
+};
 
 const isValidAmount = (amount: number) => Math.abs(amount) <= MAX_AMOUNT;
 
@@ -57,14 +61,15 @@ export const changeCurrentBalance = async (
     type_id: type,
     wallet_id,
     date: formatIsoDate(new Date()),
-    description: `Balance correction. New balance: ${newBalance}`,
+    description: t("changeBalance.correctionDescription", { newBalance: `${newBalance}` }),
   });
 };
 
-export const getWalletInfo = (walletId: number) => {
-  return db.query.wallet.findFirst({
+export const getWalletInfo = async (walletId: number) => {
+  const row = await db.query.wallet.findFirst({
     where: eq(wallet.walletId, walletId),
   });
+  return row && { ...row, walletName: getWalletName(row.walletId, row.walletName) };
 };
 
 export const setWalletCurrency = (walletId: number, currencyCode: string, currencySymbol: string) =>
@@ -75,8 +80,19 @@ export const setColorCurrency = (walletId: number, color: string) =>
 
 export const createNewWallet = (walletName: string) => db.insert(wallet).values({ walletName });
 
-export const setWalletName = (walletId: number, walletName: string) =>
-  db.update(wallet).set({ walletName }).where(eq(wallet.walletId, walletId));
+export const setWalletName = async (walletId: number, walletName: string) => {
+  const name = walletName.trim();
+  if (!name) return;
+  const stored = db
+    .select({ walletName: wallet.walletName })
+    .from(wallet)
+    .where(eq(wallet.walletId, walletId))
+    .get();
+  await db
+    .update(wallet)
+    .set({ walletName: getStoredWalletName(walletId, name, stored?.walletName ?? name) })
+    .where(eq(wallet.walletId, walletId));
+};
 
 // Upcoming payments don't belong to a wallet, so deleting one never deletes a payment
 const walletScope = (walletId: number): DeletionScope => ({

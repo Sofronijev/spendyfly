@@ -21,7 +21,7 @@ import {
 import { useGetNumberSeparatorQuery, useGetShowTotalAmount } from "app/queries/user";
 import { useActionSheet } from "components/ActionSheet/ActionSheetContext";
 import { SHEETS } from "components/ActionSheet/ActionSheetManager";
-import { changeBalanceStrings } from "constants/strings";
+import { useTranslation } from "react-i18next";
 import { AppTheme, useColors, useThemedStyles } from "app/theme/useThemedStyles";
 import TotalAmountToggle from "./TotalAmountToggle";
 import { useDashboardOptions } from "app/context/DashboardOptions/DashboardOptionsContext";
@@ -40,6 +40,7 @@ const findWalletIndex = (walletId: number, wallets: Wallet[]) => {
   return index < 0 ? undefined : index;
 };
 const WalletList: React.FC<WalletListProps> = ({ selectedWalletId }) => {
+  const { t } = useTranslation();
   const { width } = useWindowDimensions();
   const navigation = useAppNavigation();
   const { data: wallets } = useGetWalletsWithBalance();
@@ -69,8 +70,8 @@ const WalletList: React.FC<WalletListProps> = ({ selectedWalletId }) => {
           if (Number(newAmount).toFixed(2) === Number(balance).toFixed(2)) return;
           changeCurrentBalance({ id: walletId, currentAmount: balance, newAmount });
         },
-        title: changeBalanceStrings.title,
-        subtitle: changeBalanceStrings.subtitle,
+        title: t("changeBalance.title"),
+        subtitle: t("changeBalance.subtitle"),
         showOperators: true,
         initialValue: roundDecimals(balance),
       },
@@ -84,8 +85,8 @@ const WalletList: React.FC<WalletListProps> = ({ selectedWalletId }) => {
       navigation.navigate("TransferForm", { walletId });
     } else {
       Alert.alert(
-        "Transfer not possible",
-        "To make a transfer, you need at least two wallets. Please add another wallet to continue",
+        t("transfer.notPossibleTitle"),
+        t("transfer.notPossibleMessage"),
       );
     }
   };
@@ -98,7 +99,7 @@ const WalletList: React.FC<WalletListProps> = ({ selectedWalletId }) => {
             <Label style={styles.walletName}>{item.walletName}</Label>
             {!options.showTotalBalance && <TotalAmountToggle />}
           </View>
-          <Label style={styles.balanceLabel}>Current balance</Label>
+          <Label style={styles.balanceLabel}>{t("balance.currentBalance")}</Label>
           <View style={styles.balanceRow}>
             <Label
               style={[
@@ -124,7 +125,7 @@ const WalletList: React.FC<WalletListProps> = ({ selectedWalletId }) => {
             style={tStyles.buttonContainer}
           >
             <MaterialIcons name='swap-horiz' size={18} color={colors.primary} />
-            <Label style={tStyles.button}>Transfer</Label>
+            <Label style={tStyles.button}>{t("balance.transfer")}</Label>
           </TouchableOpacity>
           <TouchableOpacity
             activeOpacity={0.7}
@@ -132,7 +133,7 @@ const WalletList: React.FC<WalletListProps> = ({ selectedWalletId }) => {
             onPress={() => onBalancePress(item.walletId, item.currentBalance)}
           >
             <MaterialIcons name='tune' size={18} color={colors.primary} />
-            <Label style={tStyles.button}>Adjust</Label>
+            <Label style={tStyles.button}>{t("balance.adjust")}</Label>
           </TouchableOpacity>
         </View>
       </View>

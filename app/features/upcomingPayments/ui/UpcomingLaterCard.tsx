@@ -10,7 +10,7 @@ import { useGetNumberSeparatorQuery } from "app/queries/user";
 import { UpcomingLaterRow } from "app/queries/upcomingPayments";
 import { useAppNavigation } from "navigation/routes";
 import { AppTheme, useThemedStyles } from "app/theme/useThemedStyles";
-import { upcomingPaymentStrings } from "constants/strings";
+import { useTranslation } from "react-i18next";
 import { formatExpectedAmount } from "../modules/formatPaymentAmount";
 
 type Props = {
@@ -18,13 +18,14 @@ type Props = {
 };
 
 const UpcomingLaterCard: React.FC<Props> = ({ rows }) => {
+  const { t } = useTranslation();
   const styles = useThemedStyles(themedStyles);
   const { decimal, delimiter } = useGetNumberSeparatorQuery();
   const navigation = useAppNavigation();
 
   return (
     <ShadowBoxView style={styles.container}>
-      <Label style={styles.title}>{upcomingPaymentStrings.later}</Label>
+      <Label style={styles.title}>{t("upcomingPayment.later")}</Label>
       {rows.map((row) => {
         const amountLabel = formatExpectedAmount(row.expectedAmount, row.estimatedAmount, {
           delimiter,
@@ -50,7 +51,7 @@ const UpcomingLaterCard: React.FC<Props> = ({ rows }) => {
                   {getFormattedDate(row.dueDate, calendarDateFormat)}
                 </Label>
                 {row.staleSince != null && (
-                  <StatusBadge label={upcomingPaymentStrings.needsReview} tone='danger' />
+                  <StatusBadge label={t("upcomingPayment.needsReview")} tone='danger' />
                 )}
               </View>
             </View>

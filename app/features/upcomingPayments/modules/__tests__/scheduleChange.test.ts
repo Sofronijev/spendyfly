@@ -33,14 +33,14 @@ describe("hasScheduleChanged", () => {
 describe("scheduleChangeMessage", () => {
   it("names the next payment on the new schedule and the missed payments that stay", () => {
     expect(scheduleChangeMessage(payment, { ...payment, recurrence: "weekly" }, today)).toBe(
-      "Next payment: Mon, 7 Dec. 2 missed payments stay as they are.",
+      "Next payment: Mon, 7 Dec\n2 missed payments stay as they are.",
     );
   });
 
   it("leaves out missed payments when there are none", () => {
     const noMissed = { ...payment, missedCount: 0 };
     expect(scheduleChangeMessage(noMissed, { ...noMissed, recurrence: "weekly" }, today)).toBe(
-      "Next payment: Mon, 7 Dec.",
+      "Next payment: Mon, 7 Dec",
     );
   });
 
@@ -48,7 +48,7 @@ describe("scheduleChangeMessage", () => {
     const oneMissed = { ...payment, missedCount: 1 };
     expect(
       scheduleChangeMessage(oneMissed, { ...oneMissed, endDate: day(2026, 12, 1) }, today),
-    ).toBe("No more payments on the new schedule. 1 missed payment stays as it is.");
+    ).toBe("No more payments on the new schedule.\n1 missed payment stays as it is.");
   });
 
   it("asks nothing when the schedule stays the same", () => {

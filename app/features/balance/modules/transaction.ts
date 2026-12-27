@@ -1,17 +1,17 @@
-import { alertButtonStrings, transactionStrings } from "constants/strings";
+import { t } from "app/i18n";
 import { Category, Type } from "db";
 import { Alert } from "react-native";
 
 export const CATEGORY_ITEM_HEIGHT = 90;
 
 export const deleteTransactionAlert = (onPress: () => void, paysUpcomingPayment: boolean) => {
-  const message = paysUpcomingPayment ? transactionStrings.deletePayingTransaction : "";
-  Alert.alert(transactionStrings.deleteTransaction, message, [
+  const message = paysUpcomingPayment ? t("transaction.deletePayingTransaction") : "";
+  Alert.alert(t("transaction.deleteTransaction"), message, [
     {
-      text: alertButtonStrings.cancel,
+      text: t("alertButton.cancel"),
       style: "cancel",
     },
-    { text: alertButtonStrings.delete, onPress, style: "destructive" },
+    { text: t("alertButton.delete"), onPress, style: "destructive" },
   ]);
 };
 

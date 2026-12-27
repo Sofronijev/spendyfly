@@ -18,7 +18,7 @@ import Ionicons from "@react-native-vector-icons/ionicons/static";
 import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import { AppStackParamList } from "navigation/routes";
 import Label from "components/Label";
-import { transferStrings } from "constants/strings";
+import { useTranslation } from "react-i18next";
 import { useGetWalletsWithBalance, WalletType } from "app/queries/wallets";
 import { formatInitialTransferEditData, transactionValidationSchema } from "../../modules/transfer";
 import {
@@ -48,6 +48,7 @@ const getWalletById = (wallets: WalletType[], walletId: number | null) =>
   wallets.find((wallet) => wallet.walletId === walletId);
 
 const TransferForm: React.FC = () => {
+  const { t } = useTranslation();
   const [hasSubmittedForm, setHasSubmittedForm] = useState(false);
   const { params } = useRoute<RouteProp<AppStackParamList, "TransferForm">>();
   const { walletId, editTransferId } = params;
@@ -74,14 +75,14 @@ const TransferForm: React.FC = () => {
     };
 
     navigation.setOptions({
-      title: transferStrings.editTransfer,
+      title: t("transfer.editTransfer"),
       headerRight: () => (
         <HeaderIcon onPress={onDelete}>
           <Ionicons name='trash-sharp' size={24} color={colors.white} />
         </HeaderIcon>
       ),
     });
-  }, [editTransferData, deleteTransfer, navigation]);
+  }, [editTransferData, deleteTransfer, navigation, t]);
 
   const onTransferSubmit = async (values: TransferFromInputs) => {
     Keyboard.dismiss();
@@ -173,7 +174,7 @@ const TransferForm: React.FC = () => {
         <View style={styles.inputContainer}>
           <DatePickerInput date={new Date(values.date)} onDateSelect={onDateChange} />
           <View>
-            <Label style={styles.transferText}>Transfer from</Label>
+            <Label style={styles.transferText}>{t("transfer.transferFrom")}</Label>
             <WalletPicker
               wallets={wallets}
               selected={+values.walletIdFrom}
@@ -181,7 +182,7 @@ const TransferForm: React.FC = () => {
             />
           </View>
           <View>
-            <Label style={styles.transferText}>Transfer to</Label>
+            <Label style={styles.transferText}>{t("transfer.transferTo")}</Label>
             <WalletPicker
               wallets={wallets}
               selected={+values.walletIdTo}
@@ -192,22 +193,19 @@ const TransferForm: React.FC = () => {
             onPress={() => openNumericKeyboard(onSetAmountFrom, values.amountFrom)}
             amount={values.amountFrom}
             walletCurrency={walletFrom?.currencySymbol || walletFrom?.currencyCode}
-            placeholder={isDifferentCurrency ? "Amount from" : "Enter Amount"}
+            placeholder={isDifferentCurrency ? t("transfer.amountFrom") : t("transfer.enterAmount")}
           />
           {isDifferentCurrency && (
             <AmountInput
               onPress={() => openNumericKeyboard(onSetAmountTo, values.amountTo)}
               amount={values.amountTo}
               walletCurrency={walletTo?.currencySymbol || walletTo?.currencyCode}
-              placeholder='Amount to'
+              placeholder={t("transfer.amountTo")}
             />
           )}
         </View>
         {isDifferentCurrency && (
-          <Label style={styles.differentCurrency}>
-            The currencies between wallets do not match. Please manually enter both amounts for the
-            transfer.
-          </Label>
+          <Label style={styles.differentCurrency}>{t("transfer.currencyMismatch")}</Label>
         )}
         <InputErrorLabel
           text={errors.amountTo || errors.amountFrom}
@@ -217,7 +215,7 @@ const TransferForm: React.FC = () => {
           text={errors.walletIdFrom || errors.walletIdTo}
           isVisible={!!errors.walletIdFrom || !!errors.walletIdTo}
         />
-        <CustomButton title='Save' onPress={onSubmit} style={styles.submitBtn} />
+        <CustomButton title={t("common.save")} onPress={onSubmit} style={styles.submitBtn} />
       </ScrollView>
       <AppActivityIndicator isLoading={isFetchingEditData} hideScreen />
     </KeyboardAvoidingView>

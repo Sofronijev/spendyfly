@@ -1,4 +1,4 @@
-import { dateAndTimeStrings } from "constants/strings";
+import { t } from "app/i18n";
 import { addMonths, format, formatISO, isToday, isYesterday, parse, parseISO } from "date-fns";
 
 export const dateIsoFormat = "yyyy-MM-dd";
@@ -16,7 +16,11 @@ export const parseMonth = (month: string) => parse(month, monthYearFormat, new D
 export const shiftMonth = (month: string, amount: number) =>
   format(addMonths(parseMonth(month), amount), monthYearFormat);
 
-export const getMonthAndYear = (month: string) => format(parseMonth(month), "MMMM y");
+export const getMonthAndYear = (month: string) => {
+  // LLLL: a month without a day has its own form in Russian and Ukrainian
+  const label = format(parseMonth(month), "LLLL y");
+  return label.charAt(0).toUpperCase() + label.slice(1);
+};
 
 export const getMonth = (date: Date) => format(date, "MMMM");
 
@@ -29,8 +33,8 @@ export const formatTime = (date: Date | string | number) => format(new Date(date
 
 export const formatDayString = (date: Date | string | number) => {
   const getDate = new Date(date);
-  if (isToday(getDate)) return dateAndTimeStrings.today;
-  if (isYesterday(getDate)) return dateAndTimeStrings.yesterday;
+  if (isToday(getDate)) return t("dateAndTime.today");
+  if (isYesterday(getDate)) return t("dateAndTime.yesterday");
   return getFormattedDate(getDate, dayAndMonthFormat);
 };
 
@@ -38,8 +42,8 @@ export const formatDayString = (date: Date | string | number) => {
 export const formatBackupDate = (date: Date | string | number) => {
   const getDate = new Date(date);
   let day = getFormattedDate(getDate, calendarDateFormat);
-  if (isToday(getDate)) day = dateAndTimeStrings.today;
-  if (isYesterday(getDate)) day = dateAndTimeStrings.yesterday;
+  if (isToday(getDate)) day = t("dateAndTime.today");
+  if (isYesterday(getDate)) day = t("dateAndTime.yesterday");
   return `${day}, ${formatTime(getDate)}`;
 };
 
@@ -52,9 +56,9 @@ export const dueDateShortLabel = (iso: string) => {
   const due = parseISO(iso);
   due.setHours(0, 0, 0, 0);
   const diff = Math.round((due.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
-  if (diff === -1) return "Yesterday";
-  if (diff === 0) return "Today";
-  if (diff === 1) return "Tomorrow";
+  if (diff === -1) return t("dateAndTime.yesterday");
+  if (diff === 0) return t("dateAndTime.today");
+  if (diff === 1) return t("dateAndTime.tomorrow");
   return format(due, "d MMM");
 };
 
@@ -65,9 +69,9 @@ export const relativeDaysLabel = (iso: string) => {
   const due = parseISO(iso);
   due.setHours(0, 0, 0, 0);
   const diff = Math.round((due.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
-  if (diff === 0) return "Today";
-  if (diff === 1) return "Tomorrow";
-  if (diff === -1) return "Yesterday";
-  if (diff > 0) return `in ${diff} days`;
-  return `${Math.abs(diff)} days ago`;
+  if (diff === 0) return t("dateAndTime.today");
+  if (diff === 1) return t("dateAndTime.tomorrow");
+  if (diff === -1) return t("dateAndTime.yesterday");
+  if (diff > 0) return t("dateAndTime.inDays", { count: diff });
+  return t("dateAndTime.daysAgo", { count: Math.abs(diff) });
 };

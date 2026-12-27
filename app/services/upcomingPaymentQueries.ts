@@ -45,6 +45,7 @@ import {
   getNextDueDate,
 } from "app/modules/upcomingPayments/upcomingPaymentRecurrence";
 import { Recurrence } from "app/features/upcomingPayments/modules/types";
+import { getCategoryName } from "modules/seedNames";
 
 // Date only, so it compares as text with due dates in any offset
 const getMonthStartIso = (monthsAhead: number) =>
@@ -263,6 +264,7 @@ export const getUpcomingPaymentById = async (id: number) => {
     row.amount == null ? (await getVariableEstimates([row.id])).get(row.id) : undefined;
   return {
     ...row,
+    categoryName: getCategoryName(row.categoryId, row.categoryName),
     historyCount,
     // pendingCount above leaves out missed instances, which are still unsettled
     completed: isScheduleFinished(row, {

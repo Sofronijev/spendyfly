@@ -19,15 +19,18 @@ import { SHEETS } from "components/ActionSheet/ActionSheetManager";
 import { AppTheme, useColors, useThemedStyles } from "app/theme/useThemedStyles";
 import ShadowBoxView from "components/ShadowBoxView";
 import { addColorOpacity } from "modules/colorHelper";
+import { useTranslation } from "react-i18next";
+import { t } from "app/i18n";
 
 const pinTimeData = Object.values(pinInactivityOptions);
 
 const formatPinInactivityLabel = (val: number | null) => {
   const data = pinInactivityOptions[val ?? 0];
-  return data ? data.label : "Never";
+  return data ? data.label : t("pin.never");
 };
 
 const PinSettings = () => {
+  const { t } = useTranslation();
   const { pinCode, isPinEnabled, inactivePinTimeout } = useGetPinCodeDataQuery();
   const { setPinCode } = useSetPinCodeMutation();
   const { setIsPinEnabled } = useSetIsPinEnabledMutation();
@@ -52,15 +55,15 @@ const PinSettings = () => {
 
   const onSetPin = (initialSetup?: boolean) => {
     AlertPrompt.prompt(
-      "Set Your PIN",
-      "Please create a PIN between 4 and 8 digits.\nOnly numbers are allowed (no symbols or decimals).\n\nMake sure to write it down or save it safely. If you lose it, you won't be able to reset it, and all your data will be lost.",
+      t("pin.setPinTitle"),
+      t("pin.setPinMessage"),
       [
         {
           onPress: () => (initialSetup ? setIsPinEnabled(false) : undefined),
-          label: "Cancel",
+          label: t("alertButton.cancel"),
           type: "cancel",
         },
-        { onPress: (text) => setPinCode(text ?? ""), label: "OK" },
+        { onPress: (text) => setPinCode(text ?? ""), label: t("alertButton.ok") },
       ],
       {
         validator: (text) => text.length >= 4 && text.length <= 8 && isNumber(text),
@@ -87,11 +90,8 @@ const PinSettings = () => {
           <Ionicons name='warning-outline' size={24} color={danger} />
         </View>
         <View style={styles.warningContent}>
-          <Label style={styles.warningTitle}>Important Security Notice</Label>
-          <Label style={styles.warningText}>
-            Please write down or save your PIN securely. If you lose it, there is no way to reset
-            it, and you will lose all your data permanently.
-          </Label>
+          <Label style={styles.warningTitle}>{t("pin.securityNoticeTitle")}</Label>
+          <Label style={styles.warningText}>{t("pin.securityNoticeText")}</Label>
         </View>
       </View>
 
@@ -102,8 +102,8 @@ const PinSettings = () => {
               <Feather name='lock' size={18} color={muted} />
             </View>
             <View style={styles.settingTextContainer}>
-              <Label style={styles.settingLabel}>Enable PIN Lock</Label>
-              <Label style={styles.settingDescription}>Secure your app with a PIN code</Label>
+              <Label style={styles.settingLabel}>{t("pin.enablePin")}</Label>
+              <Label style={styles.settingDescription}>{t("pin.enablePinDescription")}</Label>
             </View>
           </View>
           <AppSwitch onValueChange={toggleSwitch} value={isPinEnabled} />
@@ -122,9 +122,9 @@ const PinSettings = () => {
               <Feather name='key' size={18} color={muted} />
             </View>
             <View style={styles.settingTextContainer}>
-              <Label style={styles.settingLabel}>PIN Code</Label>
+              <Label style={styles.settingLabel}>{t("pin.pinCode")}</Label>
               <View style={styles.pinCodeDisplay}>
-                <Label style={styles.pinCodeText}>{formatPinCode || "Not set"}</Label>
+                <Label style={styles.pinCodeText}>{formatPinCode || t("pin.notSet")}</Label>
                 {!!formatPinCode && (
                   <VisibilityToggleIcon isVisible={showPin} onPress={onEyePress} />
                 )}
@@ -144,7 +144,7 @@ const PinSettings = () => {
               props: {
                 data: pinTimeData,
                 onSelect: onSelectPinTime,
-                title: "Select time",
+                title: t("pin.selectTime"),
               },
             })
           }
@@ -155,8 +155,8 @@ const PinSettings = () => {
               <Feather name='clock' size={18} color={muted} />
             </View>
             <View style={styles.settingTextContainer}>
-              <Label style={styles.settingLabel}>Auto-Lock Timer</Label>
-              <Label style={styles.settingDescription}>Lock after inactivity</Label>
+              <Label style={styles.settingLabel}>{t("pin.autoLock")}</Label>
+              <Label style={styles.settingDescription}>{t("pin.autoLockDescription")}</Label>
             </View>
           </View>
           <View style={styles.settingRight}>
@@ -176,7 +176,7 @@ const PinSettings = () => {
           activeOpacity={0.7}
         >
           <Feather name='trash-2' size={18} color={danger} />
-          <Label style={styles.dangerButtonText}>Remove PIN</Label>
+          <Label style={styles.dangerButtonText}>{t("pin.removePin")}</Label>
         </TouchableOpacity>
       )}
     </View>

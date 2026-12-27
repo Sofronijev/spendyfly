@@ -20,14 +20,14 @@ import { queryKeys } from "app/queries";
 import InitializationRecoveryScreen from "app/features/startup/ui/InitializationRecoveryScreen";
 import { restartApp } from "modules/restartApp";
 import { runAutoBackupIfDue } from "app/features/settings/modules/autoBackup";
-import { errorStrings } from "constants/strings";
+import { t } from "app/i18n";
 
 // Forms close before the mutation settles, so a failed save would otherwise go unnoticed
 const queryClient = new QueryClient({
   mutationCache: new MutationCache({
     onError: (error) => {
       console.error(error);
-      Alert.alert(errorStrings.saveFailed, errorStrings.tryAgain);
+      Alert.alert(t("error.saveFailed"), t("error.tryAgain"));
     },
   }),
 });
@@ -101,12 +101,12 @@ const AppContent = () => {
         <GestureHandlerRootView style={{ flex: 1 }}>
           <SafeAreaProvider>
             <PinCodeStatusProvider>
-                <NavigationContainer theme={theme}>
-                  <ActionSheetProvider>
-                    <RootNavigator />
-                  </ActionSheetProvider>
-                  <AlertPromptProvider />
-                </NavigationContainer>
+              <NavigationContainer theme={theme}>
+                <ActionSheetProvider>
+                  <RootNavigator />
+                </ActionSheetProvider>
+                <AlertPromptProvider />
+              </NavigationContainer>
             </PinCodeStatusProvider>
           </SafeAreaProvider>
         </GestureHandlerRootView>

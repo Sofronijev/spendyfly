@@ -1,3 +1,4 @@
+import { getWalletName } from "modules/seedNames";
 import { db } from "db";
 import { users } from "db/schema";
 import { Decimal, Delimiter } from "modules/types";
@@ -6,12 +7,18 @@ export const setSelectedWallet = (selectedWalletId: number) => {
   return db.update(users).set({ selectedWalletId });
 };
 
-export const getSelectedWalletInfo = () => {
-  return db.query.users.findFirst({
+export const getSelectedWalletInfo = async () => {
+  const user = await db.query.users.findFirst({
     with: {
       selectedWallet: true,
     },
   });
+  if (!user?.selectedWallet) return user;
+  const { walletId, walletName } = user.selectedWallet;
+  return {
+    ...user,
+    selectedWallet: { ...user.selectedWallet, walletName: getWalletName(walletId, walletName) },
+  };
 };
 
 export const getPinCode = () => {

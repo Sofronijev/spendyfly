@@ -1,7 +1,7 @@
 import * as Yup from "yup";
 import { Category, Type } from "db";
 import { MAX_AMOUNT } from "modules/numbers";
-import { validationStrings } from "constants/strings";
+import { t } from "app/i18n";
 
 export type TransactionFromInputs = {
   date: string;
@@ -14,22 +14,21 @@ export type TransactionFromInputs = {
 };
 
 export const transactionValidationSchema = Yup.object({
-  date: Yup.string().required().label("Date"),
+  date: Yup.string().required(),
   amount: Yup.number()
-    .typeError("Please enter a valid number for the amount")
-    .required("Please enter the transaction amount")
-    .moreThan(0, "Amount must be greater than 0")
-    .max(MAX_AMOUNT, validationStrings.amountTooLarge)
-    .label("Amount"),
-  category: Yup.object().required("Please choose a category").label("Category"),
+    .typeError(t("validation.invalidAmount"))
+    .required(t("validation.enterTransactionAmount"))
+    .moreThan(0, t("validation.amountAboveZero"))
+    .max(MAX_AMOUNT, t("validation.amountTooLarge")),
+  category: Yup.object()
+    .required(t("validation.chooseCategory")),
   type: Yup.object()
     .nullable()
     .when("category", ([category], schema) => {
       if (category?.id === 12) {
-        return schema.required("Balance correction requires selecting an option.");
+        return schema.required(t("validation.chooseCorrectionOption"));
       }
       return schema.notRequired();
-    })
-    .label("Type"),
-  walletId: Yup.number().required().label("Wallet"),
+    }),
+  walletId: Yup.number().required(),
 });

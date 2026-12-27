@@ -1,5 +1,5 @@
 import type { UpcomingPayment } from "db";
-import { upcomingPaymentStrings } from "constants/strings";
+import { t } from "app/i18n";
 import { dueDateFormat, getFormattedDate } from "modules/timeAndDate";
 import { getFirstDueDateOnOrAfter } from "modules/upcomingPayments/upcomingPaymentRecurrence";
 
@@ -28,11 +28,11 @@ export const scheduleChangeMessage = (
 
   const startDate = getFirstDueDateOnOrAfter(next, todayIso);
   const schedule = startDate
-    ? upcomingPaymentStrings.nextPayment(getFormattedDate(startDate, dueDateFormat))
-    : upcomingPaymentStrings.noMorePayments;
+    ? t("upcomingPayment.nextPayment", { date: getFormattedDate(startDate, dueDateFormat) })
+    : t("upcomingPayment.noMorePayments");
   const missed = payment.missedCount
-    ? upcomingPaymentStrings.missedStay(payment.missedCount)
+    ? t("upcomingPayment.missedStay", { count: payment.missedCount })
     : null;
 
-  return missed ? `${schedule} ${missed}` : schedule;
+  return missed ? `${schedule}\n${missed}` : schedule;
 };

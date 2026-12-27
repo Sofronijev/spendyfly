@@ -4,7 +4,10 @@ import {
   formatPaymentAmount,
   getInstanceAmount,
 } from "app/features/upcomingPayments/modules/formatPaymentAmount";
-import { getRecurrenceLabel } from "app/features/upcomingPayments/modules/recurrenceLabel";
+import {
+  getRecurrenceLabel,
+  getUnitOptions,
+} from "app/features/upcomingPayments/modules/recurrenceLabel";
 
 describe("computeVariableEstimates", () => {
   it("averages the three most recent paid amounts per payment", () => {
@@ -96,6 +99,21 @@ describe("getInstanceAmount", () => {
       isEstimate: false,
     });
     expect(getInstanceAmount(row, null)).toEqual({ amount: null, isEstimate: false });
+  });
+});
+
+describe("getUnitOptions", () => {
+  it("matches the unit labels to the number and keeps the stored values", () => {
+    expect(getUnitOptions(1)).toEqual([
+      { value: "day", label: "Day" },
+      { value: "week", label: "Week" },
+      { value: "month", label: "Month" },
+    ]);
+    expect(getUnitOptions(3).map(({ label }) => label)).toEqual(["Days", "Weeks", "Months"]);
+  });
+
+  it("follows the placeholder of 1 while the input is empty", () => {
+    expect(getUnitOptions(null)[0].label).toBe("Day");
   });
 });
 

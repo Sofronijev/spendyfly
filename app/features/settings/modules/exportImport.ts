@@ -38,6 +38,7 @@ import {
   validateImportedDatabase,
   type Migration,
 } from "./backupHelpers";
+import { t } from "app/i18n";
 
 export type ExportData = {
   exportDate: string;
@@ -155,7 +156,7 @@ export async function restoreJsonBackup(picked?: PickedBackup): Promise<Database
     const source = picked ?? (await pickBackupFile());
 
     if (!source) {
-      return { success: false, canceled: true, message: "Restore canceled." };
+      return { success: false, canceled: true, message: t("backup.restoreCanceled") };
     }
 
     const sourceFile = new File(source.uri);
@@ -164,7 +165,7 @@ export async function restoreJsonBackup(picked?: PickedBackup): Promise<Database
     const importData = JSON.parse(await sourceFile.text()) as ExportData | null;
 
     if (!importData?.migrations || !importData?.data) {
-      throw new DatabaseFileError("That file is not a SpendyFly backup.");
+      throw new DatabaseFileError(t("backup.notBackupFile"));
     }
 
     deleteQuietly(rebuildFile);
@@ -175,20 +176,20 @@ export async function restoreJsonBackup(picked?: PickedBackup): Promise<Database
     const validation = validateImportedDatabase(currentMigrations, importData.migrations);
     if (!validation.isValid) {
       throw new DatabaseFileError(
-        validation.error || "That backup does not work with this version of SpendyFly.",
+        validation.error || t("backup.incompatibleVersion"),
       );
     }
 
     await applyBackupData(rebuildDatabase, importData);
     await verifyDatabaseIntegrity(rebuildDatabase);
 
-    return await installDatabase(rebuildDatabase, "Your data was restored.");
+    return await installDatabase(rebuildDatabase, t("backup.restored"));
   } catch (error) {
     console.error("Failed to restore JSON backup", error);
 
     return {
       success: false,
-      message: describeRestoreFailure(error, "SpendyFly could not load that file."),
+      message: describeRestoreFailure(error, t("backup.loadFailed")),
     };
   } finally {
     await closeQuietly(rebuildDatabase);
@@ -202,7 +203,7 @@ export async function importBackup(): Promise<DatabaseFileResult> {
     const picked = await pickBackupFile();
 
     if (!picked) {
-      return { success: false, canceled: true, message: "Import canceled" };
+      return { success: false, canceled: true, message: t("backup.importCanceled") };
     }
 
     return isSqliteFile(new File(picked.uri))
@@ -213,7 +214,7 @@ export async function importBackup(): Promise<DatabaseFileResult> {
 
     return {
       success: false,
-      message: "SpendyFly could not load that file. Your existing data was not replaced.",
+      message: t("backup.loadFailedNotReplaced"),
     };
   }
 }
@@ -258,7 +259,7 @@ export async function deleteAllData(): Promise<{
 
       return {
         success: true,
-        message: "All your data has been deleted.",
+        message: t("backup.allDataDeleted"),
       };
     } catch (error) {
       await expoDb.execAsync("ROLLBACK");
@@ -268,7 +269,9 @@ export async function deleteAllData(): Promise<{
     console.error("Delete error:", error);
     return {
       success: false,
-      message: `Delete error: ${error instanceof Error ? error.message : "Unknown error"}`,
+      message: t("backup.deleteError", {
+        detail: error instanceof Error ? error.message : t("backup.unknownError"),
+      }),
     };
   } finally {
     if (live) {

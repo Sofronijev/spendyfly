@@ -65,6 +65,10 @@ React Navigation v7 with nested navigators:
 - `AppNavigator` → stack containing `HomeNavigator` (bottom tabs: Balance, Upcoming, Settings) and modal screens (transaction and transfer forms, search and filters, wallet/category/PIN/dashboard settings, export/import, upcoming payment form/details/manage list, about)
 - Route types defined in `app/navigation/routes.ts`
 
+### Localization
+
+`app/i18n/` sets up i18next before the UI renders: the saved language, then the phone's language, then English. It also sets the `date-fns` locale and the default Yup messages. Languages are registered in `languages.ts`, texts are in `locales/`, and changing the language restarts the app. Text rules are in `.claude/rules/conventions.md`.
+
 ### Feature Modules
 
 Code is organized by feature in `app/features/`, each with `modules/` for logic and `ui/` for screens:

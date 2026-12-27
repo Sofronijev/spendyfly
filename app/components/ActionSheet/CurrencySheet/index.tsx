@@ -8,6 +8,7 @@ import Label from "components/Label";
 import { CurrencyType, currencies } from "app/currencies/currencies";
 import SheetHeader from "../components/SheetHeader";
 import { AppTheme, useThemedStyles, useColors } from "app/theme/useThemedStyles";
+import { useTranslation } from "react-i18next";
 
 type Props = {
   onSelect: (currency: CurrencyType | null) => void;
@@ -20,6 +21,7 @@ const currencyArray = Object.values(currencies);
 const keyExtractor = (item: CurrencyType) => item.currencyCode;
 
 const CurrencySheet: FC<Props> = ({ onSelect, selectedCurrencyCode, allowedCurrencyCodes }) => {
+  const { t } = useTranslation();
   const sheetRef = useRef<BottomSheetModalMethods | null>(null);
   const styles = useThemedStyles(themedStyles);
   const { primary } = useColors();
@@ -72,7 +74,11 @@ const CurrencySheet: FC<Props> = ({ onSelect, selectedCurrencyCode, allowedCurre
         renderItem={renderItem}
         contentContainerStyle={styles.container}
         ListHeaderComponent={() => (
-          <SheetHeader title='Select a currency' onBack={onRemoveCurrency} backText={"Remove"} />
+          <SheetHeader
+            title={t("sheet.selectCurrency")}
+            onBack={onRemoveCurrency}
+            backText={t("sheet.removeCurrency")}
+          />
         )}
         stickyHeaderIndices={[0]}
         keyExtractor={keyExtractor}

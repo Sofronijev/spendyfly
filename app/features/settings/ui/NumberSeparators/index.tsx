@@ -6,6 +6,7 @@ import Octicons from "@react-native-vector-icons/octicons/static";
 import FontAwesome5 from "@react-native-vector-icons/fontawesome5/static";
 import { useGetNumberSeparatorQuery, useSetDecimal, useSetDelimiter } from "app/queries/user";
 import { AppTheme, useColors, useThemedStyles } from "app/theme/useThemedStyles";
+import { useTranslation } from "react-i18next";
 
 const Button: FC<PropsWithChildren<{ onPress: () => void; isSelected: boolean }>> = ({
   onPress,
@@ -25,6 +26,7 @@ const Button: FC<PropsWithChildren<{ onPress: () => void; isSelected: boolean }>
 };
 
 const NumberSeparators = () => {
+  const { t } = useTranslation();
   const { decimal, delimiter } = useGetNumberSeparatorQuery();
   const { setDecimal } = useSetDecimal();
   const { setDelimiter } = useSetDelimiter();
@@ -35,8 +37,8 @@ const NumberSeparators = () => {
     <View style={styles.container}>
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
-          <Label style={styles.sectionTitle}>Decimal Separator</Label>
-          <Text style={styles.sectionDescription}>Choose your decimal separator</Text>
+          <Label style={styles.sectionTitle}>{t("settings.decimalSeparator")}</Label>
+          <Text style={styles.sectionDescription}>{t("settings.chooseDecimalSeparator")}</Text>
         </View>
         <View style={styles.buttonGroup}>
           <Button isSelected={"," === decimal} onPress={() => setDecimal(",")}>
@@ -52,8 +54,8 @@ const NumberSeparators = () => {
 
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
-          <Label style={styles.sectionTitle}>Thousand Separator</Label>
-          <Text style={styles.sectionDescription}>Choose your thousand separator</Text>
+          <Label style={styles.sectionTitle}>{t("settings.thousandSeparator")}</Label>
+          <Text style={styles.sectionDescription}>{t("settings.chooseThousandSeparator")}</Text>
         </View>
         <View style={styles.buttonGroup}>
           <Button isSelected={"." === delimiter} onPress={() => setDelimiter(".")}>
@@ -64,13 +66,13 @@ const NumberSeparators = () => {
           </Button>
           <Button isSelected={"" === delimiter} onPress={() => setDelimiter("")}>
             <FontAwesome5 iconStyle="solid" name='ban' size={18} color={text} />
-            <Text style={styles.buttonText}>None</Text>
+            <Text style={styles.buttonText}>{t("settings.noSeparator")}</Text>
           </Button>
         </View>
       </View>
 
       <View style={styles.previewSection}>
-        <Text style={styles.previewLabel}>Preview:</Text>
+        <Text style={styles.previewLabel}>{t("settings.preview")}</Text>
         <Text style={styles.previewText}>
           1{delimiter}234{delimiter}567{decimal}89
         </Text>

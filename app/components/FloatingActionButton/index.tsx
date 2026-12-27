@@ -3,7 +3,7 @@ import { StyleSheet, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Entypo from "@react-native-vector-icons/entypo/static";
 import colors from "constants/colors";
-import { floatingButtonStrings } from "constants/strings";
+import { useTranslation } from "react-i18next";
 import Label from "components/Label";
 import { addColorOpacity } from "modules/colorHelper";
 import { AppTheme, useThemedStyles } from "app/theme/useThemedStyles";
@@ -22,6 +22,7 @@ type Props = {
 
 /** Floats over the list: pad it with useFloatingButtonSpace().contentPaddingBottom so the last row stays reachable */
 const FloatingActionButton: React.FC<Props> = ({ onPress, label, bottomOffset }) => {
+  const { t } = useTranslation();
   const styles = useThemedStyles(themedStyles);
   const { isLeftHanded } = useLeftHandedMode();
   const insets = useSafeAreaInsets();
@@ -34,7 +35,7 @@ const FloatingActionButton: React.FC<Props> = ({ onPress, label, bottomOffset })
         onPress={onPress}
         style={[styles.button, label ? styles.extended : styles.round]}
         accessibilityRole='button'
-        accessibilityLabel={label ?? floatingButtonStrings.add}
+        accessibilityLabel={label ?? t("floatingButton.add")}
       >
         <Entypo name='plus' size={label ? 22 : 35} color={colors.white} />
         {label && (

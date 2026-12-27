@@ -6,6 +6,7 @@ import { AppTheme, useThemedStyles } from "app/theme/useThemedStyles";
 import { useAddTypeMutation } from "app/queries/types";
 import AlertPrompt from "components/AlertPrompt";
 import colors from "constants/colors";
+import { useTranslation } from "react-i18next";
 
 type Props = {
   selected?: number | undefined;
@@ -18,11 +19,12 @@ type Props = {
 
 type AddButton = {
   id: 0;
-  name: "+ Add";
+  name: string;
+  isAddButton: true;
 };
 
 const isAddButtonType = (obj: Type | AddButton): obj is AddButton => {
-  return obj?.id === 0 && obj?.name === "+ Add";
+  return "isAddButton" in obj;
 };
 
 const TypeSelector: React.FC<Props> = ({
@@ -33,6 +35,7 @@ const TypeSelector: React.FC<Props> = ({
   disableSelect,
   showAddNewButton,
 }) => {
+  const { t } = useTranslation();
   const styles = useThemedStyles(themeStyles);
   const { addType } = useAddTypeMutation();
   const listRef = useRef<FlatList<Type | AddButton>>(null);
@@ -48,13 +51,14 @@ const TypeSelector: React.FC<Props> = ({
         ...types,
         {
           id: 0,
-          name: "+ Add",
+          name: t("category.addSubcategory"),
+          isAddButton: true,
         },
       ]
     : types;
 
   const onAddNew = () => {
-    AlertPrompt.prompt("Add new subcategory name", null, (name: string) => {
+    AlertPrompt.prompt(t("category.newSubcategoryPrompt"), null, (name: string) => {
       addType({ categoryId, name });
     });
   };

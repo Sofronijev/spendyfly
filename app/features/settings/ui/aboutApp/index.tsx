@@ -1,101 +1,48 @@
-import {
-  ScrollView,
-  StyleSheet,
-  View,
-  Linking,
-  TouchableOpacity,
-  Platform,
-  Image,
-} from "react-native";
+import { ScrollView, StyleSheet, View, Linking, TouchableOpacity, Image } from "react-native";
 import { AppTheme, useThemedStyles } from "app/theme/useThemedStyles";
 import Label from "components/Label";
 import ShadowBoxView from "components/ShadowBoxView";
 import colors from "constants/colors";
 import React, { FC } from "react";
 import { version } from "../../../../../package.json";
+import { useTranslation } from "react-i18next";
 
 const AboutScreen: FC = () => {
+  const { t } = useTranslation();
   const styles = useThemedStyles(themeStyles);
   const email = "SpendyFly@gmail.com";
-  const storeName = Platform.OS === "ios" ? "App Store" : "Play Store";
-  const appStoreId = "";
-  const packageName = "com.misurapps.spendyfly";
 
   const openEmail = () => Linking.openURL(`mailto:${email}`);
-
-  const openStoreReview = () => {
-    if (Platform.OS === "ios") {
-      Linking.openURL(`https://apps.apple.com/app/id${appStoreId}?action=write-review`);
-    } else {
-      Linking.openURL(`https://play.google.com/store/apps/details?id=${packageName}`);
-    }
-  };
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <View style={styles.header}>
         <Image source={require("../../../../assets/icon.png")} style={styles.logo} />
-        <Label style={styles.headerTitle}>SpendyFly</Label>
-        <Label style={styles.headerSubtitle}>Version {version}</Label>
+        <Label style={styles.headerTitle}>{t("about.appName")}</Label>
+        <Label style={styles.headerSubtitle}>{t("about.version", { version })}</Label>
       </View>
 
       <ShadowBoxView style={styles.card}>
-        <Label style={styles.sectionTitle}>About the App</Label>
-        <Label style={styles.text}>
-          The app was created to help track personal finances in a simple way.
-          {"\n\n"}
-          It was originally built for personal use and later published for anyone who might find it
-          useful for managing their budget and expenses.
-          {"\n\n"}
-          This is a solo project, designed and developed by Miloš S.
-          {"\n\n"}
-          Special thanks to my wife, a fruit fly scientist, for her help with the app name and logo.
-        </Label>
+        <Label style={styles.sectionTitle}>{t("about.aboutTitle")}</Label>
+        <Label style={styles.text}>{t("about.aboutText")}</Label>
       </ShadowBoxView>
 
       <ShadowBoxView style={styles.card}>
-        <Label style={styles.sectionTitle}>Privacy & Disclaimer</Label>
-        <Label style={styles.text}>
-          All data entered into the app is stored locally on your device. The app does not collect,
-          share, or send any personal information to external servers.
-          {"\n\n"}
-          SpendyFly saves a backup on this phone once a day. To keep your data safe if you lose or
-          change phones, use Save Backup in Settings and keep the file somewhere else.
-          {"\n\n"}
-          This app is for personal budgeting and informational purposes only and does not provide
-          financial advice. Please consult a financial professional for investment decisions.
-        </Label>
+        <Label style={styles.sectionTitle}>{t("about.privacyTitle")}</Label>
+        <Label style={styles.text}>{t("about.privacyText")}</Label>
       </ShadowBoxView>
 
       <ShadowBoxView style={styles.card}>
-        <Label style={styles.sectionTitle}>Built With</Label>
-        <Label style={styles.text}>
-          This app is powered by modern, open-source technologies:
-          {"\n\n"}• React Native & Expo
-          {"\n"}• SQLite & Drizzle ORM
-          {"\n"}• React Navigation
-          {"\n"}• TanStack Query
-          {"\n"}• Formik & Yup
-        </Label>
+        <Label style={styles.sectionTitle}>{t("about.builtWithTitle")}</Label>
+        <Label style={styles.text}>{t("about.builtWithText")}</Label>
       </ShadowBoxView>
 
       <ShadowBoxView style={styles.card}>
-        <Label style={styles.sectionTitle}>Feedback & Support</Label>
-        <Label style={styles.text}>
-          If you have suggestions, feedback, or notice an issue, feel free to reach out:
-        </Label>
+        <Label style={styles.sectionTitle}>{t("about.feedbackTitle")}</Label>
+        <Label style={styles.text}>{t("about.feedbackText")}</Label>
 
         <TouchableOpacity onPress={openEmail} style={styles.button}>
           <Label style={styles.buttonText}>{email}</Label>
-        </TouchableOpacity>
-
-        <Label style={styles.text}>
-          {"\n"}If you enjoy using the app, leaving a review on the {storeName} is greatly
-          appreciated!
-        </Label>
-
-        <TouchableOpacity onPress={openStoreReview} style={styles.button}>
-          <Label style={styles.buttonText}>Leave a Review</Label>
         </TouchableOpacity>
       </ShadowBoxView>
     </ScrollView>

@@ -1,5 +1,5 @@
 import { formatDecimalDigits } from "modules/numbers";
-import { upcomingPaymentStrings } from "constants/strings";
+import { t } from "app/i18n";
 import type { UpcomingMonthRow } from "app/queries/upcomingPayments";
 import { isInstanceMissed } from "./upcomingPaymentStatus";
 
@@ -57,7 +57,7 @@ export const formatForecast = (
     })
     .join(" · ");
   if (variableCount === 0) return { text: amountText, isEstimated };
-  const variableText = upcomingPaymentStrings.variableCount(variableCount);
+  const variableText = t("upcomingPayment.variableCount", { count: variableCount });
   return {
     text: amountText ? `${amountText} + ${variableText}` : variableText,
     isEstimated,

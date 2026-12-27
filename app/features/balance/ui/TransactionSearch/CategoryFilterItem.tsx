@@ -15,6 +15,7 @@ import Label from "components/Label";
 import AppCheckbox from "components/AppCheckbox";
 import colors from "constants/colors";
 import ShadowBoxView from "components/ShadowBoxView";
+import { useTranslation } from "react-i18next";
 
 type Props = {
   category: CategoriesWithType;
@@ -31,6 +32,7 @@ const CategoryFilterItem: React.FC<Props> = ({
   selectedTypes,
   onTypeSelect,
 }) => {
+  const { t } = useTranslation();
   const styles = useThemedStyles(themeStyles);
   const colors = useColors();
   const selectedNum = selectedTypes ? Object.keys(selectedTypes).length : 0;
@@ -81,8 +83,7 @@ const CategoryFilterItem: React.FC<Props> = ({
               <Label style={styles.categoryName}>{category.name}</Label>
               {category.types.length > 0 && (
                 <Label style={styles.typeCount}>
-                  {category.types.length}{" "}
-                  {category.types.length === 1 ? "subcategory" : "subcategories"}
+                  {t("category.subcategoryCount", { count: category.types.length })}
                 </Label>
               )}
             </View>

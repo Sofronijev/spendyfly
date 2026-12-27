@@ -1,4 +1,4 @@
-import { userAuthErrorStrings } from "constants/strings";
+import { t } from "app/i18n";
 import { Alert } from "react-native";
 import { getFromLocalStorage, removeFromLocalStorage, storeToLocalStorage } from "./index";
 
@@ -20,7 +20,7 @@ export const storeUserData = async (userData: User) => {
   try {
     await storeToLocalStorage(USER_KEY, userData);
   } catch (error) {
-    Alert.alert(userAuthErrorStrings.storeData, JSON.stringify(error));
+    Alert.alert(t("userAuthError.storeData"), JSON.stringify(error));
   }
 };
 
@@ -32,6 +32,6 @@ export const removeUserData = async () => {
   try {
     await removeFromLocalStorage(USER_KEY);
   } catch {
-    Alert.alert(userAuthErrorStrings.removeData);
+    Alert.alert(t("userAuthError.removeData"));
   }
 };

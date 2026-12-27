@@ -14,7 +14,7 @@ import AppActivityIndicator from "components/AppActivityIndicator";
 import CustomButton from "components/CustomButton";
 import ButtonText from "components/ButtonText";
 import colors from "constants/colors";
-import { upcomingPaymentStrings } from "constants/strings";
+import { useTranslation } from "react-i18next";
 import {
   calendarDateFormat,
   dueDateFormat,
@@ -51,6 +51,7 @@ type Props = {
 };
 
 const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
+  const { t } = useTranslation();
   const id = route.params.id;
   const styles = useThemedStyles(themeStyles);
   const themeColors = useColors();
@@ -102,12 +103,12 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
   const onDelete = useCallback(() => {
     if (!payment) return;
     Alert.alert(
-      "Archive this upcoming payment?",
-      "The schedule will stop. Already-paid transactions will stay in your history. You can restore it later from the Archived tab.",
+      t("upcomingPayment.archiveTitle"),
+      t("upcomingPayment.archiveMessage"),
       [
-        { text: "Cancel" },
+        { text: t("alertButton.cancel") },
         {
-          text: "Archive",
+          text: t("upcomingPayment.archive"),
           style: "destructive",
           onPress: () =>
             deleteUpcomingPayment(id, {
@@ -116,7 +117,7 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
         },
       ],
     );
-  }, [payment, deleteUpcomingPayment, id, navigation]);
+  }, [payment, deleteUpcomingPayment, id, navigation, t]);
 
   const onRestore = useCallback(() => {
     restoreUpcomingPayment(id, {
@@ -132,19 +133,19 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
         { onSuccess: () => navigation.goBack() },
       );
     Alert.alert(
-      "Delete this payment permanently?",
-      "This removes the schedule and its history. Already-paid transactions can stay in your history or be deleted along with the schedule.",
+      t("upcomingPayment.deleteTitle"),
+      t("upcomingPayment.deleteMessage"),
       [
-        { text: "Cancel", style: "cancel" },
-        { text: "Keep transactions", onPress: () => runDelete(false) },
+        { text: t("alertButton.cancel"), style: "cancel" },
+        { text: t("upcomingPayment.keepTransactions"), onPress: () => runDelete(false) },
         {
-          text: "Delete with transactions",
+          text: t("upcomingPayment.deleteWithTransactions"),
           style: "destructive",
           onPress: () => runDelete(true),
         },
       ],
     );
-  }, [payment, hardDeleteUpcomingPayment, id, navigation]);
+  }, [payment, hardDeleteUpcomingPayment, id, navigation, t]);
 
   useEffect(() => {
     navigation.setOptions({
@@ -186,7 +187,7 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
   const scheduleParts = [
     getRecurrenceLabel(payment.recurrence, payment.customIntervalValue, payment.customIntervalUnit),
     payment.endDate
-      ? upcomingPaymentStrings.until(getFormattedDate(payment.endDate, calendarDateFormat))
+      ? t("upcomingPayment.until", { date: getFormattedDate(payment.endDate, calendarDateFormat) })
       : null,
   ].filter(Boolean);
   const amountLabel = formatExpectedAmount(payment.amount, payment.estimatedAmount, {
@@ -232,9 +233,9 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
                 {payment.name}
               </Label>
               {isArchived ? (
-                <StatusBadge label='Archived' tone='muted' />
+                <StatusBadge label={t("upcomingPayment.archived")} tone='muted' />
               ) : payment.staleSince ? (
-                <StatusBadge label={upcomingPaymentStrings.needsReview} tone='danger' />
+                <StatusBadge label={t("upcomingPayment.needsReview")} tone='danger' />
               ) : null}
             </View>
             <Label style={styles.category}>{payment.categoryName}</Label>
@@ -245,7 +246,7 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
             </Label>
             {payment.estimatedAmount != null ? (
               <Label style={styles.estimateBasis}>
-                {upcomingPaymentStrings.estimateBasis(payment.estimateSampleCount)}
+                {t("upcomingPayment.estimateBasis", { count: payment.estimateSampleCount })}
               </Label>
             ) : null}
           </View>
@@ -253,9 +254,9 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
         <View style={styles.schedule}>
           <Label style={styles.scheduleText}>{scheduleParts.join(" · ")}</Label>
           <Label style={styles.scheduleText}>
-            {upcomingPaymentStrings.starts(
-              getFormattedDate(payment.firstDueDate, calendarDateFormat),
-            )}
+            {t("upcomingPayment.starts", {
+              date: getFormattedDate(payment.firstDueDate, calendarDateFormat),
+            })}
           </Label>
         </View>
         {payment.description ? (
@@ -271,21 +272,18 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
               size={20}
               color={themeColors.redDark}
             />
-            <Label style={styles.staleTitle}>Still using this?</Label>
+            <Label style={styles.staleTitle}>{t("upcomingPayment.staleTitle")}</Label>
           </View>
-          <Label style={styles.staleSubtitle}>
-            We stopped generating new instances because this payment fell far behind. Confirm
-            you&apos;re still using it or archive it.
-          </Label>
+          <Label style={styles.staleSubtitle}>{t("upcomingPayment.staleMessage")}</Label>
           <View style={styles.actionRow}>
             <CustomButton
-              title='Still using it'
+              title={t("upcomingPayment.stillUsing")}
               size='small'
               style={styles.actionButton}
               onPress={() => clearStaleFlag(id)}
             />
             <CustomButton
-              title='Archive'
+              title={t("upcomingPayment.archive")}
               size='small'
               type='danger'
               outline
@@ -298,7 +296,7 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
 
       {isArchived ? null : (
         <>
-          <Label style={styles.sectionHeader}>Next due</Label>
+          <Label style={styles.sectionHeader}>{t("upcomingPayment.nextDue")}</Label>
           <ShadowBoxView style={styles.section}>
             {nextPending ? (
               <>
@@ -308,27 +306,32 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
                       <Label style={styles.nextDate}>
                         {getFormattedDate(nextPending.dueDate, dueDateFormat)}
                       </Label>
-                      {isNextMissed ? <StatusBadge label='Missed' tone='danger' /> : null}
+                      {isNextMissed ? (
+                        <StatusBadge label={t("upcomingPayment.missed")} tone='danger' />
+                      ) : null}
                     </View>
                     <Label style={[styles.nextSub, isNextMissed && styles.nextSubMissed]}>
                       {relativeDaysLabel(nextPending.dueDate)}
                     </Label>
                   </View>
                   <Label
-                    style={[styles.nextAmount, nextAmountLabel?.isEstimate && styles.amountVariable]}
+                    style={[
+                      styles.nextAmount,
+                      nextAmountLabel?.isEstimate && styles.amountVariable,
+                    ]}
                   >
                     {nextAmountLabel?.text}
                   </Label>
                 </View>
                 <View style={styles.actionRow}>
                   <CustomButton
-                    title='Pay'
+                    title={t("upcomingPayment.pay")}
                     size='small'
                     style={styles.actionButton}
                     onPress={onPay}
                   />
                   <CustomButton
-                    title={upcomingPaymentStrings.skip}
+                    title={t("upcomingPayment.skip")}
                     size='small'
                     type='muted'
                     outline
@@ -343,7 +346,7 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
                 <Label style={styles.finishedSubtitle}>{endMessage.subtitle}</Label>
               </View>
             ) : (
-              <Label style={styles.mutedText}>{upcomingPaymentStrings.noPendingPayment}</Label>
+              <Label style={styles.mutedText}>{t("upcomingPayment.noPendingPayment")}</Label>
             )}
           </ShadowBoxView>
         </>
@@ -351,12 +354,12 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
 
       {!isArchived && upcomingRows.length > 0 ? (
         <>
-          <Label style={styles.sectionHeader}>{upcomingPaymentStrings.upcomingInstances}</Label>
+          <Label style={styles.sectionHeader}>{t("upcomingPayment.upcomingInstances")}</Label>
           <View style={styles.instanceList}>
             {visibleUpcoming.map(renderInstance)}
             {hiddenUpcomingCount > 0 ? (
               <ButtonText
-                title={upcomingPaymentStrings.showMore(hiddenUpcomingCount)}
+                title={t("upcomingPayment.showMore", { count: hiddenUpcomingCount })}
                 onPress={() => setShowAllUpcoming(true)}
               />
             ) : null}
@@ -364,7 +367,7 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
         </>
       ) : null}
 
-      <Label style={styles.sectionHeader}>History</Label>
+      <Label style={styles.sectionHeader}>{t("upcomingPayment.history")}</Label>
       {paidTotal ? (
         <Label style={styles.paidTotal}>
           {paidTotal.total}
@@ -379,9 +382,9 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
   const empty = (
     <View style={styles.emptyCard}>
       <MaterialIcons name='history' size={28} color={themeColors.muted} />
-      <Label style={styles.emptyTitle}>No history yet</Label>
+      <Label style={styles.emptyTitle}>{t("upcomingPayment.noHistory")}</Label>
       <Label style={styles.emptySubtitle}>
-        {upcomingPaymentStrings.historyEmptySubtitle}
+        {t("upcomingPayment.historyEmptySubtitle")}
       </Label>
     </View>
   );
@@ -399,7 +402,7 @@ const UpcomingPaymentDetails: React.FC<Props> = ({ navigation, route }) => {
         ListFooterComponent={
           isHistoryTrimmed ? (
             <ButtonText
-              title={upcomingPaymentStrings.showAll(historyRows.length)}
+              title={t("upcomingPayment.showAll", { count: historyRows.length })}
               onPress={() => setShowAllHistory(true)}
             />
           ) : undefined
@@ -456,7 +459,9 @@ const themeStyles = (theme: AppTheme) =>
     nameRow: {
       flexDirection: "row",
       alignItems: "center",
-      gap: 8,
+      flexWrap: "wrap",
+      columnGap: 8,
+      rowGap: 2,
     },
     name: {
       fontSize: 18,
@@ -491,15 +496,18 @@ const themeStyles = (theme: AppTheme) =>
     amount: {
       fontSize: 16,
       fontWeight: "bold",
+      textAlign: "right",
     },
     amountColumn: {
       alignItems: "flex-end",
+      maxWidth: "45%",
     },
     amountVariable: {
       color: theme.colors.grey,
     },
     estimateBasis: {
       fontSize: 11,
+      textAlign: "right",
       color: theme.colors.muted,
       marginTop: 2,
     },
@@ -525,6 +533,7 @@ const themeStyles = (theme: AppTheme) =>
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
+      gap: 12,
     },
     nextText: {
       flex: 1,
@@ -532,7 +541,9 @@ const themeStyles = (theme: AppTheme) =>
     nextDateRow: {
       flexDirection: "row",
       alignItems: "center",
-      gap: 8,
+      flexWrap: "wrap",
+      columnGap: 8,
+      rowGap: 2,
     },
     nextDate: {
       fontSize: 16,

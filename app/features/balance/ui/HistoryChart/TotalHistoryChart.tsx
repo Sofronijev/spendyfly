@@ -12,6 +12,7 @@ import HistoryChartLabel from "./HistoryChartLabel";
 import AppActivityIndicator from "components/AppActivityIndicator";
 import { useGetNumberSeparatorQuery } from "app/queries/user";
 import { getHistoryChartData, getTotalChange } from "../../modules/historyChart";
+import { useTranslation } from "react-i18next";
 
 const Y_AXIS_LABEL_WIDTH = 70;
 
@@ -30,6 +31,7 @@ const getDayLabel = (numOfDays: number) => {
 };
 
 const TotalHistoryChart: React.FC = () => {
+  const { t } = useTranslation();
   const { data: selectedWallet, isLoading: selectedWalletLoading } = useGetSelectedWalletQuery();
   const [numOfDays, setNumOfDays] = useState(7);
   const [containerWidth, setContainerWidth] = useState(0);
@@ -80,7 +82,7 @@ const TotalHistoryChart: React.FC = () => {
       }}
     >
       <View style={styles.titleContainer}>
-        <Label style={styles.title}>Balance trend</Label>
+        <Label style={styles.title}>{t("balance.balanceTrend")}</Label>
         <View style={styles.daysContainer}>
           {daysOptions.map((option) => (
             <TouchableOpacity
@@ -88,7 +90,7 @@ const TotalHistoryChart: React.FC = () => {
               style={[styles.daysButton, option === numOfDays && styles.selectedDay]}
               onPress={() => setNumOfDays(option)}
             >
-              <Label>{`${option} d`}</Label>
+              <Label>{t("balance.days", { count: option })}</Label>
             </TouchableOpacity>
           ))}
         </View>
@@ -103,11 +105,9 @@ const TotalHistoryChart: React.FC = () => {
           />
         )}
         <Label style={{ color: changeAmount >= 0 ? colors.primary : colors.redDark }}>
-          {`Balance change: ${formatDecimalDigits(
-            changeAmount,
-            delimiter,
-            decimal,
-          )}${formatPercent}`}
+          {t("balance.balanceChange", {
+            amount: `${formatDecimalDigits(changeAmount, delimiter, decimal)}${formatPercent}`,
+          })}
         </Label>
       </View>
       <LineChart
@@ -180,9 +180,11 @@ const themedStyles = (theme: AppTheme) =>
     },
     titleContainer: {
       marginBottom: 8,
-      marginLeft: 16,
+      marginHorizontal: 16,
       flexDirection: "row",
-      gap: 16,
+      flexWrap: "wrap",
+      columnGap: 16,
+      rowGap: 8,
       alignItems: "center",
     },
     title: {

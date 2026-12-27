@@ -7,7 +7,8 @@ import { calendarDateFormat, getFormattedDate } from "modules/timeAndDate";
 import { AppTheme, useThemedStyles } from "app/theme/useThemedStyles";
 import { UpcomingPaymentInstanceRow } from "app/queries/upcomingPayments";
 import { formatPaymentAmount, getInstanceAmount } from "../../modules/formatPaymentAmount";
-import { upcomingPaymentStrings } from "constants/strings";
+import { useTranslation } from "react-i18next";
+import { t } from "app/i18n";
 import { useLeftHandedMode } from "app/context/LeftHandedMode/LeftHandedModeContext";
 
 type Props = {
@@ -27,10 +28,10 @@ const statusMeta: Record<
   UpcomingPaymentInstanceRow["status"] | "missed",
   { label: string; tone: "success" | "danger" | "muted" } | null
 > = {
-  paid: { label: "Paid", tone: "success" },
-  paidOther: { label: upcomingPaymentStrings.paidElsewhere, tone: "success" },
-  missed: { label: "Missed", tone: "danger" },
-  canceled: { label: upcomingPaymentStrings.skipped, tone: "muted" },
+  paid: { label: t("upcomingPayment.paid"), tone: "success" },
+  paidOther: { label: t("upcomingPayment.paidElsewhere"), tone: "success" },
+  missed: { label: t("upcomingPayment.missed"), tone: "danger" },
+  canceled: { label: t("upcomingPayment.skipped"), tone: "muted" },
   pending: null,
 };
 
@@ -45,6 +46,7 @@ const InstanceRow: React.FC<Props> = ({
   onSkip,
   onRestore,
 }) => {
+  const { t } = useTranslation();
   const styles = useThemedStyles(themeStyles);
   const { isLeftHanded } = useLeftHandedMode();
   const meta = isMissed ? statusMeta.missed : statusMeta[row.status];
@@ -76,12 +78,12 @@ const InstanceRow: React.FC<Props> = ({
       {row.status === "pending" && (
         <View style={actionRowStyle}>
           <ButtonText
-            title='Pay'
+            title={t("upcomingPayment.pay")}
             onPress={() => onPay(row.id)}
             buttonStyle={styles.actionText}
           />
           <ButtonText
-            title={upcomingPaymentStrings.skip}
+            title={t("upcomingPayment.skip")}
             type='muted'
             onPress={() => onSkip(row.id)}
             buttonStyle={styles.actionText}
@@ -91,7 +93,7 @@ const InstanceRow: React.FC<Props> = ({
       {canRestore && (
         <View style={actionRowStyle}>
           <ButtonText
-            title='Restore'
+            title={t("upcomingPayment.restore")}
             onPress={() => onRestore(row.id)}
             buttonStyle={styles.actionText}
           />
@@ -131,7 +133,9 @@ const themeStyles = (theme: AppTheme) =>
     left: {
       flexDirection: "row",
       alignItems: "center",
-      gap: 10,
+      flexWrap: "wrap",
+      columnGap: 10,
+      rowGap: 4,
       flex: 1,
     },
     date: {

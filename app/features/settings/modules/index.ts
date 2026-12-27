@@ -1,9 +1,4 @@
-import {
-  alertButtonStrings,
-  deleteUserDataStrings,
-  deletionStrings,
-  logoutAlertStrings,
-} from "constants/strings";
+import { t } from "app/i18n";
 import { Alert } from "react-native";
 import type { DeletionImpact } from "app/services/categoryQueries";
 import type { WalletDeletionImpact } from "app/services/walletQueries";
@@ -16,14 +11,14 @@ import { walletDeletionMessage } from "./walletDeletion";
 
 export const showLogoutAlert = (onLogout: () => void) => {
   Alert.alert(
-    logoutAlertStrings.title,
+    t("logoutAlert.title"),
     "",
     [
       {
-        text: alertButtonStrings.cancel,
+        text: t("alertButton.cancel"),
       },
       {
-        text: alertButtonStrings.confirm,
+        text: t("alertButton.confirm"),
         onPress: onLogout,
       },
     ],
@@ -35,14 +30,14 @@ export const showLogoutAlert = (onLogout: () => void) => {
 
 export const showDeleteUserDataALert = (onDelete: () => void) => {
   Alert.alert(
-    deleteUserDataStrings.title,
-    deleteUserDataStrings.subtitle,
+    t("deleteUserData.title"),
+    t("deleteUserData.subtitle"),
     [
       {
-        text: alertButtonStrings.cancel,
+        text: t("alertButton.cancel"),
       },
       {
-        text: alertButtonStrings.delete,
+        text: t("alertButton.delete"),
         onPress: onDelete,
         style: "cancel",
       },
@@ -59,11 +54,11 @@ export const showDeleteWalletAlert = (
   onDelete: () => void,
 ) => {
   Alert.alert(
-    deletionStrings.deleteTitle(name),
+    t("deletion.deleteTitle", { name }),
     walletDeletionMessage(impact),
     [
-      { text: alertButtonStrings.cancel, style: "cancel" },
-      { onPress: onDelete, text: alertButtonStrings.delete, style: "destructive" },
+      { text: t("alertButton.cancel"), style: "cancel" },
+      { onPress: onDelete, text: t("alertButton.delete"), style: "destructive" },
     ],
     { cancelable: true },
   );
@@ -75,11 +70,11 @@ export const showDeleteCategoryAlert = (
   onDelete: () => void,
 ) => {
   Alert.alert(
-    deletionStrings.deleteTitle(name),
+    t("deletion.deleteTitle", { name }),
     categoryDeletionMessage(impact),
     [
-      { text: alertButtonStrings.cancel, style: "cancel" },
-      { onPress: onDelete, text: alertButtonStrings.delete, style: "destructive" },
+      { text: t("alertButton.cancel"), style: "cancel" },
+      { onPress: onDelete, text: t("alertButton.delete"), style: "destructive" },
     ],
     { cancelable: true },
   );
@@ -92,10 +87,10 @@ export const showRemoveSubcategoryAlert = (
 ) => {
   const buttons = subcategoryRemovalButtons(impact);
   Alert.alert(
-    deletionStrings.removeTitle(name),
+    t("deletion.removeTitle", { name }),
     subcategoryRemovalMessage(impact),
     [
-      { text: alertButtonStrings.cancel, style: "cancel" },
+      { text: t("alertButton.cancel"), style: "cancel" },
       { onPress: onKeep, text: buttons.keep },
       { onPress: onDelete, text: buttons.delete, style: "destructive" },
     ],

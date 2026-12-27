@@ -6,15 +6,16 @@ import FloatingActionButton from "components/FloatingActionButton";
 import { useFloatingButtonSpace } from "components/FloatingActionButton/useFloatingButtonSpace";
 import TwoOptionSelector from "components/TwoOptionsSelector";
 import NullScreen from "components/NullScreen";
-import { upcomingPaymentStrings } from "constants/strings";
+import { useTranslation } from "react-i18next";
+import { t } from "app/i18n";
 import { AppStackParamList, UpcomingPaymentsTab } from "navigation/routes";
 import { UpcomingPaymentRow, useGetUpcomingPayments } from "app/queries/upcomingPayments";
 import { useThemedStyles } from "app/theme/useThemedStyles";
 import UpcomingPaymentCard from "./UpcomingPaymentCard";
 
 const TAB_OPTIONS: Record<UpcomingPaymentsTab, { value: UpcomingPaymentsTab; label: string }> = {
-  active: { value: "active", label: "Active" },
-  archived: { value: "archived", label: "Archived" },
+  active: { value: "active", label: t("upcomingPayment.active") },
+  archived: { value: "archived", label: t("upcomingPayment.archived") },
 };
 
 type Props = {
@@ -25,6 +26,7 @@ type Props = {
 const keyExtractor = (item: UpcomingPaymentRow) => `${item.id}`;
 
 const UpcomingPaymentsSettings: React.FC<Props> = ({ navigation, route }) => {
+  const { t } = useTranslation();
   const styles = useThemedStyles(themedStyles);
   const { data } = useGetUpcomingPayments();
   const tab = route.params?.tab ?? "active";
@@ -59,20 +61,20 @@ const UpcomingPaymentsSettings: React.FC<Props> = ({ navigation, route }) => {
           tab === "active" ? (
             <NullScreen
               icon='wallet'
-              title='No upcoming payments yet'
-              subtitle='Create your first recurring bill or subscription to track it here.'
+              title={t("upcomingPayment.emptyActive.title")}
+              subtitle={t("upcomingPayment.emptyActive.subtitle")}
             />
           ) : (
             <NullScreen
               icon='wallet'
-              title='No archived payments'
-              subtitle='Archived payments will appear here once you archive them from the details screen.'
+              title={t("upcomingPayment.emptyArchived.title")}
+              subtitle={t("upcomingPayment.emptyArchived.subtitle")}
             />
           )
         }
       />
       <FloatingActionButton
-        label={upcomingPaymentStrings.newPayment}
+        label={t("upcomingPayment.newPayment")}
         onPress={() => navigation.navigate("UpcomingPayment", { fromManage: true })}
       />
     </View>

@@ -13,6 +13,7 @@ import { CategoriesWithType } from "db";
 import { useGetNumberSeparatorQuery } from "app/queries/user";
 import { AppTheme, useColors, useThemedStyles } from "app/theme/useThemedStyles";
 import LabelInfo from "components/LabelInfo";
+import { useTranslation } from "react-i18next";
 
 const formatBarData = (
   data: GetMonthlyAmountsType,
@@ -52,6 +53,7 @@ const TooltipComponent: FC<{ value: number | undefined; index: number }> = ({ va
 type Props = { date: string };
 
 const MonthlyChart: FC<Props> = ({ date }) => {
+  const { t } = useTranslation();
   const { width } = useWindowDimensions();
   const { data: selectedWallet, isLoading: selectedWalletLoading } = useGetSelectedWalletQuery();
   const { data: formattedData, isLoading } = useGetMonthlyGraphDataQuery(
@@ -96,7 +98,7 @@ const MonthlyChart: FC<Props> = ({ date }) => {
       />
       {!hasData && !isLoading && (
         <View style={styles.emptyWrapper}>
-          <LabelInfo text='No data for this month' />
+          <LabelInfo text={t("balance.noMonthData")} />
         </View>
       )}
       <AppActivityIndicator isLoading={isLoading || selectedWalletLoading} />

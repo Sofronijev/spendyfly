@@ -1,4 +1,4 @@
-import { upcomingPaymentStrings } from "constants/strings";
+import { t } from "app/i18n";
 import { formatPaymentAmount } from "./formatPaymentAmount";
 
 type PaidRow = {
@@ -45,16 +45,16 @@ export const formatPaidTotal = (
   if (totals.size === 0 && elsewhereWithoutAmount === 0) return null;
 
   const elsewhereParts = [
-    elsewhere.size > 0 && upcomingPaymentStrings.paidElsewhereIncluded(joinTotals(elsewhere, separators)),
-    elsewhereWithoutAmount > 0 && upcomingPaymentStrings.paidElsewhereNoAmount(elsewhereWithoutAmount),
+    elsewhere.size > 0 &&
+      t("upcomingPayment.paidElsewhereIncluded", { amount: joinTotals(elsewhere, separators) }),
+    elsewhereWithoutAmount > 0 &&
+      t("upcomingPayment.paidElsewhereNoAmount", { count: elsewhereWithoutAmount }),
   ].filter((part) => part !== false);
 
   return {
-    total: upcomingPaymentStrings.totalPaid(
-      totals.size > 0
+    total: t("upcomingPayment.totalPaid", { amount: totals.size > 0
         ? joinTotals(totals, separators)
-        : formatPaymentAmount(0, { ...separators, currency: paymentCurrency }),
-    ),
+        : formatPaymentAmount(0, { ...separators, currency: paymentCurrency }) }),
     elsewhere: elsewhereParts.length > 0 ? elsewhereParts.join(" · ") : null,
   };
 };

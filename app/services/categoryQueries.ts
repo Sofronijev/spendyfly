@@ -1,5 +1,11 @@
 import { db, EditCategory, EditType, NewCategory } from "db";
 import { categories, transactions, types, upcomingPayments } from "db/schema";
+import {
+  getCategoryName,
+  getStoredCategoryName,
+  getStoredTypeName,
+  getTypeName,
+} from "modules/seedNames";
 import { and, count, eq, inArray, notInArray, sql } from "drizzle-orm";
 import {
   DeletionScope,
@@ -45,12 +51,17 @@ export const getCategoryDeletionImpact = (id: number) => getDeletionImpact(categ
 
 export const getTypeDeletionImpact = (id: number) => getDeletionImpact(typesScope([id]));
 
-export const getAllCategoriesWithTypes = () => {
-  return db.query.categories.findMany({
+export const getAllCategoriesWithTypes = async () => {
+  const rows = await db.query.categories.findMany({
     with: {
       types: true,
     },
   });
+  return rows.map((category) => ({
+    ...category,
+    name: getCategoryName(category.id, category.name),
+    types: category.types.map((type) => ({ ...type, name: getTypeName(type.id, type.name) })),
+  }));
 };
 
 export const deleteCategory = async (id: number) => {
@@ -108,7 +119,19 @@ export const editCategory = async (data: EditCategory) => {
   const { id, types: editedTypes, deleteRecordsOfTypeIds = [], ...rest } = data;
 
   db.transaction((tx) => {
-    tx.update(categories).set(rest).where(eq(categories.id, id)).run();
+    const stored = tx.query.categories
+      .findFirst({ where: eq(categories.id, id), with: { types: true } })
+      .sync();
+    const storedTypeNames = new Map(stored?.types.map((type) => [type.id, type.name]));
+    const name =
+      stored && rest.name != null
+        ? getStoredCategoryName(id, rest.name, stored.name)
+        : rest.name;
+
+    tx.update(categories)
+      .set({ ...rest, name })
+      .where(eq(categories.id, id))
+      .run();
 
     const existingTypes = editedTypes.filter(
       (t): t is EditType & { id: number } => t.id != null
@@ -116,7 +139,11 @@ export const editCategory = async (data: EditCategory) => {
     const newTypes = editedTypes.filter((t) => t.id == null);
 
     for (const t of existingTypes) {
-      tx.update(types).set({ name: t.name }).where(eq(types.id, t.id)).run();
+      const typeName = t.name.trim();
+      tx.update(types)
+        .set({ name: getStoredTypeName(t.id, typeName, storedTypeNames.get(t.id) ?? typeName) })
+        .where(eq(types.id, t.id))
+        .run();
     }
 
     const incomingIds = existingTypes.map((t) => t.id);

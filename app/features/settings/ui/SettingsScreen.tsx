@@ -10,14 +10,20 @@ import { useThemeSwitcher } from "app/theme/useThemeSwitcher";
 import { AppTheme, useColors, useThemedStyles } from "app/theme/useThemedStyles";
 import { useFloatingTabBarSpace } from "app/navigation/useFloatingTabBarSpace";
 import AppSwitch from "components/AppSwitch";
-import { settingsStrings } from "constants/strings";
+import Label from "components/Label";
+import { useTranslation } from "react-i18next";
 import { useLeftHandedMode } from "app/context/LeftHandedMode/LeftHandedModeContext";
+import { openStoreReview } from "../modules/openStoreReview";
+import { reportProblem } from "../modules/reportProblem";
+import { useLanguagePicker } from "../modules/useLanguagePicker";
 
 const ICON_SIZE = 24;
 
 const SettingsScreen: React.FC = () => {
+  const { t } = useTranslation();
   const navigation = useAppNavigation();
   const { getThemeIcon, changeTheme } = useThemeSwitcher();
+  const { languageLabel, pickLanguage } = useLanguagePicker();
   const styles = useThemedStyles(themeStyles);
   const { text } = useColors();
   const { isLeftHanded, setLeftHanded } = useLeftHandedMode();
@@ -27,18 +33,18 @@ const SettingsScreen: React.FC = () => {
 
   const sections: { title: string; items: SettingsItem[] }[] = [
     {
-      title: "Tracking",
+      title: t("settings.tracking"),
       items: [
         {
           id: "wallets",
-          title: "Wallets",
+          title: t("settings.wallets"),
           icon: <Ionicons name='wallet-outline' size={ICON_SIZE} color={text} />,
           onPress: () => navigation.navigate("WalletSettings"),
           rightIcon: chevronIcon,
         },
         {
           id: "categories",
-          title: "Categories",
+          title: t("settings.categories"),
           icon: <MaterialIcons name='category' size={ICON_SIZE} color={text} />,
           onPress: () => navigation.navigate("CategorySettings"),
           rightIcon: chevronIcon,
@@ -46,32 +52,39 @@ const SettingsScreen: React.FC = () => {
       ],
     },
     {
-      title: "Appearance",
+      title: t("settings.appearance"),
       items: [
         {
           id: "theme",
-          title: "Theme",
+          title: t("settings.theme"),
           icon: <MaterialIcons name='lightbulb-outline' size={ICON_SIZE} color={text} />,
           onPress: changeTheme,
           rightIcon: getThemeIcon(),
         },
         {
+          id: "language",
+          title: t("settings.language"),
+          icon: <MaterialIcons name='translate' size={ICON_SIZE} color={text} />,
+          onPress: pickLanguage,
+          rightIcon: <Label style={styles.value}>{languageLabel}</Label>,
+        },
+        {
           id: "dashboard",
-          title: "Dashboard",
+          title: t("settings.dashboard"),
           icon: <MaterialCommunityIcons name='view-dashboard-outline' size={ICON_SIZE} color={text} />,
           onPress: () => navigation.navigate("DashboardSettings"),
           rightIcon: chevronIcon,
         },
         {
           id: "leftHanded",
-          title: settingsStrings.leftHandedMode,
+          title: t("settings.leftHandedMode"),
           icon: <MaterialCommunityIcons name='hand-back-left-outline' size={ICON_SIZE} color={text} />,
           onPress: () => setLeftHanded(!isLeftHanded),
           rightIcon: <AppSwitch value={isLeftHanded} onValueChange={setLeftHanded} />,
         },
         {
           id: "numberSeparators",
-          title: "Number separators",
+          title: t("settings.numberSeparators"),
           icon: <Octicons name='number' size={ICON_SIZE} color={text} />,
           onPress: () => navigation.navigate("NumberSeparators"),
           rightIcon: chevronIcon,
@@ -79,18 +92,18 @@ const SettingsScreen: React.FC = () => {
       ],
     },
     {
-      title: "Data & security",
+      title: t("settings.dataAndSecurity"),
       items: [
         {
           id: "backup",
-          title: "Backup and restore",
+          title: t("settings.backupAndRestore"),
           icon: <MaterialCommunityIcons name='database-export-outline' size={ICON_SIZE} color={text} />,
           onPress: () => navigation.navigate("ExportImport"),
           rightIcon: chevronIcon,
         },
         {
           id: "pinCode",
-          title: "Pin code",
+          title: t("settings.pinCode"),
           icon: <MaterialIcons name='password' size={ICON_SIZE} color={text} />,
           onPress: () => navigation.navigate("PinSettings"),
           rightIcon: chevronIcon,
@@ -98,13 +111,27 @@ const SettingsScreen: React.FC = () => {
       ],
     },
     {
-      title: "About",
+      title: t("settings.about"),
       items: [
         {
           id: "about",
-          title: "About app",
+          title: t("settings.aboutApp"),
           icon: <MaterialIcons name='info-outline' size={ICON_SIZE} color={text} />,
           onPress: () => navigation.navigate("AboutApp"),
+          rightIcon: chevronIcon,
+        },
+        {
+          id: "reportProblem",
+          title: t("problemReport.title"),
+          icon: <MaterialIcons name='feedback' size={ICON_SIZE} color={text} />,
+          onPress: reportProblem,
+          rightIcon: chevronIcon,
+        },
+        {
+          id: "rateApp",
+          title: t("settings.rateApp"),
+          icon: <MaterialIcons name='star-outline' size={ICON_SIZE} color={text} />,
+          onPress: openStoreReview,
           rightIcon: chevronIcon,
         },
       ],
@@ -133,5 +160,8 @@ const themeStyles = (theme: AppTheme) =>
     content: {
       padding: 16,
       gap: 20,
+    },
+    value: {
+      color: theme.colors.muted,
     },
   });

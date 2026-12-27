@@ -6,39 +6,40 @@ import ButtonText from "components/ButtonText";
 import ShadowBoxView from "components/ShadowBoxView";
 import { getCategoryIcon } from "components/CategoryIcon";
 import { dueDateFormat, getFormattedDate } from "modules/timeAndDate";
-import { displayCurrency, sameCurrency } from "modules/currency";
+import { displayCurrency } from "modules/currency";
 import { formatExpectedAmount } from "app/features/upcomingPayments/modules/formatPaymentAmount";
 import { useGetNumberSeparatorQuery } from "app/queries/user";
-import {
-  LinkableInstanceRow,
-  useGetLinkablePendingInstances,
-} from "app/queries/upcomingPayments";
+import { LinkableInstanceRow, useGetLinkablePendingInstances } from "app/queries/upcomingPayments";
 import { AppTheme, useColors, useThemedStyles } from "app/theme/useThemedStyles";
-import { linkPaymentStrings } from "constants/strings";
+import { useTranslation } from "react-i18next";
+import { currencyMismatchMessage } from "../../modules/linkedPayment";
 
 type Styles = ReturnType<typeof themeStyles>;
 
 const InstanceIdentity: React.FC<{ row: LinkableInstanceRow; styles: Styles }> = ({
   row,
   styles,
-}) => (
-  <>
-    <View style={styles.rowIcon}>
-      {getCategoryIcon({
-        iconFamily: row.iconFamily,
-        name: row.iconName,
-        color: row.iconColor,
-        iconSize: 22,
-      })}
-    </View>
-    <View style={styles.rowText}>
-      <Label style={styles.rowTitle}>{row.paymentName}</Label>
-      <Label style={styles.rowSub}>
-        {linkPaymentStrings.due(getFormattedDate(row.dueDate, dueDateFormat))}
-      </Label>
-    </View>
-  </>
-);
+}) => {
+  const { t } = useTranslation();
+  return (
+    <>
+      <View style={styles.rowIcon}>
+        {getCategoryIcon({
+          iconFamily: row.iconFamily,
+          name: row.iconName,
+          color: row.iconColor,
+          iconSize: 22,
+        })}
+      </View>
+      <View style={styles.rowText}>
+        <Label style={styles.rowTitle}>{row.paymentName}</Label>
+        <Label style={styles.rowSub}>
+          {t("linkPayment.due", { date: getFormattedDate(row.dueDate, dueDateFormat) })}
+        </Label>
+      </View>
+    </>
+  );
+};
 
 type Props = {
   categoryId: number | null;
@@ -55,6 +56,7 @@ const LinkedPaymentSection: React.FC<Props> = ({
   onSelect,
   initiallyExpanded,
 }) => {
+  const { t } = useTranslation();
   const styles = useThemedStyles(themeStyles);
   const themeColors = useColors();
   const { decimal, delimiter } = useGetNumberSeparatorQuery();
@@ -69,6 +71,9 @@ const LinkedPaymentSection: React.FC<Props> = ({
   }
 
   const linked = instances.find((i) => i.instanceId === linkedInstanceId);
+  const currencyWarning = linked
+    ? currencyMismatchMessage(walletCurrencyCode, linked.currencyCode)
+    : null;
 
   const groupedMap = new Map<number, { name: string; rows: LinkableInstanceRow[] }>();
   for (const row of instances) {
@@ -110,7 +115,7 @@ const LinkedPaymentSection: React.FC<Props> = ({
     <View style={styles.linkedRow}>
       <InstanceIdentity row={linked} styles={styles} />
       <ButtonText
-        title={linkPaymentStrings.unlink}
+        title={t("linkPayment.unlink")}
         type='danger'
         onPress={() => onSelect(null)}
         buttonStyle={styles.unlinkText}
@@ -126,7 +131,7 @@ const LinkedPaymentSection: React.FC<Props> = ({
       {hasInstances ? (
         <>
           <Label style={styles.collapsedText}>
-            {linkPaymentStrings.linkAvailable(instances.length)}
+            {t("linkPayment.linkAvailable", { count: instances.length })}
           </Label>
           <MaterialIcons
             name={expanded ? "expand-less" : "expand-more"}
@@ -136,9 +141,7 @@ const LinkedPaymentSection: React.FC<Props> = ({
         </>
       ) : (
         <Label style={[styles.collapsedText, styles.emptyText]}>
-          {categoryId == null
-            ? linkPaymentStrings.pickExpenseCategory
-            : linkPaymentStrings.noneToLink}
+          {categoryId == null ? t("linkPayment.pickExpenseCategory") : t("linkPayment.noneToLink")}
         </Label>
       )}
     </View>
@@ -154,17 +157,12 @@ const LinkedPaymentSection: React.FC<Props> = ({
         {summary}
       </TouchableOpacity>
       {linkedInstanceId != null && (
-        <Label style={styles.helperText}>{linkPaymentStrings.categoryLocked}</Label>
+        <Label style={styles.helperText}>{t("linkPayment.categoryLocked")}</Label>
       )}
-      {linked && !sameCurrency(walletCurrencyCode, linked.currencyCode) && (
+      {currencyWarning && (
         <View style={styles.warningRow}>
           <MaterialIcons name='warning-amber' size={16} color={themeColors.redDark} />
-          <Label style={styles.warningText}>
-            {linkPaymentStrings.currencyMismatch(
-              walletCurrencyCode ?? "?",
-              linked.currencyCode ?? "?",
-            )}
-          </Label>
+          <Label style={styles.warningText}>{currencyWarning}</Label>
         </View>
       )}
       {expanded && grouped.length > 0 && (
