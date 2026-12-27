@@ -419,6 +419,10 @@ export const srLatn = {
     categories: "Kategorije",
     appearance: "Izgled",
     theme: "Tema",
+    language: "Jezik",
+    changeLanguageTitle: "Promena jezika",
+    changeLanguageMessage:
+      "Novi jezik: {{language}}\n\nDa bi se jezik promenio, aplikacija mora ponovo da se pokrene.",
     dashboard: "Početni ekran",
     numberSeparators: "Format brojeva",
     dataAndSecurity: "Podaci i bezbednost",

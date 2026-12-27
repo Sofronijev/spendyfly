@@ -8,3 +8,5 @@ export const languages = {
   en: { label: "English", translation: en, dateLocale: enUS },
   "sr-Latn": { label: "Srpski (latinica)", translation: srLatn, dateLocale: srLatnDates },
 };
+
+export type LanguageCode = keyof typeof languages;

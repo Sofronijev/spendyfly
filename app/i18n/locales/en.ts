@@ -391,6 +391,10 @@ export const en = {
     categories: "Categories",
     appearance: "Appearance",
     theme: "Theme",
+    language: "Language",
+    changeLanguageTitle: "Change language",
+    changeLanguageMessage:
+      "New language: {{language}}\n\nTo change the language, SpendyFly needs to restart.",
     dashboard: "Dashboard",
     numberSeparators: "Number separators",
     dataAndSecurity: "Data & security",

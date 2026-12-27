@@ -3,14 +3,16 @@ import { setDefaultOptions } from "date-fns";
 import { getLocales } from "expo-localization";
 import i18next from "i18next";
 import { initReactI18next } from "react-i18next";
+import { objectKeys } from "modules/utils";
 import { DEFAULT_LANGUAGE, languages } from "./languages";
+import { getSavedLanguage } from "./languageStorage";
 
 const deviceLanguage = getLocales()[0]?.languageCode ?? DEFAULT_LANGUAGE;
 
 // `use` imported by name is mistaken for the React hook
 // eslint-disable-next-line import/no-named-as-default-member
 i18next.use(initReactI18next).init({
-  lng: deviceLanguage,
+  lng: getSavedLanguage() ?? deviceLanguage,
   fallbackLng: DEFAULT_LANGUAGE,
   supportedLngs: Object.keys(languages),
   resources: {
@@ -20,9 +22,8 @@ i18next.use(initReactI18next).init({
   interpolation: { escapeValue: false },
 });
 
-const activeLanguage = Object.entries(languages).find(
-  ([code]) => code === i18next.resolvedLanguage,
-);
-setDefaultOptions({ locale: activeLanguage?.[1].dateLocale });
+export const activeLanguage =
+  objectKeys(languages).find((code) => code === i18next.resolvedLanguage) ?? DEFAULT_LANGUAGE;
+setDefaultOptions({ locale: languages[activeLanguage].dateLocale });
 
 export { t } from "i18next";

@@ -10,8 +10,10 @@ import { useThemeSwitcher } from "app/theme/useThemeSwitcher";
 import { AppTheme, useColors, useThemedStyles } from "app/theme/useThemedStyles";
 import { useFloatingTabBarSpace } from "app/navigation/useFloatingTabBarSpace";
 import AppSwitch from "components/AppSwitch";
+import Label from "components/Label";
 import { useTranslation } from "react-i18next";
 import { useLeftHandedMode } from "app/context/LeftHandedMode/LeftHandedModeContext";
+import { useLanguagePicker } from "../modules/useLanguagePicker";
 
 const ICON_SIZE = 24;
 
@@ -19,6 +21,7 @@ const SettingsScreen: React.FC = () => {
   const { t } = useTranslation();
   const navigation = useAppNavigation();
   const { getThemeIcon, changeTheme } = useThemeSwitcher();
+  const { languageLabel, pickLanguage } = useLanguagePicker();
   const styles = useThemedStyles(themeStyles);
   const { text } = useColors();
   const { isLeftHanded, setLeftHanded } = useLeftHandedMode();
@@ -55,6 +58,13 @@ const SettingsScreen: React.FC = () => {
           icon: <MaterialIcons name='lightbulb-outline' size={ICON_SIZE} color={text} />,
           onPress: changeTheme,
           rightIcon: getThemeIcon(),
+        },
+        {
+          id: "language",
+          title: t("settings.language"),
+          icon: <MaterialIcons name='translate' size={ICON_SIZE} color={text} />,
+          onPress: pickLanguage,
+          rightIcon: <Label style={styles.value}>{languageLabel}</Label>,
         },
         {
           id: "dashboard",
@@ -134,5 +144,8 @@ const themeStyles = (theme: AppTheme) =>
     content: {
       padding: 16,
       gap: 20,
+    },
+    value: {
+      color: theme.colors.muted,
     },
   });
