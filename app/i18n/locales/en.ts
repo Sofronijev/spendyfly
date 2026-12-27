@@ -376,6 +376,10 @@ export const en = {
     categoryLocked: "Category locked while linked. Unlink to change category.",
     currencyMismatch:
       "Wallet is {{walletCurrency}}, payment is {{paymentCurrency}}. Enter the amount in your wallet currency — linking will mark the payment as paid.",
+    walletWithoutCurrency:
+      "Wallet has no currency set, payment is {{paymentCurrency}}. Check the amount — linking will mark the payment as paid.",
+    paymentWithoutCurrency:
+      "Wallet is {{walletCurrency}}, payment has no currency set. Enter the amount in your wallet currency — linking will mark the payment as paid.",
   },
   floatingButton: {
     add: "Add",

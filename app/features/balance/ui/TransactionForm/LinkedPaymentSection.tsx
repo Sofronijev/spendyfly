@@ -6,12 +6,13 @@ import ButtonText from "components/ButtonText";
 import ShadowBoxView from "components/ShadowBoxView";
 import { getCategoryIcon } from "components/CategoryIcon";
 import { dueDateFormat, getFormattedDate } from "modules/timeAndDate";
-import { displayCurrency, sameCurrency } from "modules/currency";
+import { displayCurrency } from "modules/currency";
 import { formatExpectedAmount } from "app/features/upcomingPayments/modules/formatPaymentAmount";
 import { useGetNumberSeparatorQuery } from "app/queries/user";
 import { LinkableInstanceRow, useGetLinkablePendingInstances } from "app/queries/upcomingPayments";
 import { AppTheme, useColors, useThemedStyles } from "app/theme/useThemedStyles";
 import { useTranslation } from "react-i18next";
+import { currencyMismatchMessage } from "../../modules/linkedPayment";
 
 type Styles = ReturnType<typeof themeStyles>;
 
@@ -70,6 +71,9 @@ const LinkedPaymentSection: React.FC<Props> = ({
   }
 
   const linked = instances.find((i) => i.instanceId === linkedInstanceId);
+  const currencyWarning = linked
+    ? currencyMismatchMessage(walletCurrencyCode, linked.currencyCode)
+    : null;
 
   const groupedMap = new Map<number, { name: string; rows: LinkableInstanceRow[] }>();
   for (const row of instances) {
@@ -155,15 +159,10 @@ const LinkedPaymentSection: React.FC<Props> = ({
       {linkedInstanceId != null && (
         <Label style={styles.helperText}>{t("linkPayment.categoryLocked")}</Label>
       )}
-      {linked && !sameCurrency(walletCurrencyCode, linked.currencyCode) && (
+      {currencyWarning && (
         <View style={styles.warningRow}>
           <MaterialIcons name='warning-amber' size={16} color={themeColors.redDark} />
-          <Label style={styles.warningText}>
-            {t("linkPayment.currencyMismatch", {
-              walletCurrency: walletCurrencyCode ?? "?",
-              paymentCurrency: linked.currencyCode ?? "?",
-            })}
-          </Label>
+          <Label style={styles.warningText}>{currencyWarning}</Label>
         </View>
       )}
       {expanded && grouped.length > 0 && (

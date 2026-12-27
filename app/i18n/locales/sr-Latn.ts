@@ -404,6 +404,10 @@ export const srLatn = {
     categoryLocked: "Kategorija je zaključana dok je plaćanje povezano.",
     currencyMismatch:
       "Novčanik je u valuti {{walletCurrency}}, a plaćanje u {{paymentCurrency}}. Iznos treba uneti u valuti novčanika, a plaćanje će biti označeno kao plaćeno.",
+    walletWithoutCurrency:
+      "Novčanik nema podešenu valutu, a plaćanje je u valuti {{paymentCurrency}}. Treba proveriti iznos, a plaćanje će biti označeno kao plaćeno.",
+    paymentWithoutCurrency:
+      "Novčanik je u valuti {{walletCurrency}}, a plaćanje nema podešenu valutu. Iznos treba uneti u valuti novčanika, a plaćanje će biti označeno kao plaćeno.",
   },
   floatingButton: {
     add: "Dodaj",
