@@ -111,6 +111,7 @@ A [GitHub Actions workflow](.github/workflows/ci.yml) runs on every push to `mas
 - **Typecheck** with `tsc --noEmit`
 - **Lint** with ESLint: Expo config (including React Hooks rules) plus TanStack Query rules. Every `@ts-expect-error` is a warning, so suppressed type errors stay visible on the pull request
 - **Tests** with `yarn test`
+- **Translations:** fails if a language is missing a text, and warns when an English text changed but the same text in other languages didn't
 - **Time zone tests** with `yarn test:tz`, in America/New_York
 - **Migrations in sync:** regenerates Drizzle migrations and fails if `db/schema.ts` changed without a committed migration, which would otherwise break the database on users' devices after an update
 

@@ -148,6 +148,8 @@ Texts live in `app/i18n/locales/`, one file per language, grouped by feature. En
 2. In a component use `t` from `useTranslation()`, elsewhere import `t` from `app/i18n`.
 3. Run `yarn test`: it fails if a language is missing a key, a parameter or a plural form, or if the two Serbian scripts differ.
 
+On a pull request CI also compares the texts with the target branch and warns when an English text changed but the same text in another language didn't. It's only a warning, because a typo fix in English needs no translation. To check locally: `node scripts/check-translations.mjs master` (or any other base branch).
+
 **Add a language**
 
 1. Add `app/i18n/locales/<code>.ts` with the same keys as `en.ts`.

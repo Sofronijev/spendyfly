@@ -21,6 +21,9 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v7
+        with:
+          # The parent commit too, the translations check compares with it
+          fetch-depth: 2
 
       - uses: actions/setup-node@v7
         with:
@@ -46,6 +49,23 @@ jobs:
         id: tests
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: yarn test 2>&1 | tee tests.log
+
+      # Tests check missing keys. The script compares with the PR's target branch (first parent of the
+      # merge commit) or with master before the push, and only warns: a typo fix needs no translation
+      - name: Translations
+        id: translations
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }}
+        run: |
+          {
+            status=0
+            yarn test app/i18n || status=$?
+            [ "$BASE" = 'HEAD^1' ] || git fetch --quiet --depth=1 origin "$BASE" || true
+            echo
+            node scripts/check-translations.mjs "$BASE" || status=$?
+            exit $status
+          } 2>&1 | tee translations.log
 
       # *.tz.test.ts must pass in any time zone; yarn test covers Belgrade, this covers west of UTC
       - name: Time zone tests
@@ -99,6 +119,13 @@ jobs:
             lint_title="Lint - $lint_warnings"
             lint_outcome=warning
           fi
+          translations_title=Translations
+          translations_outcome='${{ steps.translations.outcome }}'
+          translations_warnings=$(grep -oE '^[1-9][0-9]* texts? to check$' translations.log 2>/dev/null || true)
+          if [ "$translations_outcome" = success ] && [ -n "$translations_warnings" ]; then
+            translations_title="Translations - $translations_warnings"
+            translations_outcome=warning
+          fi
           # Each comment has GitHub's 65 KB limit, the byte limits per section stay under it
           {
             echo '## Code quality'
@@ -115,6 +142,7 @@ jobs:
             echo
             section Install '${{ steps.install.outcome }}' install.log 20000
             section 'Unit tests' '${{ steps.tests.outcome }}' tests.log 25000
+            section "$translations_title" "$translations_outcome" translations.log 10000
             section 'Time zone tests (America/New_York)' '${{ steps.tests_tz.outcome }}' tests-tz.log 5000
             section 'Migrations in sync' '${{ steps.migrations.outcome }}' migrations.log 10000
           } > checks.md
