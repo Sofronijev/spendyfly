@@ -12,7 +12,10 @@ i18next.use(initReactI18next).init({
   lng: deviceLanguage,
   fallbackLng: DEFAULT_LANGUAGE,
   supportedLngs: Object.keys(languages),
-  resources: { en: { translation: languages.en.translation } },
+  resources: {
+    en: { translation: languages.en.translation },
+    "sr-Latn": { translation: languages["sr-Latn"].translation },
+  },
   interpolation: { escapeValue: false },
 });
 
