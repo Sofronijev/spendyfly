@@ -58,7 +58,7 @@ const FloatingTabBar: React.FC<BottomTabBarProps> = ({ state, descriptors, navig
           {options.tabBarIcon?.({ focused, color, size: ICON_SIZE })}
           {options.tabBarBadge !== undefined && <View style={styles.dot} />}
         </View>
-        <Label style={[styles.label, { color }]} maxFontSizeMultiplier={1.3}>
+        <Label style={[styles.label, { color }]} maxFontSizeMultiplier={1.2}>
           {label}
         </Label>
       </Pressable>

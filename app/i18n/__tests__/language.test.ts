@@ -22,7 +22,14 @@ describe("language at startup", () => {
   it.each([
     ["en", "en"],
     ["sr", "sr-Latn"],
-    ["de", "en"],
+    ["de", "de"],
+    ["es", "es"],
+    ["fr", "fr"],
+    ["it", "it"],
+    ["pt", "pt-BR"],
+    ["ru", "ru"],
+    ["uk", "uk"],
+    ["ja", "en"],
   ])("follows a phone in %s when nothing is saved", (device, expected) => {
     expect(startWith(null, device)).toBe(expected);
   });

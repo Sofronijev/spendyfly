@@ -13,6 +13,9 @@ import AppSwitch from "components/AppSwitch";
 import Label from "components/Label";
 import { useTranslation } from "react-i18next";
 import { useLeftHandedMode } from "app/context/LeftHandedMode/LeftHandedModeContext";
+import { activeLanguage } from "app/i18n";
+import { DEFAULT_LANGUAGE } from "app/i18n/languages";
+import { reportTranslation } from "../modules/reportTranslation";
 import { useLanguagePicker } from "../modules/useLanguagePicker";
 
 const ICON_SIZE = 24;
@@ -66,6 +69,17 @@ const SettingsScreen: React.FC = () => {
           onPress: pickLanguage,
           rightIcon: <Label style={styles.value}>{languageLabel}</Label>,
         },
+        ...(activeLanguage === DEFAULT_LANGUAGE
+          ? []
+          : [
+              {
+                id: "reportTranslation",
+                title: t("translationReport.title"),
+                icon: <MaterialIcons name='rate-review' size={ICON_SIZE} color={text} />,
+                onPress: reportTranslation,
+                rightIcon: chevronIcon,
+              },
+            ]),
         {
           id: "dashboard",
           title: t("settings.dashboard"),

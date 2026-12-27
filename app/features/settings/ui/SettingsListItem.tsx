@@ -37,11 +37,13 @@ const themeStyles = (theme: AppTheme) =>
       paddingHorizontal: 14,
     },
     row: {
+      flexShrink: 1,
       flexDirection: "row",
       alignItems: "center",
       paddingVertical: 10,
     },
     title: {
+      flexShrink: 1,
       paddingLeft: 15,
       fontSize: 15,
     },

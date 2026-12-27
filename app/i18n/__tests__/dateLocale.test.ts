@@ -17,7 +17,14 @@ describe("dates in the app language", () => {
   it.each([
     ["en", "August 2026", "05 Aug"],
     ["sr", "Avgust 2026", "05 avg"],
-    ["de", "August 2026", "05 Aug"],
+    ["de", "August 2026", "05 Aug."],
+    ["es", "Agosto 2026", "05 ago"],
+    ["fr", "Août 2026", "05 août"],
+    ["it", "Agosto 2026", "05 ago"],
+    ["pt", "Agosto 2026", "05 ago"],
+    ["ru", "Август 2026", "05 авг."],
+    ["uk", "Серпень 2026", "05 серп."],
+    ["ja", "August 2026", "05 Aug"],
   ])("uses the right month names when the phone is in %s", (language, month, day) => {
     const { getMonthAndYear, getFormattedDate, dayAndMonthFormat } =
       loadWithDeviceLanguage(language);

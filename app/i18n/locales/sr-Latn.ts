@@ -561,6 +561,12 @@ export const srLatn = {
     reviewText: "\nAko se aplikacija pokazala korisnom, recenzija u prodavnici {{storeName}} mnogo znači!",
     leaveReview: "Ostavi recenziju",
   },
+  translationReport: {
+    title: "Prijavi grešku u prevodu",
+    emailSubject: "SpendyFly: greška u prevodu ({{language}})",
+    emailBody:
+      "Gde je greška (ekran ili tekst):\n\n\nKako bi trebalo da piše:\n\n\nJezik: {{language}}\nVerzija aplikacije: {{version}}",
+  },
   pin: {
     never: "Nikad",
     seconds_one: "{{count}} sekunda",
@@ -601,7 +607,7 @@ export const srLatn = {
     restoredRestartFailed:
       "{{restoredMessage}} Da bi se videli, treba zatvoriti SpendyFly i ponovo ga otvoriti.",
     restartFailed:
-      "SpendyFly nije uspeo sam da se pokrene. Treba zatvoriti aplikaciju i ponovo je otvoriti.",
+      "SpendyFly nije uspeo sam ponovo da se pokrene. Treba zatvoriti aplikaciju i ponovo je otvoriti.",
     actionFailed: "Nije uspelo. Treba pokušati ponovo.",
     autoRestoreTitle: "Vratiti automatsku kopiju?",
     autoRestoreMessage:
@@ -622,7 +628,7 @@ export const srLatn = {
     emailBody:
       "SpendyFly nije mogao da se pokrene.\n\nKod greške: {{errorCode}}\nDetalji: {{detail}}\n\nUz poruku treba priložiti fajl SpendyFly_backup, sačuvan dugmetom „Sačuvaj kopiju“, ako postoji.\n\nŠta se dešavalo pre problema:\n",
     emailNoDetail: "nema",
-    emailFailed: "Aplikacija za e-poštu nije otvorena. Adresa podrške je {{email}}.",
+    emailFailed: "Aplikacija za e-poštu nije otvorena. Poruka može da se pošalje na {{email}}.",
     title: "SpendyFly nije učitao podatke",
     migrationSummary: "Baza nije ažurirana na najnoviju verziju.",
     openSummary: "Baza ne može da se otvori.",

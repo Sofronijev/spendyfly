@@ -17,7 +17,8 @@ export const shiftMonth = (month: string, amount: number) =>
   format(addMonths(parseMonth(month), amount), monthYearFormat);
 
 export const getMonthAndYear = (month: string) => {
-  const label = format(parseMonth(month), "MMMM y");
+  // LLLL: a month without a day has its own form in Russian and Ukrainian
+  const label = format(parseMonth(month), "LLLL y");
   return label.charAt(0).toUpperCase() + label.slice(1);
 };
 

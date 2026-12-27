@@ -43,7 +43,7 @@ export const en = {
     upcomingTitle: "Upcoming payments",
     settings: "Settings",
     walletSettings: "Wallet settings",
-    pinCode: "Pin Code",
+    pinCode: "PIN Code",
     dashboardSettings: "Dashboard settings",
     numberSeparators: "Number separators",
     filters: "Filters",
@@ -72,13 +72,13 @@ export const en = {
     },
     noTransactionSearch: {
       title: "No transactions added",
-      subtitle: "Start tracking your spending and incomes to gain better control of your finances",
+      subtitle: "Start tracking your spending and income to gain better control of your finances",
     },
     recentTransactions: "Recent transactions",
     noRecentTransactions: {
       title: "No transactions",
       subtitle:
-        "Tap the plus sign (+) button to start tracking your expenses and incomes to gain better control of your finances.",
+        "Tap the plus sign (+) button to start tracking your expenses and income to gain better control of your finances.",
     },
     addStartingBalance: "Add starting balance",
     viewAllTransactions: "View all transactions",
@@ -399,7 +399,7 @@ export const en = {
     numberSeparators: "Number separators",
     dataAndSecurity: "Data & security",
     backupAndRestore: "Backup and restore",
-    pinCode: "Pin code",
+    pinCode: "PIN code",
     about: "About",
     aboutApp: "About app",
     dashboardItems: {
@@ -533,6 +533,12 @@ export const en = {
       "\nIf you enjoy using the app, leaving a review on the {{storeName}} is greatly appreciated!",
     leaveReview: "Leave a Review",
   },
+  translationReport: {
+    title: "Report a translation mistake",
+    emailSubject: "SpendyFly: translation mistake ({{language}})",
+    emailBody:
+      "Where is the mistake (screen or text):\n\n\nWhat it should say:\n\n\nLanguage: {{language}}\nApp version: {{version}}",
+  },
   pin: {
     never: "Never",
     seconds: "{{count}} seconds",
@@ -540,7 +546,7 @@ export const en = {
     minutes_other: "{{count}} minutes",
     loadFailedTitle: "Failed to load PIN settings",
     loadFailedMessage: "Please try setting up a new PIN if the issue persists.",
-    unlockTitle: "Unlock with pin code",
+    unlockTitle: "Unlock with PIN code",
     wrongPin: "The PIN you entered is incorrect.",
     setPinTitle: "Set Your PIN",
     setPinMessage:

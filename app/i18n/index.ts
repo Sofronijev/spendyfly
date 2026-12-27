@@ -16,10 +16,9 @@ i18next.use(initReactI18next).init({
   lng: getSavedLanguage() ?? deviceLanguage,
   fallbackLng: DEFAULT_LANGUAGE,
   supportedLngs: Object.keys(languages),
-  resources: {
-    en: { translation: languages.en.translation },
-    "sr-Latn": { translation: languages["sr-Latn"].translation },
-  },
+  resources: Object.fromEntries(
+    Object.entries(languages).map(([code, { translation }]) => [code, { translation }]),
+  ),
   interpolation: { escapeValue: false },
 });
 

@@ -100,12 +100,14 @@ const themedStyles = (theme: AppTheme) =>
     },
     icons: {
       flexDirection: "row",
+      marginLeft: "auto",
     },
     icon: {
       paddingLeft: 8,
     },
     balance: {
       fontSize: 30,
+      marginLeft: "auto",
       textAlign: "right",
       color: colors.greenMint,
       fontWeight: "bold",
@@ -119,11 +121,14 @@ const themedStyles = (theme: AppTheme) =>
     },
     transactions: {
       fontSize: 28,
+      marginLeft: "auto",
       textAlign: "right",
       fontWeight: "bold",
     },
     row: {
       flexDirection: "row",
+      flexWrap: "wrap",
+      columnGap: 12,
       justifyContent: "space-between",
       paddingHorizontal: 16,
       alignItems: "center",

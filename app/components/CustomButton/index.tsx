@@ -73,6 +73,7 @@ const styles = StyleSheet.create({
   container: {
     borderRadius: 30,
     alignItems: "center",
+    justifyContent: "center",
     borderWidth: 1,
   },
   disabled: {

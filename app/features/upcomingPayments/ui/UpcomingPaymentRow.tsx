@@ -156,6 +156,7 @@ const themedStyles = (theme: AppTheme) =>
     rightColumn: {
       alignItems: "flex-end",
       paddingHorizontal: 10,
+      maxWidth: "45%",
     },
     amount: {
       fontSize: 16,
@@ -166,7 +167,10 @@ const themedStyles = (theme: AppTheme) =>
     },
     actions: {
       flexDirection: "row",
-      gap: 16,
+      flexWrap: "wrap",
+      justifyContent: "flex-end",
+      columnGap: 16,
+      rowGap: 4,
       marginTop: 4,
     },
     actionText: {
