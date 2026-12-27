@@ -263,7 +263,7 @@ export const srLatn = {
     upcomingInstances: "Naredna plaćanja",
     showMore: "Prikaži još {{count}}",
     scheduleChangeTitle: "Promeniti raspored?",
-    nextPayment: "Sledeće plaćanje: {{date}}.",
+    nextPayment: "Sledeće plaćanje: {{date}}",
     noMorePayments: "Po novom rasporedu nema više plaćanja.",
     missedStay_one: "{{count}} propušteno plaćanje ostaje kako jeste.",
     missedStay_few: "{{count}} propuštena plaćanja ostaju kako jesu.",

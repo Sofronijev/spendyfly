@@ -247,7 +247,7 @@ export const de = {
     upcomingInstances: "Nächste Zahlungen",
     showMore: "{{count}} weitere anzeigen",
     scheduleChangeTitle: "Zahlungsplan ändern?",
-    nextPayment: "Nächste Zahlung: {{date}}.",
+    nextPayment: "Nächste Zahlung: {{date}}",
     noMorePayments: "Im neuen Zahlungsplan gibt es keine weiteren Zahlungen.",
     missedStay_one: "{{count}} überfällige Zahlung bleibt unverändert.",
     missedStay_other: "{{count}} überfällige Zahlungen bleiben unverändert.",

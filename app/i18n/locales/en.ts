@@ -250,7 +250,7 @@ export const en = {
     upcomingInstances: "Upcoming",
     showMore: "Show {{count}} more",
     scheduleChangeTitle: "Change the schedule?",
-    nextPayment: "Next payment: {{date}}.",
+    nextPayment: "Next payment: {{date}}",
     noMorePayments: "No more payments on the new schedule.",
     missedStay_one: "{{count}} missed payment stays as it is.",
     missedStay_other: "{{count}} missed payments stay as they are.",

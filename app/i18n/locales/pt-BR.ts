@@ -257,7 +257,7 @@ export const ptBR = {
     upcomingInstances: "Próximos pagamentos",
     showMore: "Mostrar mais {{count}}",
     scheduleChangeTitle: "Mudar a programação dos pagamentos?",
-    nextPayment: "Próximo pagamento: {{date}}.",
+    nextPayment: "Próximo pagamento: {{date}}",
     noMorePayments: "Não há mais pagamentos na nova programação.",
     missedStay_one: "{{count}} pagamento atrasado continua como está.",
     missedStay_many: "{{count}} pagamentos atrasados continuam como estão.",

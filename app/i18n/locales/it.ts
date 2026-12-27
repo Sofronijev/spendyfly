@@ -258,7 +258,7 @@ export const it = {
     upcomingInstances: "Prossimi pagamenti",
     showMore: "Mostra altri {{count}}",
     scheduleChangeTitle: "Cambiare il piano dei pagamenti?",
-    nextPayment: "Prossimo pagamento: {{date}}.",
+    nextPayment: "Prossimo pagamento: {{date}}",
     noMorePayments: "Il nuovo piano non prevede altri pagamenti.",
     missedStay_one: "{{count}} pagamento scaduto resta com’è.",
     missedStay_many: "{{count}} pagamenti scaduti restano come sono.",

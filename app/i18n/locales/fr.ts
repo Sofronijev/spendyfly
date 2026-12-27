@@ -256,7 +256,7 @@ export const fr = {
     upcomingInstances: "Prochains paiements",
     showMore: "Afficher {{count}} de plus",
     scheduleChangeTitle: "Modifier l’échéancier ?",
-    nextPayment: "Prochain paiement : {{date}}.",
+    nextPayment: "Prochain paiement : {{date}}",
     noMorePayments: "Le nouvel échéancier ne prévoit plus aucun paiement.",
     missedStay_one: "{{count}} paiement en retard reste tel quel.",
     missedStay_many: "{{count}} paiements en retard restent tels quels.",

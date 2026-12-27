@@ -258,7 +258,7 @@ export const es = {
     upcomingInstances: "Próximos pagos",
     showMore: "Mostrar {{count}} más",
     scheduleChangeTitle: "¿Cambiar el calendario de pagos?",
-    nextPayment: "Próximo pago: {{date}}.",
+    nextPayment: "Próximo pago: {{date}}",
     noMorePayments: "No quedan pagos en el nuevo calendario.",
     missedStay_one: "{{count}} pago atrasado se queda como está.",
     missedStay_many: "{{count}} pagos atrasados se quedan como están.",

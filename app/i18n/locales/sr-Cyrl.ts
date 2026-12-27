@@ -263,7 +263,7 @@ export const srCyrl = {
     upcomingInstances: "Наредна плаћања",
     showMore: "Прикажи још {{count}}",
     scheduleChangeTitle: "Променити распоред?",
-    nextPayment: "Следеће плаћање: {{date}}.",
+    nextPayment: "Следеће плаћање: {{date}}",
     noMorePayments: "По новом распореду нема више плаћања.",
     missedStay_one: "{{count}} пропуштено плаћање остаје како јесте.",
     missedStay_few: "{{count}} пропуштена плаћања остају како јесу.",

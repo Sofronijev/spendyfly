@@ -34,5 +34,5 @@ export const scheduleChangeMessage = (
     ? t("upcomingPayment.missedStay", { count: payment.missedCount })
     : null;
 
-  return missed ? `${schedule} ${missed}` : schedule;
+  return missed ? `${schedule}\n${missed}` : schedule;
 };
