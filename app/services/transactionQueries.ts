@@ -1,3 +1,4 @@
+import { getCategoryName, getTypeName } from "modules/seedNames";
 import { shiftMonth } from "modules/timeAndDate";
 import { db, DbExecutor, NewTransaction, TransactionType } from "db";
 import {
@@ -178,8 +179,8 @@ export const getMonthlyAmountsByCategory = async (walletId: number, monthYear: s
     .orderBy(desc(sql`ABS(SUM(${transactions.amount}))`));
 };
 
-export const getTransactionById = (id: number) =>
-  db.query.transactions.findFirst({
+export const getTransactionById = async (id: number) => {
+  const row = await db.query.transactions.findFirst({
     where: sql`${transactions.id} = ${id}`,
     with: {
       category: true,
@@ -187,6 +188,14 @@ export const getTransactionById = (id: number) =>
       upcomingPayment: { columns: { instanceId: true } },
     },
   });
+  if (!row) return row;
+  const { category, type } = row;
+  return {
+    ...row,
+    category: { ...category, name: getCategoryName(category.id, category.name) },
+    type: type && { ...type, name: getTypeName(type.id, type.name) },
+  };
+};
 
 type LinkOpts = {
   linkedUpcomingInstanceId?: number | null;

@@ -185,7 +185,7 @@ const CategoryForm: React.FC<Props> = ({ navigation, route }) => {
   };
 
   const editTypeName = (oldName: string, id: number) => (newName: string) => {
-    if (newName.trim() === oldName.trim()) return;
+    if (!newName.trim() || newName.trim() === oldName.trim()) return;
 
     setFieldValue(
       "types",

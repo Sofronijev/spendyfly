@@ -1,5 +1,6 @@
 import { db, NewType } from "db";
 import { types } from "db/schema";
+import { getTypeName } from "modules/seedNames";
 import { eq, sql } from "drizzle-orm";
 
 export const addType = async (data: NewType) => {
@@ -22,8 +23,9 @@ export const addType = async (data: NewType) => {
   });
 };
 
-export const getTypeByCategoryId = (categoryId: number) => {
-  return db.query.types.findMany({
+export const getTypeByCategoryId = async (categoryId: number) => {
+  const rows = await db.query.types.findMany({
     where: eq(types.categoryId, categoryId),
   });
+  return rows.map((type) => ({ ...type, name: getTypeName(type.id, type.name) }));
 };
